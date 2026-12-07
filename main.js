@@ -269,43 +269,69 @@
      3. アクティブナビゲーション
      ======================================================================== */
   function initActiveNav() {
+    var header = document.querySelector(".site-header");
     var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
-    if (!navLinks.length || !("IntersectionObserver" in window)) return;
+    if (!header || !navLinks.length) return;
 
-    var linkById = {};
-    var sections = [];
+    var linkById = new Map();
+    navLinks.forEach(function (link) {
+      linkById.set(link.hash.slice(1), link);
+    });
 
-    for (var i = 0; i < navLinks.length; i++) {
-      var id = navLinks[i].getAttribute("href").slice(1);
-      var target = document.getElementById(id);
-      if (target) {
-        linkById[id] = navLinks[i];
-        sections.push(target);
-      }
-    }
+    var sections = Array.from(document.querySelectorAll("main > section[id]"))
+      .map(function (section) {
+        return { section: section, link: linkById.get(section.dataset.navTarget || section.id) };
+      })
+      .filter(function (entry) { return entry.link; });
 
     if (!sections.length) return;
 
-    var activeObserver = new IntersectionObserver(
-      function (entries) {
-        for (var j = 0; j < entries.length; j++) {
-          if (entries[j].isIntersecting) {
-            var activeId = entries[j].target.id;
-            Object.keys(linkById).forEach(function (key) {
-              linkById[key].classList.toggle("is-active", key === activeId);
-            });
-          }
-        }
-      },
-      {
-        rootMargin: "-25% 0px -60% 0px",
-        threshold: 0,
-      }
-    );
+    var root = document.documentElement;
+    var scroller = document.scrollingElement;
+    var activeLink;
+    var frame = null;
 
-    for (var s = 0; s < sections.length; s++) {
-      activeObserver.observe(sections[s]);
+    function updateActiveNav() {
+      frame = null;
+      var readingLine = header.getBoundingClientRect().bottom + 1;
+      var currentSection = sections.find(function (entry) {
+        var bounds = entry.section.getBoundingClientRect();
+        return bounds.top <= readingLine && bounds.bottom > readingLine;
+      });
+
+      // A short last section can come fully into view before reaching the header.
+      var lastSection = sections[sections.length - 1];
+      var lastBounds = lastSection.section.getBoundingClientRect();
+      var maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if ((lastBounds.top >= readingLine && lastBounds.bottom <= scroller.clientHeight) ||
+          (maxScroll > 0 && scroller.scrollTop >= maxScroll - 1)) {
+        currentSection = lastSection;
+      }
+
+      var currentLink = currentSection && currentSection.link;
+      if (currentLink === activeLink) return;
+      if (activeLink) activeLink.removeAttribute("aria-current");
+      if (currentLink) currentLink.setAttribute("aria-current", "location");
+      activeLink = currentLink;
     }
+
+    function scheduleUpdate() {
+      if (frame === null) frame = window.requestAnimationFrame(updateActiveNav);
+    }
+
+    function measureHeader() {
+      root.style.setProperty("--header-height", header.getBoundingClientRect().height + "px");
+      scheduleUpdate();
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", measureHeader);
+    if ("ResizeObserver" in window) {
+      var layoutObserver = new ResizeObserver(measureHeader);
+      layoutObserver.observe(header);
+      layoutObserver.observe(document.querySelector("main"));
+    }
+    measureHeader();
   }
 
   initHeroLadder();
