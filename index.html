@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladder2MD — HEROCONTROLS</title>
+<meta name="description" content=".gx3 をドロップするだけ。プロジェクトの中身が、Markdown になって出てくる。ラダーを、読める文章に。">
+<link rel="canonical" href="https://herocontrols.jp/">
+<meta property="og:title" content="Ladder2MD — HEROCONTROLS">
+<meta property="og:description" content=".gx3 をドロップするだけ。プロジェクトの中身が、Markdown になって出てくる。ラダーを、読める文章に。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="#top" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="ページ内ナビゲーション">
+      <a href="#what-it-does">できること</a>
+      <a href="#features">特長</a>
+      <a href="#ai-handoff">AI活用</a>
+      <a href="#how-it-looks">動作イメージ・環境</a>
+      <a href="#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Asymmetric Editorial Hero -->
+  <section class="hero-editorial">
+    <div class="wrap hero-spread">
+      <div>
+        <div class="hero-eyebrow">Ladder2MD</div>
+        <p class="hero-tagline">ラダーを、読める文章に。</p>
+        <h1><code class="inline-code">.gx3</code> をドロップするだけ。<br>プロジェクトの中身が、Markdown になって出てくる。</h1>
+      </div>
+      <div class="hero-aside">
+        <ul class="spec-index" aria-label="主な仕様">
+          <li><span>WINDOWS</span><span>64bit 対応</span></li>
+          <li><span>SINGLE EXE</span><span>インストール不要</span></li>
+          <li><span>LOCAL ONLY</span><span>完全ローカル動作</span></li>
+          <li><span>NO GX WORKS3</span><span>GX Works3 不要</span></li>
+        </ul>
+        <div class="hero-cta-row">
+          <a class="btn-primary" href="#pricing">無料で試す</a>
+          <a class="link-quiet" href="#what-it-does">出力サンプルを見る</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Borderless Ladder Horizon -->
+  <div class="ladder-horizon" id="ladderHorizon" aria-hidden="true" title="クリックで通電サイクルを再生">
+    <svg class="hero-ladder-svg" viewBox="0 0 900 136" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" focusable="false">
+      <!-- ベース回路（非通電状態） -->
+      <g class="ladder-base">
+        <line x1="24" y1="14" x2="24" y2="122" class="rail-base"/>
+        <line x1="876" y1="14" x2="876" y2="122" class="rail-base"/>
+        <path d="M24 42 H126 M154 42 H326 M354 42 H476 M504 42 H738 M774 42 H876" class="wire-base"/>
+        <path d="M68 42 V94 H126 M154 94 H216 V42" class="wire-base"/>
+        <path d="M584 42 V94 H628 M656 94 H738 M774 94 H876" class="wire-base"/>
+      </g>
+      <!-- 通電ライン（フェーズ連動で点灯・電流フロー） -->
+      <g class="ladder-live">
+        <line x1="24" y1="14" x2="24" y2="122" class="rail-live"/>
+        <path d="M24 42 H126" class="wire-live seg-feed"/>
+        <path d="M68 42 V94 H126" class="wire-live seg-feed"/>
+        <path d="M126 42 H216" class="wire-live seg-start"/>
+        <path d="M126 94 H216 V42" class="wire-live seg-seal"/>
+        <path d="M216 42 H326" class="wire-live seg-main-a"/>
+        <path d="M326 42 H476" class="wire-live seg-main-b"/>
+        <path d="M476 42 H738" class="wire-live seg-main-c"/>
+        <path d="M774 42 H876" class="wire-live seg-main-out"/>
+        <path d="M584 42 V94 H628" class="wire-live seg-branch-a"/>
+        <path d="M628 94 H738" class="wire-live seg-branch-b"/>
+        <path d="M774 94 H876" class="wire-live seg-branch-out"/>
+        <line x1="876" y1="14" x2="876" y2="122" class="rail-live-right"/>
+      </g>
+      <!-- 接点シンボル -->
+      <g class="contact contact-start">
+        <rect x="129" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M126 29 V55 M154 29 V55" class="contact-bar"/>
+      </g>
+      <g class="contact contact-seal">
+        <rect x="129" y="84" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M126 81 V107 M154 81 V107" class="contact-bar"/>
+      </g>
+      <g class="contact contact-interlock">
+        <rect x="329" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M326 29 V55 M354 29 V55" class="contact-bar"/>
+      </g>
+      <g class="contact contact-nc">
+        <rect x="479" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M476 29 V55 M504 29 V55" class="contact-bar"/>
+        <line x1="481" y1="53" x2="499" y2="31" class="contact-slash"/>
+      </g>
+      <g class="contact contact-aux">
+        <rect x="631" y="84" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M628 81 V107 M656 81 V107" class="contact-bar"/>
+      </g>
+      <!-- 出力コイル -->
+      <g class="coil coil-main">
+        <circle cx="756" cy="42" r="21" class="coil-halo"/>
+        <circle cx="756" cy="42" r="11" class="coil-core"/>
+        <path d="M744 28 A18 18 0 0 0 744 56" class="coil-arc"/>
+        <path d="M768 28 A18 18 0 0 1 768 56" class="coil-arc"/>
+      </g>
+      <g class="coil coil-aux">
+        <circle cx="756" cy="94" r="21" class="coil-halo"/>
+        <circle cx="756" cy="94" r="11" class="coil-core"/>
+        <path d="M744 80 A18 18 0 0 0 744 108" class="coil-arc"/>
+        <path d="M768 80 A18 18 0 0 1 768 108" class="coil-arc"/>
+      </g>
+      <!-- 分岐ノード -->
+      <circle cx="68" cy="42" r="3" class="junction-node node-feed"/>
+      <circle cx="216" cy="42" r="3" class="junction-node node-merge"/>
+      <circle cx="584" cy="42" r="3" class="junction-node node-branch"/>
+    </svg>
+  </div>
+
+  <!-- Asymmetric Media Spread: Promo Video + Operation Copy + Dedicated Story Stage -->
+  <section class="hero-media-spread" id="how-it-looks" aria-label="紹介動画と操作イメージ">
+    <div class="wrap media-grid">
+      <div>
+        <div class="video-unframed">
+          <video class="hero-video" controls preload="metadata" playsinline>
+            <source src="assets/ladder2md-promo-v8-nosub.mp4" type="video/mp4">
+            <track src="assets/ladder2md-promo-v8.en.vtt" kind="subtitles" srclang="en" label="English">
+            お使いのブラウザは動画の再生に対応していません。
+          </video>
+        </div>
+        <div class="media-caption-line">
+          <span>紹介動画（プロモーション映像）</span>
+          <code>ladder2md-promo-v8.mp4</code>
+        </div>
+      </div>
+
+      <div class="op-copy-aside">
+        <div class="op-eyebrow">WORKFLOW</div>
+        <h2>起動して <code class="inline-code">.gx3</code> をドロップ</h2>
+        <p>単一 EXE を起動すると小さなウィンドウが開きます。変換したい <code class="inline-code">.gx3</code> ファイルをそのままドロップします。</p>
+      </div>
+    </div>
+
+    <!-- Dedicated Animation Stage: Drop -> Markdown Born -> AI Handoff -> Conversation -->
+    <div class="wrap story-showcase">
+      <div class="story-bar">
+        <div class="story-steps" role="tablist" aria-label="変換から AI 対話までの流れ">
+          <button type="button" class="story-step-btn is-active" data-step="1"><span class="step-num">01</span>.gx3 をドロップ</button>
+          <button type="button" class="story-step-btn" data-step="2"><span class="step-num">02</span>Markdown 生成</button>
+          <button type="button" class="story-step-btn" data-step="3"><span class="step-num">03</span>AI へ渡す</button>
+          <button type="button" class="story-step-btn" data-step="4"><span class="step-num">04</span>質問と回答</button>
+        </div>
+        <button type="button" class="story-replay-btn" id="storyReplayB">↻ 再生</button>
+      </div>
+
+      <div class="story-stage" id="storyStageB" data-phase="idle" role="region" aria-label=".gx3 のドロップから Markdown 生成、AI チャットへの受け渡しと対話までのアニメーション">
+        <div class="story-grid">
+          <!-- Panel 1: Drop (Oblique 3D perspective app screenshot with soft shadow) -->
+          <div class="story-panel panel-drop">
+            <div class="panel-kicker">
+              <span>01 · DROP</span>
+              <span class="kicker-state">ドロップ完了</span>
+            </div>
+            <div class="drop-frame">
+              <div class="drop-window-wrap">
+                <div class="drop-window-shadow" aria-hidden="true"></div>
+                <div class="drop-gx3-chip" aria-hidden="true">
+                  <svg viewBox="0 0 16 18" fill="none">
+                    <path d="M1.5 1.5H10.5L14.5 5.5V16.5H1.5V1.5Z" stroke="#224B8F" stroke-width="1.5" fill="#E9EFF7"/>
+                    <path d="M10.5 1.5V5.5H14.5" stroke="#224B8F" stroke-width="1.5"/>
+                  </svg>
+                  <span>LineA_Control.gx3</span>
+                </div>
+                <div class="drop-window-tilt">
+                  <!-- The retained composite is displayed as two slices with the legacy tab strip omitted. -->
+                  <svg class="drop-window-svg" viewBox="0 0 382 366" width="382" height="366" role="img" aria-label="Ladder2MD 待機画面（.gx3 をドロップする操作イメージ）">
+                    <defs>
+                      <image id="drop-composite" href="assets/ladder2md-drop.jpg" width="382" height="392"/>
+                      <linearGradient id="drop-title-fill" x2="0" y2="1">
+                        <stop stop-color="#ebedf4"/>
+                        <stop offset="1" stop-color="#f0f3fa"/>
+                      </linearGradient>
+                    </defs>
+                    <svg width="382" height="75" viewBox="0 0 382 75" overflow="hidden">
+                      <use href="#drop-composite"/>
+                      <rect x="26" y="6" width="119" height="20" fill="url(#drop-title-fill)"/>
+                      <rect x="45" y="39" width="124" height="27" fill="#fefefe"/>
+                      <text class="operation-window-title" x="30" y="20">Ladder2MD(lite)</text>
+                      <text class="operation-app-title" x="51" y="58">Ladder2MD(lite)</text>
+                    </svg>
+                    <svg y="75" width="382" height="291" viewBox="0 101 382 291" overflow="hidden">
+                      <use href="#drop-composite"/>
+                    </svg>
+                  </svg>
+                  <div class="drop-zone-ring" aria-hidden="true"></div>
+                  <div class="drop-pulse" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="drop-status-pill" id="dropStatusB">
+                <span class="drop-status-dot" aria-hidden="true"></span>
+                <span class="drop-status-text">待機中 — .gx3 をドロップ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-arrow arrow-1" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M4 10H15M11 6L15 10L11 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Panel 2: Markdown Born (flat for readability) -->
+          <div class="story-panel panel-md">
+            <div class="panel-kicker">
+              <span>02 · MARKDOWN</span>
+              <span class="kicker-state">出力完了</span>
+            </div>
+            <div class="md-card" aria-label="生成された LineA_Control.md のプレビュー">
+              <div class="sheet-bar md-line" style="--d:0ms">
+                <span class="sheet-file">LineA_Control.md</span>
+                <span class="sheet-tag">Ladder2MD</span>
+              </div>
+              <div class="sheet-h1 md-line" style="--d:160ms"># LineA_Control</div>
+              <div class="sheet-meta md-line" style="--d:320ms">CPU: R08CPU (MELSEC iQ-R) · Main, AutoSeq</div>
+              <div class="sheet-h2 md-line" style="--d:480ms">## 1. デバイス一覧（抜粋）</div>
+              <table class="sheet-table">
+                <thead>
+                  <tr class="md-line" style="--d:620ms"><th>デバイス</th><th>コメント</th><th>参照</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="md-line" style="--d:760ms"><td>X0000</td><td>自動起動PB</td><td>Main:R3</td></tr>
+                  <tr class="md-line" style="--d:900ms"><td>X0001</td><td>非常停止(NC)</td><td>Main:R3</td></tr>
+                  <tr class="md-line" style="--d:1040ms"><td>X0015</td><td>安全扉閉確認</td><td>AutoSeq:R4</td></tr>
+                  <tr class="md-line" style="--d:1180ms"><td>Y0010</td><td>搬送コンベア駆動</td><td>AutoSeq:R4</td></tr>
+                  <tr class="md-line" style="--d:1320ms"><td>M0100</td><td>自動運転中フラグ</td><td>R3, R4</td></tr>
+                </tbody>
+              </table>
+              <div class="sheet-h2 md-line" style="--d:1480ms">## 2. 制御ロジック — Main / Rung 3</div>
+              <div class="sheet-logic md-line" style="--d:1640ms">( LD X0000 OR LD M0100 ) AND LD X0001<br>AND LDI M0900 -&gt; OUT M0100</div>
+              <div class="sheet-handoff-cue" aria-hidden="true">
+                <span>AI チャットへ添付 →</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-arrow arrow-2" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M4 10H15M11 6L15 10L11 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Panel 3: Handoff to AI + Conversation (flat for readability) -->
+          <div class="story-panel panel-ai">
+            <div class="panel-kicker">
+              <span>03–04 · AI CHAT</span>
+              <span class="kicker-state">対話で読み解く</span>
+            </div>
+            <div class="ai-card" aria-label="Markdown を渡した AI チャットの対話イメージ">
+              <div class="ai-card-head">
+                <span>AI チャット</span>
+                <span>Markdown 添付</span>
+              </div>
+              <div class="ai-chat-body">
+                <div class="ai-msg-user">
+                  <div class="ai-attach-chip">
+                    <svg width="11" height="13" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+                      <path d="M1.5 1.5H10.5L14.5 5.5V16.5H1.5V1.5Z" stroke="currentColor" stroke-width="1.6" fill="#FFFFFF"/>
+                      <path d="M10.5 1.5V5.5H14.5" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <span>LineA_Control.md</span>
+                  </div>
+                  <p class="ai-user-text">Y0010 が ON する条件と、現地で確認すべき入力を教えて</p>
+                </div>
+
+                <div class="ai-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+
+                <div class="ai-msg-reply">
+                  <p class="ai-reply-title ai-line" style="--ad:0ms">Y0010（搬送コンベア駆動）の ON 条件</p>
+                  <div class="ai-reply-cond ai-line" style="--ad:320ms">M0100 AND X0010 AND X0015</div>
+                  <p class="ai-reply-sub ai-line" style="--ad:640ms">現地で確認する入力（AutoSeq:R4 / Main:R3）</p>
+                  <ul class="ai-reply-list">
+                    <li class="ai-line" style="--ad:940ms"><code>X0000</code> 自動起動PB / <code>X0001</code> 非常停止(NC)</li>
+                    <li class="ai-line" style="--ad:1240ms"><code>X0010</code> ワーク検知 / <code>X0015</code> 安全扉閉確認</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pain Points -->
+  <section class="mono-section" id="pain-points">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Pain Points</div>
+        <h2>こんな場面で困っていませんか</h2>
+      </div>
+      <div class="numbered-rows">
+        <article class="numbered-row">
+          <div class="row-idx">01</div>
+          <h3>他人の書いたラダーを読み解くのが大変</h3>
+          <p>引き継いだ装置や他社製プログラムの制御意図を把握するために、接点やコイルのつながりを1回路ずつ目で追うのに時間がかかっている。</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">02</div>
+          <h3>GX Works3 が入っていない PC で中身を見たい</h3>
+          <p>引き継いだ <code class="inline-code">.gx3</code> の中身をざっと把握したいが、手元には GX Works3 が入っていない PC しかない。</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">03</div>
+          <h3>報告書を手作業で書き起こしている</h3>
+          <p>制御内容の説明資料や変更報告書を作るたびに、ラダー画面を見ながらデバイスや動作条件を手作業で書き起こしている。</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">04</div>
+          <h3>バイナリファイルのままだと管理しづらい</h3>
+          <p>過去のプロジェクト資産を文書や履歴として管理したいが、バイナリファイルの <code class="inline-code">.gx3</code> のままでは全文検索も確認もできない。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- What It Does + Textbook Specimen Sheet -->
+  <section class="mono-section" id="what-it-does">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">What It Does</div>
+        <h2>できること</h2>
+        <p>役割を「<code class="inline-code">.gx3</code> を Markdown 文書へ変換すること」だけに絞ったシンプルなツールです。</p>
+      </div>
+
+      <div class="specimen-sheet">
+        <div class="specimen-intro">
+          <div>
+            <h3>ドキュメント出力</h3>
+            <p><code class="inline-code">.gx3</code> ファイルをドロップすると、プロジェクト全体（CPU 構成、プログラム一覧、デバイスコメント、制御ロジックなど）を1つの Markdown ファイルに出力します。</p>
+          </div>
+          <ul class="specimen-bullets">
+            <li><strong>出力先：</strong>元ファイルと同じフォルダに自動出力します。</li>
+            <li><strong>自動連番：</strong>同名ファイルがすでにある場合は自動で連番を付けて保存します。</li>
+            <li><strong>複数ファイルの連続出力：</strong>複数の <code class="inline-code">.gx3</code> ファイルをまとめてドロップすれば、順番に連続して変換・出力します。</li>
+          </ul>
+        </div>
+
+        <div class="specimen-spread">
+          <figure class="specimen-figure">
+            <figcaption class="fig-header">
+              <span class="fig-title">元のラダー</span>
+              <span class="fig-file">LineA_Control.gx3</span>
+            </figcaption>
+            <svg class="source-ladder" viewBox="0 0 368 268" fill="none" role="img" aria-labelledby="source-ladder-title source-ladder-desc">
+              <title id="source-ladder-title">LineA_Control のラダー回路</title>
+              <desc id="source-ladder-desc">Main R3 では X0000 と M0100 の a 接点を並列に接続し、X0001 の a 接点と M0900 の b 接点を直列に通して M0100 を出力します。AutoSeq R4 では M0100、X0010、X0015 の a 接点を直列に通して Y0010 を出力します。</desc>
+              <defs>
+                <g id="source-contact">
+                  <rect x="-9" y="-8" width="18" height="16" rx="2" class="contact-fill"/>
+                  <path d="M-12 -11 V11 M12 -11 V11" class="contact-bar"/>
+                </g>
+                <g id="source-coil">
+                  <circle r="15" class="coil-halo"/>
+                  <path d="M-8 -10 A13 13 0 0 0 -8 10 M8 -10 A13 13 0 0 1 8 10" class="coil-arc"/>
+                </g>
+              </defs>
+              <text x="16" y="24" class="source-rung">Main / Rung 3</text>
+              <text x="16" y="43" class="source-rung-name">自動運転 自己保持</text>
+              <path d="M16 64 V153 M352 64 V153" class="rail-base"/>
+              <path d="M16 91 H68 M92 91 H165 M189 91 H235 M259 91 H304 M328 91 H352 M40 91 V139 H68 M92 139 H123 V91" class="wire-base source-wire"/>
+              <use href="#source-contact" x="80" y="91"/>
+              <use href="#source-contact" x="80" y="139"/>
+              <use href="#source-contact" x="177" y="91"/>
+              <use href="#source-contact" x="247" y="91"/>
+              <path d="M239 100 L255 82" class="contact-slash"/>
+              <use href="#source-coil" x="316" y="91"/>
+              <circle cx="40" cy="91" r="3" class="junction-node"/>
+              <circle cx="123" cy="91" r="3" class="junction-node"/>
+              <g class="source-devices" text-anchor="middle">
+                <text x="80" y="73">X0000</text>
+                <text x="80" y="121">M0100</text>
+                <text x="177" y="73">X0001</text>
+                <text x="247" y="73">M0900</text>
+                <text x="316" y="73">M0100</text>
+              </g>
+
+              <text x="16" y="183" class="source-rung">AutoSeq / Rung 4</text>
+              <text x="16" y="202" class="source-rung-name">搬送コンベア起動</text>
+              <path d="M16 221 V260 M352 221 V260" class="rail-base"/>
+              <path d="M16 245 H68 M92 245 H153 M177 245 H235 M259 245 H304 M328 245 H352" class="wire-base source-wire"/>
+              <use href="#source-contact" x="80" y="245"/>
+              <use href="#source-contact" x="165" y="245"/>
+              <use href="#source-contact" x="247" y="245"/>
+              <use href="#source-coil" x="316" y="245"/>
+              <g class="source-devices" text-anchor="middle">
+                <text x="80" y="227">M0100</text>
+                <text x="165" y="227">X0010</text>
+                <text x="247" y="227">X0015</text>
+                <text x="316" y="227">Y0010</text>
+              </g>
+            </svg>
+          </figure>
+
+          <div aria-label="出力 Markdown サンプル">
+            <div class="fig-header">
+              <span class="fig-title">出力 Markdown サンプル</span>
+              <span class="fig-file">LineA_Control.md</span>
+            </div>
+            <pre class="md-specimen"><span class="tok-gen">Generated by Ladder2MD</span>
+
+<span class="tok-h"># LineA_Control</span>
+- <span class="tok-key">CPU</span>: R08CPU (MELSEC iQ-R)
+- <span class="tok-key">Programs</span>: Main, AutoSeq, Alarm
+
+<span class="tok-h">## 1. デバイス一覧（抜粋）</span>
+| デバイス | コメント | 主な参照箇所 |
+| :--- | :--- | :--- |
+| X0000 | 自動起動PB | Main:R3 |
+| X0001 | 非常停止(NC) | Main:R3, AutoSeq:R1 |
+| X0015 | 安全扉閉確認 | AutoSeq:R4 |
+| Y0010 | 搬送コンベア駆動 | AutoSeq:R4 |
+| M0100 | 自動運転中フラグ | Main:R3, AutoSeq:R4 |
+
+<span class="tok-h">## 2. 制御ロジック</span>
+<span class="tok-h">### Program: Main / Rung 3 — 自動運転 自己保持</span>
+  ( LD X0000 [自動起動PB] OR LD M0100 [自動運転中フラグ] )
+  AND LD X0001 [非常停止(NC)]
+  AND LDI M0900 [異常一括]
+  -&gt; OUT M0100 [自動運転中フラグ]
+
+<span class="tok-h">### Program: AutoSeq / Rung 4 — 搬送コンベア起動</span>
+  LD M0100 [自動運転中フラグ]
+  AND LD X0010 [ワーク検知センサ]
+  AND LD X0015 [安全扉閉確認]
+  -&gt; OUT Y0010 [搬送コンベア駆動]</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="mono-section" id="features">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Features</div>
+        <h2>特長</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>GX Works3 不要</h3>
+          <p><code class="inline-code">.gx3</code> ファイルを直接読み取って変換するため、GX Works3 のインストールやライセンス、起動待ちは不要です。</p>
+        </div>
+        <div class="feat-item">
+          <h3>操作はドロップだけ</h3>
+          <p>ウィンドウに <code class="inline-code">.gx3</code> ファイルをドラッグ＆ドロップするだけで変換が始まります。複雑な設定画面や変換ボタンはありません。</p>
+        </div>
+        <div class="feat-item">
+          <h3>完全ローカル動作</h3>
+          <p>ネットワーク接続不要、外部サーバーへの送信なし。工場や現場のオフライン PC でもそのまま動作します。</p>
+        </div>
+        <div class="feat-item">
+          <h3>元ファイルを変更しない</h3>
+          <p>入力された <code class="inline-code">.gx3</code> は読み取り専用で解析し、出力は別の Markdown ファイルとして生成します。元のプロジェクトファイルには一切手を加えません。</p>
+        </div>
+        <div class="feat-item is-caution">
+          <h3>暗号化プロジェクトは非対応</h3>
+          <p>パスワード保護（暗号化）された <code class="inline-code">.gx3</code> ファイルには対応していません。非暗号化の <code class="inline-code">.gx3</code> ファイルのみ対象です。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Handoff -->
+  <section class="mono-section" id="ai-handoff">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Handing Off to AI</div>
+        <h2>ChatGPTなどのAIチャットに渡して活用する</h2>
+        <p>出力される Markdown はテキスト形式なので、そのまま ChatGPTなどのAIチャットへ貼り付け・添付して対話しながら読み解けます。</p>
+      </div>
+      <div class="ai-list">
+        <article class="ai-col">
+          <h3>不具合時の原因切り分け</h3>
+          <p>特定の出力やアラームが成立する条件とインターロックの連鎖を整理させ、現地で確認すべき入力・センサのチェックリストを作成できます。</p>
+        </article>
+        <article class="ai-col">
+          <h3>設備引き継ぎの Q&amp;A</h3>
+          <p>装置全体の役割や自動起動条件を、GX Works3 を開かずに ChatGPTなどのAIチャットへ質問しながら把握できます。</p>
+        </article>
+        <article class="ai-col">
+          <h3>報告書・手順書の下書き</h3>
+          <p>出力した Markdown をもとに、設備概要メモや点検手順、報告書のたたき台を短時間でまとめられます。</p>
+        </article>
+        <article class="ai-col">
+          <h3>若手教育</h3>
+          <p>自己保持やインターロックの考え方を、デバイスコメントと照らしながら平易な日本語で解説させる教材として使えます。</p>
+        </article>
+      </div>
+
+      <div class="ai-transcript">
+        <div class="ai-prompt-line">
+          <div class="ai-tag">PROMPT EXAMPLE</div>
+          <p>「添付の解析結果から、出力 Y0010 が ON する条件と関係するインターロックを整理して。あわせて、現地で確認すべき入力・センサのチェックリストを作って」</p>
+        </div>
+        <article class="ai-answer-body">
+          <h3>回答例</h3>
+          <p><strong>Y0010 の ON 条件（AutoSeq / Rung 4）</strong><br>
+            <code class="inline-code">M0100 AND X0010 AND X0015</code>。自動運転中フラグ、ワーク検知センサ、安全扉閉確認がすべて ON のときに搬送コンベア駆動出力 Y0010 が ON します。</p>
+          <p><strong>上流のインターロック（Main / Rung 3）</strong><br>
+            M0100 は、X0000（自動起動PB）または自己保持接点 M0100 が ON で、X0001（非常停止(NC)）が ON、M0900（異常一括）が OFF のときに成立します。X0001 が OFF、または M0900 が ON になると、自己保持の条件が崩れます。</p>
+          <h4>現地で確認する入力・センサ</h4>
+          <ul>
+            <li><code>X0000</code> 自動起動PBを押したときに入力が ON するか。</li>
+            <li><code>X0001</code> 非常停止が解除された状態で入力が ON か。</li>
+            <li><code>X0010</code> ワーク検知センサがワークを検出したときに入力が ON するか。</li>
+            <li><code>X0015</code> 安全扉を閉じたときに閉確認入力が ON するか。</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="ai-notice">
+        <strong>Ladder2MD 自体は AI と通信しません。</strong><br>
+        変換処理はすべて手元の PC 内で完結します。ChatGPTなどのAIチャットへ渡すかどうか、どの範囲を渡すかは、すべて利用者自身の判断で管理できます。<br>
+        ChatGPTなどのAIチャットへ渡す際は、勤務先の情報管理ルールや各サービスの利用条件に従い、その範囲でご利用ください。
+      </p>
+    </div>
+  </section>
+
+  <!-- Environment -->
+  <section class="mono-section" id="environment">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Environment</div>
+        <h2>動作環境</h2>
+      </div>
+      <dl class="env-spec">
+        <div class="env-row">
+          <dt>対応 OS</dt>
+          <dd>Windows（64bit）</dd>
+        </div>
+        <div class="env-row">
+          <dt>配布形式</dt>
+          <dd>単一 EXE（インストール不要・GX Works3 不要）</dd>
+        </div>
+        <div class="env-row">
+          <dt>対象ファイル</dt>
+          <dd>GX Works3 プロジェクトファイル（<code class="inline-code">.gx3</code>）※暗号化プロジェクトは非対応</dd>
+        </div>
+        <div class="env-row">
+          <dt>対応命令</dt>
+          <dd>マニュアルに載っている命令を中心に対応</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="mono-section" id="pricing">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Pricing</div>
+        <h2>料金</h2>
+      </div>
+      <div class="price-band">
+        <article class="price-col">
+          <h3>Ladder2MD(lite)</h3>
+          <p class="price-val"><strong>¥5,000</strong> / 月</p>
+          <p class="price-desc"></p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_jcE5wzeH7hX0HLVRp42FVI6PmavtzxUrqOviw0S03eK">月額プランを申し込む</a>
+        </article>
+        <article class="price-col">
+          <h3>Ladder2MD(lite) Annual</h3>
+          <p class="price-val"><strong>¥50,000</strong> / 年</p>
+          <p class="price-desc">2か月分お得</p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_AKxdbgxernzjnXoTjhgWC1hNUr5nYjWUTbMXK1F8G4r">年額プランを申し込む</a>
+        </article>
+        <article class="price-col is-primary">
+          <h3>Trial</h3>
+          <p class="price-val"><strong>無料</strong></p>
+          <p class="price-desc">10日間・最大10回まで変換可能（ファイルサイズ制限あり）</p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_RJeHhAn33NSCe421W8l8rDhbAiM0PalXGlSNW2NBq3D">無料で試す</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>
