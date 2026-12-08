@@ -270,6 +270,7 @@
      ======================================================================== */
   function initActiveNav() {
     var header = document.querySelector(".site-header");
+    var footer = document.querySelector(".site-footer");
     var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
     if (!header || !navLinks.length) return;
 
@@ -278,37 +279,17 @@
       linkById.set(link.hash.slice(1), link);
     });
 
-    var sections = Array.from(document.querySelectorAll("main > section[id]"))
-      .map(function (section) {
-        return { section: section, link: linkById.get(section.dataset.navTarget || section.id) };
-      })
-      .filter(function (entry) { return entry.link; });
-
-    if (!sections.length) return;
-
     var root = document.documentElement;
-    var scroller = document.scrollingElement;
     var activeLink;
     var frame = null;
 
     function updateActiveNav() {
       frame = null;
-      var readingLine = header.getBoundingClientRect().bottom + 1;
-      var currentSection = sections.find(function (entry) {
-        var bounds = entry.section.getBoundingClientRect();
-        return bounds.top <= readingLine && bounds.bottom > readingLine;
-      });
-
-      // A short last section can come fully into view before reaching the header.
-      var lastSection = sections[sections.length - 1];
-      var lastBounds = lastSection.section.getBoundingClientRect();
-      var maxScroll = scroller.scrollHeight - scroller.clientHeight;
-      if ((lastBounds.top >= readingLine && lastBounds.bottom <= scroller.clientHeight) ||
-          (maxScroll > 0 && scroller.scrollTop >= maxScroll - 1)) {
-        currentSection = lastSection;
-      }
-
-      var currentLink = currentSection && currentSection.link;
+      var bounds = header.getBoundingClientRect();
+      // Hit-test just past the header edge so fractional section boundaries follow the rendered page.
+      var underHeader = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.bottom + 0.01);
+      var section = underHeader && underHeader.closest("main > section[id]");
+      var currentLink = section && linkById.get(section.dataset.navTarget || section.id);
       if (currentLink === activeLink) return;
       if (activeLink) activeLink.removeAttribute("aria-current");
       if (currentLink) currentLink.setAttribute("aria-current", "location");
@@ -319,19 +300,21 @@
       if (frame === null) frame = window.requestAnimationFrame(updateActiveNav);
     }
 
-    function measureHeader() {
+    function measureLayout() {
       root.style.setProperty("--header-height", header.getBoundingClientRect().height + "px");
+      if (footer) root.style.setProperty("--footer-height", footer.getBoundingClientRect().height + "px");
       scheduleUpdate();
     }
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", measureHeader);
+    window.addEventListener("resize", measureLayout);
     if ("ResizeObserver" in window) {
-      var layoutObserver = new ResizeObserver(measureHeader);
+      var layoutObserver = new ResizeObserver(measureLayout);
       layoutObserver.observe(header);
       layoutObserver.observe(document.querySelector("main"));
+      if (footer) layoutObserver.observe(footer);
     }
-    measureHeader();
+    measureLayout();
   }
 
   initHeroLadder();

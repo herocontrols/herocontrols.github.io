@@ -1214,6 +1214,10 @@ code.inline-code {
 .env-row dt { font-size: 13.5px; font-weight: 700; }
 .env-row dd { margin: 0; font-size: 14px; color: var(--muted); }
 
+/* Give the last anchor enough scroll room to reach the sticky header. */
+#pricing {
+  min-height: calc(100dvh - var(--header-height) - var(--footer-height, 0px));
+}
 .price-band {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
