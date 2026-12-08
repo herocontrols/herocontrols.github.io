@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コメントがないラダーをどう読むか ― デバイスから追う手順</title>
+<meta name="description" content="デバイスコメントが入っていないラダープログラムは読みにくいものですが、入出力の対応表を作り、出力から逆にたどることで読み解けます。その手順を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/read-ladder-without-comments/">
+<meta property="og:title" content="コメントがないラダーをどう読むか ― デバイスから追う手順">
+<meta property="og:description" content="デバイスコメントが入っていないラダープログラムは読みにくいものですが、入出力の対応表を作り、出力から逆にたどることで読み解けます。その手順を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/read-ladder-without-comments/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "コメントがないラダーをどう読むか ― デバイスから追う手順",
+      "description": "デバイスコメントが入っていないラダープログラムは読みにくいものですが、入出力の対応表を作り、出力から逆にたどることで読み解けます。その手順を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/read-ladder-without-comments/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "コメントがないラダーをどう読むか ― デバイスから追う手順",
+          "item": "https://herocontrols.jp/guide/read-ladder-without-comments/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/#features">特長</a>
+      <a href="/#ai-handoff">AI活用</a>
+      <a href="/#how-it-looks">動作イメージ・環境</a>
+      <a href="/#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/#guides">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> コメントがないラダーをどう読むか ― デバイスから追う手順</li>
+      </ol>
+    </nav>
+
+    <h1>コメントがないラダーをどう読むか ― デバイスから追う手順</h1>
+
+    <p>デバイスコメントは、ラダーを読むうえでの「意味のラベル」です。それが無いプログラムは、X0010 や M0500 のような番号の羅列に見えて、どこから手をつければいいか分かりにくくなります。このページでは、コメントのないラダーを読み解く手順を紹介します。</p>
+
+    <section>
+      <h2>手順1：入出力の対応表を作る</h2>
+      <p>最初にやるのは回路を読むことではなく、X（入力）と Y（出力）の対応表を作ることです。</p>
+      <ul>
+        <li>電気図面があれば、図面の信号名から X・Y の意味を拾う</li>
+        <li>図面がなければ、実機の配線や端子台の線番から追う</li>
+        <li>センサやアクチュエータの現物と、プログラムの入出力を1つずつ結びつける</li>
+      </ul>
+      <p>この表ができると、番号だけだった X・Y が「ワーク検知」「コンベア駆動」のような言葉で読めるようになります。</p>
+    </section>
+
+    <section>
+      <h2>手順2：出力から逆にたどる</h2>
+      <p>プログラムは上から順に読むより、Y（出力）から逆にたどる方が早いです。</p>
+      <ol>
+        <li>動かしたい・知りたい出力 Y を決める</li>
+        <li>その Y のコイルがある段を見て、条件になっているデバイスを集める</li>
+        <li>条件の中の M（内部リレー）は、その M のコイルの段をさらにたどる</li>
+        <li>X（実入力）に行き着くまで繰り返す</li>
+      </ol>
+      <p>これで「どのセンサがどうなったら、この出力が入るか」が一本の筋として読めます。</p>
+    </section>
+
+    <section>
+      <h2>手順3：M の役割に名前を付ける</h2>
+      <p>たどる過程で出てきた M は、「自動運転中」「工程3完了」のように、自分で意味を付けてメモします。コメントのないプログラムを読む作業は、実質的にはこの「後付けのコメント」を作る作業です。メモはプログラムの外（ノートや表計算）で構いません。次に読むときの自分へのコメントになります。</p>
+    </section>
+
+    <section>
+      <h2>手順4：まとまりごとに区切る</h2>
+      <p>全部を一度に理解しようとせず、「搬送」「検査」「排出」のような装置の動きのまとまりごとに区切って読みます。まとまり同士の受け渡し（どの M や D でつながっているか）だけ先に押さえると、全体の地図ができます。</p>
+    </section>
+
+    <section>
+      <h2>AI に当たりを付けさせる</h2>
+      <p>Markdown に変換したプログラムを AI に渡し、「この回路の役割を推測して」と聞くと、デバイスの使われ方から役割の当たりを付けてくれます。当たりが付くと、手順2・3の作業が速くなります。ただし推測は推測なので、図面や現物での裏取りは必須です（→「<a href="/guide/read-ladder-with-ai/">ラダープログラムを AI に読ませる手順</a>」）。</p>
+    </section>
+
+    <p>読み方の基礎は「<a href="/guide/how-to-read-ladder/">ラダープログラムの読み方</a>」、引き継ぎ全体の進め方は「<a href="/guide/handover-gx3/">引き継ぎで残された.gx3 を読む手順</a>」も参考にしてください。</p>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
