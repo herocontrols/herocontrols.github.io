@@ -271,6 +271,7 @@
   function initActiveNav() {
     var header = document.querySelector(".site-header");
     var footer = document.querySelector(".site-footer");
+    var trial = document.getElementById("trial");
     var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
     if (!header || !navLinks.length) return;
 
@@ -286,10 +287,17 @@
     function updateActiveNav() {
       frame = null;
       var bounds = header.getBoundingClientRect();
-      // Hit-test just past the header edge so fractional section boundaries follow the rendered page.
-      var underHeader = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.bottom + 0.01);
+      // Allow for fragment scrolling to round the target position to a whole pixel.
+      var scanY = bounds.bottom + 1;
+      var underHeader = document.elementFromPoint(bounds.left + bounds.width / 2, scanY);
       var section = underHeader && underHeader.closest("main > section[id]");
-      var currentLink = section && linkById.get(section.dataset.navTarget || section.id);
+      var currentId = section && section.id;
+      if (currentId === "pricing" && trial) {
+        // The card is in the rightmost column on desktop, so check its vertical span.
+        var trialBounds = trial.getBoundingClientRect();
+        if (trialBounds.top <= scanY && scanY < trialBounds.bottom) currentId = trial.id;
+      }
+      var currentLink = linkById.get(currentId);
       if (currentLink === activeLink) return;
       if (activeLink) activeLink.removeAttribute("aria-current");
       if (currentLink) currentLink.setAttribute("aria-current", "location");
