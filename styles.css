@@ -1257,6 +1257,71 @@ code.inline-code {
 .footer-brand { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .footer-legal { margin: 0; font-size: 12.5px; color: var(--muted); }
 
+/* Editorial guide article */
+.guide-article {
+  max-width: 740px;
+  margin-inline: auto;
+  padding-block: 28px clamp(48px, 8vw, 88px);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.guide-breadcrumb {
+  margin-bottom: clamp(24px, 5vw, 44px);
+  font-size: 13px;
+  color: var(--muted);
+}
+.guide-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.guide-breadcrumb span { margin-inline-end: 4px; }
+.guide-breadcrumb a { color: var(--muted); }
+.guide-breadcrumb a:hover,
+.guide-breadcrumb a:focus-visible { color: var(--brand); }
+.guide-article h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.35;
+}
+.guide-article section { margin-top: clamp(30px, 5vw, 48px); }
+.guide-article h2 {
+  margin: 0 0 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: clamp(19px, 3vw, 24px);
+  line-height: 1.5;
+}
+.guide-article section p { margin: 0 0 12px; }
+.guide-article section ul,
+.guide-article section ol { margin: 0 0 12px; padding-inline-start: 1.5em; }
+.guide-bezel {
+  margin: 20px 0;
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+.guide-bezel figcaption { color: var(--muted); font-size: 13px; }
+.guide-conversion {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 10px;
+}
+.guide-conversion .operation-app-title { fill: var(--ink); }
+.guide-conversion + figcaption { text-align: center; }
+.guide-bezel .md-specimen {
+  margin-top: 10px;
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+}
+.guide-bezel code { font-family: inherit; }
+.guide-bezel .md-specimen:focus-visible { outline: 2px solid var(--brand); }
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
   .hero-spread, .media-grid, .specimen-intro, .specimen-spread, .numbered-row, .feat-grid, .ai-list, .price-band {
