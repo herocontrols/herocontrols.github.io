@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身</title>
+<meta name="description" content=".gx3 は三菱電機 GX Works3 のプロジェクトファイルです。中に何が入っているのか、なぜ専用ソフトでないと開けないのか、受け取ったときに確認すべき点を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/what-is-gx3/">
+<meta property="og:title" content=".gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身">
+<meta property="og:description" content=".gx3 は三菱電機 GX Works3 のプロジェクトファイルです。中に何が入っているのか、なぜ専用ソフトでないと開けないのか、受け取ったときに確認すべき点を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/what-is-gx3/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": ".gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身",
+      "description": ".gx3 は三菱電機 GX Works3 のプロジェクトファイルです。中に何が入っているのか、なぜ専用ソフトでないと開けないのか、受け取ったときに確認すべき点を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/what-is-gx3/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": ".gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身",
+          "item": "https://herocontrols.jp/guide/what-is-gx3/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/#features">特長</a>
+      <a href="/#ai-handoff">AI活用</a>
+      <a href="/#how-it-looks">動作イメージ・環境</a>
+      <a href="/#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/#guides">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> .gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身</li>
+      </ol>
+    </nav>
+
+    <h1>.gx3 ファイルとは何か ― GX Works3 のプロジェクトファイルの中身</h1>
+
+    <section>
+      <h2>リード</h2>
+      <p>メールや共有フォルダで.gx3 ファイルを受け取ったけれど、これが何のファイルで、どう扱えばいいのか分からない――。このページでは、.gx3 ファイルの正体と中身、開くときに知っておくべきことを整理します。</p>
+    </section>
+
+    <section>
+      <h2>.gx3 は GX Works3 のプロジェクトファイル</h2>
+      <p>.gx3 は、三菱電機のシーケンサ（PLC）用ソフト GX Works3 で作られるプロジェクトファイルの拡張子です。1つのファイルに、制御プログラムとその設定一式がまとめて保存されています。</p>
+      <p>似た名前のものに GX Works2 の.gxw がありますが、GX Works2 では開けない別形式です（GX Works3 側には.gxw を読み込んで変換する機能があります）。</p>
+    </section>
+
+    <section>
+      <h2>中に何が入っているか</h2>
+      <p>.gx3 の中身は、ざっくり次のような「プロジェクト一式」です。</p>
+      <ul>
+        <li>プログラム本体：ラダー、ST などで書かれた制御プログラム</li>
+        <li>デバイスコメント：X0 は「起動ボタン」のような、デバイスへの説明書き</li>
+        <li>ラベル：名前でデバイスを扱うための定義</li>
+        <li>パラメータ：CPU の設定、ユニット構成（どのスロットに何のユニットが付いているか）など</li>
+        <li>プログラムの実行設定：どのプログラムをどういう順序・条件で動かすか</li>
+      </ul>
+      <p>つまり.gx3 は「プログラムのソースコード」であると同時に、「装置の構成情報」でもあります。PLC に書き込むための元データ一式です。</p>
+    </section>
+
+    <section>
+      <h2>なぜ専用ソフトでないと開けないのか</h2>
+      <p>.gx3 は専用フォーマットで、テキストエディタで開いても文字化けしたデータしか見えません。
+      開く・編集するには GX Works3 本体が必要ですし、プロジェクトを作ったときと GX Works3 のバージョンが違うと、変換が入ったり、手元の方が古い場合は開けなかったりします。また、セキュリティ設定で保護されたプロジェクトは、パスワードなしでは開けません。</p>
+    </section>
+
+    <section>
+      <h2>受け取ったときに確認したいこと</h2>
+      <p>.gx3 を受け取ったら、まず次を確認すると後の作業がスムーズです。</p>
+      <ul>
+        <li>対象の CPU：iQ-R、iQ-F など、どのシリーズ・どの CPU 向けのプロジェクトか</li>
+        <li>作った GX Works3 のバージョン：手元のバージョンで開けるか</li>
+        <li>保護の有無：パスワードやセキュリティ設定がかかっていないか</li>
+        <li>コメントの有無：デバイスコメントが入っているかで、読み解く難しさがだいぶ変わります</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>中身だけ読みたいときは</h2>
+      <p>編集はしない、中身を確認したいだけ、という場合は、GX Works3 が無いPCでも.gx3 を Markdown に変換して読む方法があります。</p>
+      <p><a href="/guide/gx3-without-gx-works3/">→ GX Works3 が無いPCで.gx3 を開く・確認する方法</a></p>
+      <p><a href="/guide/read-ladder-with-ai/">→ ラダープログラムを ChatGPT などの AI に読ませる手順</a></p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
