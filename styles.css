@@ -1318,6 +1318,11 @@ code.inline-code {
   font-size: clamp(19px, 3vw, 24px);
   line-height: 1.5;
 }
+.guide-article h3 {
+  margin: 24px 0 8px;
+  font-size: clamp(17px, 2.5vw, 20px);
+  line-height: 1.5;
+}
 .guide-article section p { margin: 0 0 12px; }
 .guide-article section ul,
 .guide-article section ol { margin: 0 0 12px; padding-inline-start: 1.5em; }
