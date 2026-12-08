@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラダープログラムを ChatGPT などの AI に読ませる手順</title>
+<meta name="description" content="ラダープログラムを AI に解説させるには、.gx3 を Markdown に変換してから渡すのが近道です。変換の手順と、AI への聞き方のコツを、デモプログラムの実例つきで解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/read-ladder-with-ai/">
+<meta property="og:title" content="ラダープログラムを ChatGPT などの AI に読ませる手順">
+<meta property="og:description" content="ラダープログラムを AI に解説させるには、.gx3 を Markdown に変換してから渡すのが近道です。変換の手順と、AI への聞き方のコツを、デモプログラムの実例つきで解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/read-ladder-with-ai/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "ラダープログラムを ChatGPT などの AI に読ませる手順",
+      "description": "ラダープログラムを AI に解説させるには、.gx3 を Markdown に変換してから渡すのが近道です。変換の手順と、AI への聞き方のコツを、デモプログラムの実例つきで解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/read-ladder-with-ai/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ラダープログラムを ChatGPT などの AI に読ませる手順",
+          "item": "https://herocontrols.jp/guide/read-ladder-with-ai/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/#features">特長</a>
+      <a href="/#ai-handoff">AI活用</a>
+      <a href="/#how-it-looks">動作イメージ・環境</a>
+      <a href="/#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/#guides">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> ラダープログラムを ChatGPT などの AI に読ませる手順</li>
+      </ol>
+    </nav>
+
+    <h1>ラダープログラムを ChatGPT などの AI に読ませる手順</h1>
+
+    <section>
+      <h2>リード</h2>
+      <p>「この回路、何をしているのか分からない」――引き継ぎ直後や不具合の切り分けで、ChatGPT などの AI にラダープログラムを読ませて解説してもらえたら、と思う場面は多いはずです。ただ、.gx3 ファイルはそのままでは AI に渡せません。このページでは、.gx3 を Markdown に変換して AI に渡す手順と、聞き方のコツを解説します。</p>
+    </section>
+
+    <section>
+      <h2>なぜ.gx3 のままでは渡せないのか</h2>
+      <p>.gx3 は GX Works3 専用のバイナリ形式です。AI チャットにファイルを添付しても、中のラダーを読み取ることはできません。</p>
+      <p>ラダー図を画像（スクリーンショット）で渡す方法もありますが、</p>
+      <ul>
+        <li>大きなプログラムは1枚に収まらず、分割すると全体の流れが追えない</li>
+        <li>デバイスコメントが画像では読み取りにくい</li>
+        <li>回答の中で回路を引用・検索できない</li>
+      </ul>
+      <p>といった限界があります。テキストの形で渡すのが確実です。</p>
+    </section>
+
+    <section>
+      <h2>手順</h2>
+      <ol>
+        <li>Ladder2MD で.gx3 を Markdown に変換する</li>
+        <li>出力された Markdown を開き、渡したい範囲を確認する</li>
+        <li>AI チャットに Markdown を貼る（ファイルとして添付しても、本文に貼り付けてもよい）</li>
+        <li>目的をはっきり書いて質問する</li>
+      </ol>
+
+      <figure class="guide-bezel">
+        <svg class="guide-conversion" viewBox="0 0 382 335" width="382" height="335" role="img" aria-label="Ladder2MD の変換画面。デモの .gx3 ファイルをドロップして Markdown に変換">
+          <defs>
+            <image id="guide-drop-composite" href="/assets/ladder2md-drop.jpg" width="382" height="392"/>
+          </defs>
+          <!-- Same conversion panel as the home page, cropped to the app content. -->
+          <svg width="382" height="44" viewBox="0 31 382 44" overflow="hidden">
+            <use href="#guide-drop-composite"/>
+            <rect x="45" y="39" width="124" height="27" fill="var(--paper)"/>
+            <text class="operation-app-title" x="51" y="58">Ladder2MD(lite)</text>
+          </svg>
+          <svg y="44" width="382" height="291" viewBox="0 101 382 291" overflow="hidden">
+            <use href="#guide-drop-composite"/>
+          </svg>
+        </svg>
+        <figcaption>変換画面（デモ）</figcaption>
+      </figure>
+
+      <figure class="guide-bezel">
+        <figcaption id="guide-markdown-caption">変換後 Markdown の抜粋（デモ）</figcaption>
+        <pre class="md-specimen" tabindex="0" aria-labelledby="guide-markdown-caption"><code><span class="tok-gen">Generated by Ladder2MD</span>
+
+<span class="tok-h"># LineA_Control</span>
+- <span class="tok-key">CPU</span>: R08CPU (MELSEC iQ-R)
+- <span class="tok-key">Programs</span>: Main, AutoSeq, Alarm
+
+<span class="tok-h">## 1. デバイス一覧（抜粋）</span>
+| デバイス | コメント | 主な参照箇所 |
+| :--- | :--- | :--- |
+| X0000 | 自動起動PB | Main:R3 |
+| X0001 | 非常停止(NC) | Main:R3, AutoSeq:R1 |
+| X0015 | 安全扉閉確認 | AutoSeq:R4 |
+| Y0010 | 搬送コンベア駆動 | AutoSeq:R4 |
+| M0100 | 自動運転中フラグ | Main:R3, AutoSeq:R4 |
+
+<span class="tok-h">## 2. 制御ロジック</span>
+<span class="tok-h">### Program: Main / Rung 3 — 自動運転 自己保持</span>
+  ( LD X0000 [自動起動PB] OR LD M0100 [自動運転中フラグ] )
+  AND LD X0001 [非常停止(NC)]
+  AND LDI M0900 [異常一括]
+  -&gt; OUT M0100 [自動運転中フラグ]
+
+<span class="tok-h">### Program: AutoSeq / Rung 4 — 搬送コンベア起動</span>
+  LD M0100 [自動運転中フラグ]
+  AND LD X0010 [ワーク検知センサ]
+  AND LD X0015 [安全扉閉確認]
+  -&gt; OUT Y0010 [搬送コンベア駆動]</code></pre>
+      </figure>
+
+      <p>変換後の Markdown には、ラダーの接点・コイルの並びと、デバイスコメントが文章として入っています。プログラムが大きい場合は、プログラム単位・回路のまとまり単位に分けて渡すと、回答の精度が落ちにくくなります。</p>
+    </section>
+
+    <section>
+      <h2>実例：デモプログラムで聞いてみる</h2>
+      <p>デモプログラム（搬送コンベアの自動運転回路）の変換例から抜粋します。</p>
+
+      <figure class="guide-bezel">
+        <figcaption>変換後の Markdown（抜粋）：</figcaption>
+        <ul>
+          <li>X0000：自動起動PB／X0001：非常停止(NC)／X0015：安全扉閉確認／Y0010：搬送コンベア駆動／M0100：自動運転中フラグ</li>
+          <li>回路：<code>( LD X0000 OR LD M0100) AND LD X0001 AND LDI M0900 -&gt; OUT M0100</code></li>
+        </ul>
+        <p>質問：「Y0010 が ON する条件と、現地で確認すべき入力を教えて」</p>
+        <p>回答の要旨：Y0010（搬送コンベア駆動）が ON するのは M0100・X0010・X0015 がすべて成立したとき。M0100（自動運転中フラグ）は X0000（自動起動PB）で入り自己保持され、X0001（非常停止）が切れると落ちる。現地では非常停止が押されていないか、安全扉が閉まっているか（X0015）を確認する。</p>
+      </figure>
+
+      <p>このように、コメント入りの Markdown を渡すと、AI はデバイスの意味を踏まえて条件を整理してくれます。</p>
+    </section>
+
+    <section>
+      <h2>聞き方のコツ</h2>
+      <ul>
+        <li>目的を先に書く：「この回路の役割を教えて」「動かない原因の候補を挙げて」など、何を知りたいかをはっきりさせる</li>
+        <li>デバイスの意味を一緒に渡す：デバイスコメントが入った Markdown なら、AI はコメントを手がかりに読んでくれる。コメントが無い部分は「X10 は起動ボタン」のように自分で補うと精度が上がる</li>
+        <li>回答は裏取りする：AI はもっともらしい間違いを混ぜることがある。指摘された回路は必ず実プログラムで確認する</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>注意点</h2>
+      <ul>
+        <li>Ladder2MD は「読む」ためのツールで、.gx3 の編集はできません。暗号化された.gx3 には対応していません</li>
+        <li>変換は自分のPCの中で完結します。.gx3 が外部に送信されることはありません</li>
+        <li>※ 客先や自社のプログラムを外部の AI サービスに貼る場合は、所属先の情報管理ルールを先に確認してください。AI に渡してよい範囲かどうかは、ツールの問題ではなく運用の問題です</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>まとめ</h2>
+      <ul>
+        <li>.gx3 はそのままでは AI に渡せない。Markdown に変換してテキストで渡す</li>
+        <li>デバイスコメント入りの Markdown だと、コメントが手がかりになって解説が的確になりやすい</li>
+        <li>聞き方は「目的を先に」「回答は裏取り」が基本</li>
+      </ul>
+      <p><a href="/guide/gx3-without-gx-works3/">→ GX Works3 が無いPCで.gx3 を開く方法</a></p>
+      <p><a href="/">→ Ladder2MD の詳細・価格・無料トライアル</a></p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
