@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引き継ぎで残された.gx3 を読む手順</title>
+<meta name="description" content="前任者が残した.gx3 ファイルを読み解くには順番があります。全体像の掴み方から入出力・異常系の確認まで、引き継ぎ時にプログラムを読む手順を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/handover-gx3/">
+<meta property="og:title" content="引き継ぎで残された.gx3 を読む手順">
+<meta property="og:description" content="前任者が残した.gx3 ファイルを読み解くには順番があります。全体像の掴み方から入出力・異常系の確認まで、引き継ぎ時にプログラムを読む手順を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/handover-gx3/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "引き継ぎで残された.gx3 を読む手順",
+      "description": "前任者が残した.gx3 ファイルを読み解くには順番があります。全体像の掴み方から入出力・異常系の確認まで、引き継ぎ時にプログラムを読む手順を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/handover-gx3/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "引き継ぎで残された.gx3 を読む手順",
+          "item": "https://herocontrols.jp/guide/handover-gx3/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/#features">特長</a>
+      <a href="/#ai-handoff">AI活用</a>
+      <a href="/#how-it-looks">動作イメージ・環境</a>
+      <a href="/#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/#guides">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> 引き継ぎで残された.gx3 を読む手順</li>
+      </ol>
+    </nav>
+
+    <h1>引き継ぎで残された.gx3 を読む手順</h1>
+
+    <section>
+      <h2>リード</h2>
+      <p>前任者の退職や異動で、.gx3 ファイルと装置だけが残された――。中身の分からないプログラムは触るのが怖いものですが、読み解く順番を決めておけば、全体像は意外と掴めます。このページでは、引き継ぎ時に.gx3 を読む手順を解説します。</p>
+    </section>
+
+    <section>
+      <h2>まず揃えるもの</h2>
+      <p>プログラムを読む前に、次の情報があるか確認します。</p>
+      <ul>
+        <li>対象の CPU と、プロジェクトを作った GX Works3 のバージョン（→ 確認のしかたは「<a href="/guide/what-is-gx3/">.gx3 ファイルとは何か</a>」）</li>
+        <li>装置側の資料：電気図面、IOリスト、操作マニュアルがあれば一緒に用意する。プログラムと実物を対応づける材料になります</li>
+        <li>保護の有無：パスワードがかかっている場合は、引き継ぎ元の担当や管理者に確認が必要です</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>読む順番</h2>
+      <h3>1. 全体像を掴む</h3>
+      <p>いきなり細かい回路から入らず、まず「プログラムが何本あるか」「それぞれ何を担当していそうか」を見ます。あわせて実行設定（どのプログラムが常時動くのか、定周期で動くのか）も確認しておくと、後で流れを追いやすくなります。プログラム名と先頭部分だけを流し見て、役割の当たりを付けます。</p>
+
+      <h3>2. 入出力の対応を確認する</h3>
+      <p>入力 X・出力 Y の割付とデバイスコメントを見て、「どのセンサがどの入力か」「どの出力が何を動かすか」を一覧にします。ここが掴めると、回路の意味が読みやすくなります。電気図面があれば、信号名を突き合わせて確認します。</p>
+
+      <h3>3. メインの流れを追う</h3>
+      <p>自動運転の中心になるシーケンス（工程の進み方）を追います。どの条件で工程が進み、どこで分岐するのか。装置の動きを思い浮かべながら読むのがコツです。</p>
+
+      <h3>4. 異常系を確認する</h3>
+      <p>警報を出す回路と、インターロック（安全のための停止条件）を確認します。トラブル時に装置がどう止まる設計かは、保守のうえで一番効いてくる部分です。</p>
+
+      <h3>5. 設定値を確認する</h3>
+      <p>タイマ・カウンタの設定値を確認します。「なぜか分からないけれど変えてはいけない数字」が、だいたいここにあります。なお、データレジスタの「今の値」は実機側にあるものなので.gx3 からは読めませんが、デバイス初期値が設定されているプロジェクトなら、その値が手がかりになります。</p>
+    </section>
+
+    <section>
+      <h2>コメントが無い・薄い場合</h2>
+      <p>デバイスコメントが入っていないプログラムは、読み解く難易度が上がります。その場合は入出力の対応（手順2）を図面と現物で作るところから始めてください。コメントが薄い部分は、AI に回路の役割を要約させて当たりを付ける方法も使えます（→「<a href="/guide/read-ladder-with-ai/">ラダープログラムを AI に読ませる手順</a>」）。</p>
+    </section>
+
+    <section>
+      <h2>読むときの注意</h2>
+      <ul>
+        <li>元のファイルは必ずバックアップを取ってから扱う</li>
+        <li>実機に接続して確認するときは、まずモニタ（読み取り）だけに留める。プログラムの書き換えや実機への書き込みは、内容を理解してから別途判断する</li>
+        <li>GX Works3 が無い環境では、Markdown に変換して読む方法があります（→「<a href="/guide/gx3-without-gx-works3/">GX Works3 が無いPCで.gx3 を開く・確認する方法</a>」）</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
