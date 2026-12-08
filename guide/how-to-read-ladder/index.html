@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から</title>
+<meta name="description" content="ラダープログラムを読むための基礎を、接点とコイル、デバイスの種類、自己保持回路の読み方から解説します。他人のプログラムを読み解く入口に。">
+<link rel="canonical" href="https://herocontrols.jp/guide/how-to-read-ladder/">
+<meta property="og:title" content="ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から">
+<meta property="og:description" content="ラダープログラムを読むための基礎を、接点とコイル、デバイスの種類、自己保持回路の読み方から解説します。他人のプログラムを読み解く入口に。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/how-to-read-ladder/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から",
+      "description": "ラダープログラムを読むための基礎を、接点とコイル、デバイスの種類、自己保持回路の読み方から解説します。他人のプログラムを読み解く入口に。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/how-to-read-ladder/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から",
+          "item": "https://herocontrols.jp/guide/how-to-read-ladder/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/#features">特長</a>
+      <a href="/#ai-handoff">AI活用</a>
+      <a href="/#how-it-looks">動作イメージ・環境</a>
+      <a href="/#pricing">料金</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/#guides">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から</li>
+      </ol>
+    </nav>
+
+    <h1>ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から</h1>
+
+    <p>ラダープログラムは、電気回路図の書き方をプログラムに持ち込んだものです。読み方の型はシンプルで、「左から右へ、条件がそろったら出力が入る」を積み重ねて読んでいきます。このページでは、他人のラダーを読むための基礎を整理します。</p>
+
+    <section>
+      <h2>基本の形：1段（ラング）の読み方</h2>
+      <p>ラダーの1段は、左の母線から右へ向かって読みます。</p>
+      <ul>
+        <li>接点（条件）：センサやスイッチなどの入力、内部のフラグ。条件が成立すると「つながる」</li>
+        <li>コイル（出力）：モータやランプなどの出力、内部フラグの書き込み。左側の条件が全部つながると ON になる</li>
+      </ul>
+      <p>つまり1段は「（条件A と 条件B）がそろったら、出力を入れる」という1文です。プログラム全体は、この文の積み重ねでできています。</p>
+    </section>
+
+    <section>
+      <h2>デバイスの種類をおさえる</h2>
+      <ul>
+        <li>X：入力（センサ、スイッチなど実物の信号）</li>
+        <li>Y：出力（モータ、ランプなど実物への指令）</li>
+        <li>M：内部リレー（プログラムの中だけで使うフラグ）</li>
+        <li>D：データレジスタ（数値を入れる場所）</li>
+        <li>T／C：タイマ／カウンタ</li>
+      </ul>
+      <p>X と Y は実物とつながっているので、電気図面と対応づけて読めます。M は「途中経過のメモ」、D は「数値の置き場」と考えると掴みやすいです。</p>
+    </section>
+
+    <section>
+      <h2>まず読めるようになる代表パターン</h2>
+      <h3>自己保持回路</h3>
+      <p>起動ボタンを押すと出力が入り、ボタンを離しても入り続ける回路です。「出力自身の接点が、自分の条件に入っている」形が目印。止める条件（停止ボタン、異常など）が直列に入っています。自動運転のフラグ（M）でよく使われます。</p>
+
+      <h3>インターロック</h3>
+      <p>「A が入っている間は B を入れない」のように、同時に入ってはいけない出力同士を止め合う条件です。相手の接点が b接点（相手が入ると切れる接点）で入っている形が目印です。</p>
+    </section>
+
+    <section>
+      <h2>読むときのコツ</h2>
+      <ul>
+        <li>デバイスコメントを先に読む。コメントは作者が残した「意味のラベル」です</li>
+        <li>出力（コイル）から逆にたどる。「この Y が入る条件は何か」を追うと、読む範囲が絞れます</li>
+        <li>分からないデバイスは、そのデバイスが他の段でどう使われているかを検索して集める</li>
+      </ul>
+      <p>コメントのないプログラムの読み方は「<a href="/guide/no-comments-ladder/">コメントがないラダーをどう読むか</a>」、引き継ぎ全体の進め方は「<a href="/guide/handover-gx3/">引き継ぎで残された.gx3 を読む手順</a>」で扱っています。</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
