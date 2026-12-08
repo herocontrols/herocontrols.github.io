@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI への聞き方：引き継ぎ要約・ドキュメント化編</title>
+<meta name="description" content="引き継ぎ資料がないプログラムでも、変換した Markdown を AI に渡せば、役割の要約や構成の説明文の下書きを作れます。引き継ぎ・ドキュメント化に使う質問の型を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/ask-ai-handover-summary/">
+<meta property="og:title" content="AI への聞き方：引き継ぎ要約・ドキュメント化編">
+<meta property="og:description" content="引き継ぎ資料がないプログラムでも、変換した Markdown を AI に渡せば、役割の要約や構成の説明文の下書きを作れます。引き継ぎ・ドキュメント化に使う質問の型を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/ask-ai-handover-summary/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "AI への聞き方：引き継ぎ要約・ドキュメント化編",
+      "description": "引き継ぎ資料がないプログラムでも、変換した Markdown を AI に渡せば、役割の要約や構成の説明文の下書きを作れます。引き継ぎ・ドキュメント化に使う質問の型を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/ask-ai-handover-summary/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI への聞き方：引き継ぎ要約・ドキュメント化編",
+          "item": "https://herocontrols.jp/guide/ask-ai-handover-summary/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> AI への聞き方：引き継ぎ要約・ドキュメント化編</li>
+      </ol>
+    </nav>
+
+    <h1>AI への聞き方：引き継ぎ要約・ドキュメント化編</h1>
+
+    <p>引き継ぎで一番困るのは、プログラムそのものより「説明資料が何もない」ことです。変換した Markdown を AI に渡すと、プログラムの役割や構成を文章化する下書きを作れます。このページでは、引き継ぎ要約とドキュメント化に使う質問の型を紹介します。</p>
+
+    <section>
+      <h2>質問の型1：プログラム全体の要約</h2>
+      <p>「このプログラム全体の役割を、装置の動きとして3段落で要約してください」</p>
+      <p>まず全体像の文章を作らせます。引き継ぎを受ける側が最初に読む「概要」として使う想定です。プログラムが大きい場合は、プログラム単位で要約させてから束ねます。</p>
+    </section>
+
+    <section>
+      <h2>質問の型2：プログラムごとの役割表</h2>
+      <p>「プログラムごとに、名前・役割・主な入出力を表にしてください」</p>
+      <p>構成の一覧表を作らせる型です。どのプログラムが何を担当しているかが一目で分かる資料になります。</p>
+    </section>
+
+    <section>
+      <h2>質問の型3：入出力の説明文</h2>
+      <p>「X と Y のデバイスについて、コメントと回路での使われ方から、それぞれの意味を1行で説明してください」</p>
+      <p>デバイスコメントが薄いプロジェクトでも、使われ方からの推測で説明文の下書きが作れます。推測で作られた説明は、図面や現物で確認してから正式な資料に採用してください。</p>
+    </section>
+
+    <section>
+      <h2>質問の型4：注意点の抽出</h2>
+      <p>「このプログラムを引き継ぐ人がつまずきそうな点を挙げてください。たとえば、設定値の意味が読み取りにくい箇所、条件が複雑な回路などです」</p>
+      <p>作者しか知らない「暗黙の前提」がありそうな箇所を洗い出す型です。引き継ぎの確認会の議題作りに使えます。</p>
+    </section>
+
+    <section>
+      <h2>資料として仕上げるときの注意</h2>
+      <ul>
+        <li>AI の文章は下書きです。装置の動きと照らして、間違いを直してから正式な引き継ぎ資料にしてください</li>
+        <li>特に数値（タイマ設定など）と安全に関わる条件（インターロック、異常系）は、元のプログラムで必ず確認してください</li>
+        <li>引き継ぎ全体の進め方は「<a href="/guide/handover-gx3/">引き継ぎで残された.gx3 を読む手順</a>」、AI への渡し方の基本は「<a href="/guide/read-ladder-with-ai/">ラダープログラムを AI に読ませる手順</a>」を参照してください</li>
+        <li>客先や自社のプログラムを外部の AI に貼る場合は、所属先の情報管理ルールを先に確認してください</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
