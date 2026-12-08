@@ -1257,6 +1257,28 @@ code.inline-code {
 .footer-brand { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .footer-legal { margin: 0; font-size: 12.5px; color: var(--muted); }
 
+.guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.guide-list > li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.guide-list a {
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-list p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 /* Editorial guide article */
 .guide-article {
   max-width: 740px;
