@@ -39,12 +39,12 @@
       <span class="brand-divider" aria-hidden="true"></span>
       <span class="brand-product">Ladder2MD</span>
     </a>
-    <nav class="site-nav" aria-label="ページ内ナビゲーション">
+    <nav class="site-nav" aria-label="サイトナビゲーション">
       <a href="#what-it-does">できること</a>
-      <a href="#features">特長</a>
-      <a href="#ai-handoff">AI活用</a>
-      <a href="#how-it-looks">動作イメージ・環境</a>
+      <a href="/guide/">ガイド</a>
       <a href="#pricing">料金</a>
+      <a href="#faq">FAQ</a>
+      <a href="#trial">トライアル</a>
     </nav>
   </div>
 </header>
@@ -143,7 +143,7 @@
   </div>
 
   <!-- Asymmetric Media Spread: Promo Video + Operation Copy + Dedicated Story Stage -->
-  <section class="hero-media-spread" id="how-it-looks" aria-label="紹介動画と操作イメージ">
+  <section class="hero-media-spread" id="how-it-looks" data-nav-target="what-it-does" aria-label="紹介動画と操作イメージ">
     <div class="wrap media-grid">
       <div>
         <div class="video-unframed">
@@ -460,50 +460,8 @@
     </div>
   </section>
 
-  <section class="mono-section" id="guides" aria-labelledby="guides-title" data-nav-target="what-it-does">
-    <div class="wrap">
-      <div class="mono-header">
-        <h2 id="guides-title">ガイド</h2>
-      </div>
-      <ul class="guide-list" role="list">
-        <li>
-          <a href="/guide/gx3-without-gx-works3/">GX Works3が無いPCで .gx3 ファイルを開く・確認する方法</a>
-          <p>GX Works3 が無いPCで .gx3 の中身を確認する3つの方法</p>
-        </li>
-        <li>
-          <a href="/guide/what-is-gx3/">.gx3 ファイルとは何か</a>
-          <p>.gx3 の中身と、開くときに確認すべき点</p>
-        </li>
-        <li>
-          <a href="/guide/get-gx-works3/">GX Works3 の入手方法 ― 体験版で.gx3 を開くときの注意点</a>
-          <p>GX Works3 の入手経路と、体験版で開くときの注意点</p>
-        </li>
-        <li>
-          <a href="/guide/handover-gx3/">引き継ぎで残された .gx3 を読む手順</a>
-          <p>前任者が残したプログラムを読み解く順番</p>
-        </li>
-        <li>
-          <a href="/guide/how-to-read-ladder/">ラダープログラムの読み方 ― 接点・コイル・デバイスの基礎から</a>
-          <p>接点・コイル・デバイスの基礎と、自己保持回路の読み方</p>
-        </li>
-        <li>
-          <a href="/guide/read-ladder-without-comments/">コメントがないラダーをどう読むか ― デバイスから追う手順</a>
-          <p>入出力の対応表を作り、出力から逆にたどる読み解きの手順</p>
-        </li>
-        <li>
-          <a href="/guide/ladder-review-checkpoints/">他人のラダーをレビューする観点 ― 静的チェックの入門</a>
-          <p>二重コイル・切り忘れ・インターロック漏れなど、機械的に確認できる観点</p>
-        </li>
-        <li>
-          <a href="/guide/read-ladder-with-ai/">ラダープログラムを ChatGPT などの AI に読ませる手順</a>
-          <p>Markdown に変換して AI に渡す手順と、聞き方のコツ</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
   <!-- Features -->
-  <section class="mono-section" id="features">
+  <section class="mono-section" id="features" data-nav-target="what-it-does">
     <div class="wrap">
       <div class="mono-header">
         <div class="mono-eyebrow">Features</div>
@@ -535,7 +493,7 @@
   </section>
 
   <!-- AI Handoff -->
-  <section class="mono-section" id="ai-handoff">
+  <section class="mono-section" id="ai-handoff" data-nav-target="what-it-does">
     <div class="wrap">
       <div class="mono-header">
         <div class="mono-eyebrow">Handing Off to AI</div>
@@ -591,7 +549,7 @@
   </section>
 
   <!-- Environment -->
-  <section class="mono-section" id="environment" data-nav-target="how-it-looks">
+  <section class="mono-section" id="environment" data-nav-target="what-it-does">
     <div class="wrap">
       <div class="mono-header">
         <div class="mono-eyebrow">Environment</div>
@@ -650,13 +608,35 @@
           <p class="price-desc">2か月分お得</p>
           <a class="price-link" href="https://buy.polar.sh/polar_cl_AKxdbgxernzjnXoTjhgWC1hNUr5nYjWUTbMXK1F8G4r">年額プランを申し込む</a>
         </article>
-        <article class="price-col is-primary">
+        <article class="price-col is-primary" id="trial">
           <h3>Trial</h3>
           <p class="price-val"><strong>無料</strong></p>
           <p class="price-desc">10日間・最大10回まで変換可能（ファイルサイズ制限あり）</p>
           <a class="price-link" href="https://buy.polar.sh/polar_cl_RJeHhAn33NSCe421W8l8rDhbAiM0PalXGlSNW2NBq3D">無料で試す</a>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="faq">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>FAQ</h2>
+      </div>
+      <dl class="env-spec">
+        <div class="env-row">
+          <dt>GX Works3 は必要ですか？</dt>
+          <dd>Ladder2MD は .gx3 ファイルを直接読み取るため、変換に GX Works3 は不要です。</dd>
+        </div>
+        <div class="env-row">
+          <dt>元のファイルは変更されますか？</dt>
+          <dd>.gx3 ファイルは読み取り専用で解析します。変換結果は別の Markdown ファイルとして保存します。</dd>
+        </div>
+        <div class="env-row">
+          <dt>無料で試せますか？</dt>
+          <dd><a href="#trial">無料トライアル</a>は10日間・最大10回まで変換できます（ファイルサイズ制限あり）。</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </main>
