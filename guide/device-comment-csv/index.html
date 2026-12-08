@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う</title>
+<meta name="description" content="GX Works3 のデバイスコメントは CSV 形式で読み書きできます。コメント CSV の仕組みと、複数プロジェクトのコメントを扱うときに起きる問題を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/device-comment-csv/">
+<meta property="og:title" content="コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う">
+<meta property="og:description" content="GX Works3 のデバイスコメントは CSV 形式で読み書きできます。コメント CSV の仕組みと、複数プロジェクトのコメントを扱うときに起きる問題を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/device-comment-csv/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う",
+      "description": "GX Works3 のデバイスコメントは CSV 形式で読み書きできます。コメント CSV の仕組みと、複数プロジェクトのコメントを扱うときに起きる問題を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/device-comment-csv/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う",
+          "item": "https://herocontrols.jp/guide/device-comment-csv/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う</li>
+      </ol>
+    </nav>
+
+    <h1>コメント CSV の仕組み ― GX Works3 のデバイスコメントを外で扱う</h1>
+
+    <p>GX Works3 のデバイスコメントは、本体の外でも扱えるように、CSV 形式で読み書きする仕組みがあります。コメントの移し替えや一括編集で使う仕組みですが、複数のプロジェクトを扱うようになると、思わぬ落とし穴もあります。このページでは、コメント CSV の仕組みと注意点を解説します。</p>
+
+    <section>
+      <h2>コメント CSV とは</h2>
+      <p>デバイスコメント（X0 は「起動ボタン」といった説明書き）を、デバイス番号とコメントの対応表として CSV ファイルに書き出したり、逆に CSV から読み込んだりする機能です。</p>
+      <ul>
+        <li>書き出し：プロジェクトのコメントを CSV に出す。表計算ソフトで開いて編集できる</li>
+        <li>読み込み：編集した CSV をプロジェクトに取り込む。コメントだけを差し替えることができる</li>
+      </ul>
+      <p>プログラム本体には手を入れず、コメントだけを外で編集できるのが利点です。</p>
+      <p>形式の特徴として、コメント CSV はタブ区切りで、文字コードは UTF-16（BOM 付き）が基本です。表計算ソフトで開いてそのまま保存し直すと、区切りや文字コードが変わって読み込めなくなったり、文字化けしたりすることがあるので、編集するときは形式を変えないことが大事です。</p>
+    </section>
+
+    <section>
+      <h2>使う場面</h2>
+      <ul>
+        <li>コメントの表記ゆれを一括で直したい</li>
+        <li>似た装置のプロジェクト間で、コメントを流用したい</li>
+        <li>コメントの付け方にルールを決めて、複数人で分担して付けたい</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>落とし穴：複数プロジェクトのコメントが食い違う</h2>
+      <p>同じデバイス番号でも、プロジェクトが違えばコメントの意味は別物です。複数プロジェクトの CSV を扱うと、次のような食い違いが起きます。</p>
+      <ul>
+        <li>同じ X0010 に、プロジェクトAでは「ワーク検知」、Bでは「排出センサ」と付いている</li>
+        <li>片方で直したコメントが、もう片方では古いまま残る</li>
+        <li>どれが正なのか、CSV を並べただけでは分からない</li>
+      </ul>
+      <p>コメントの比較・突き合わせを支援する道具として、GX Works3 コメントマージツールも開発しています（HeroControls の製品ラインナップ）。</p>
+    </section>
+
+    <section>
+      <h2>読み物としてのコメント</h2>
+      <p>コメントは「読む」ための情報でもあります。コメントが整っているプロジェクトほど、引き継ぎや AI での解析が楽になります（→「<a href="/guide/handover-gx3/">引き継ぎで残された.gx3 を読む手順</a>」／「<a href="/guide/read-ladder-with-ai/">ラダープログラムを AI に読ませる手順</a>」）。CSV 書き出し自体の位置づけは「<a href="/guide/gx-works3-csv-export/">GX Works3 の CSV 書き出しでラダーを読む方法と限界</a>」も参照してください。</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
