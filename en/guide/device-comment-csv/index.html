@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool</title>
+<meta name="description" content="GX Works3 device comments can be read and written as CSV. How comment CSVs work, and the problems that appear when you handle comments across multiple projects.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/device-comment-csv/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/device-comment-csv/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/device-comment-csv/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/device-comment-csv/">
+<meta property="og:title" content="How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool">
+<meta property="og:description" content="GX Works3 device comments can be read and written as CSV. How comment CSVs work, and the problems that appear when you handle comments across multiple projects.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/device-comment-csv/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool",
+      "description": "GX Works3 device comments can be read and written as CSV. How comment CSVs work, and the problems that appear when you handle comments across multiple projects.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/device-comment-csv/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool",
+          "item": "https://herocontrols.jp/en/guide/device-comment-csv/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/device-comment-csv/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/device-comment-csv/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool</li>
+      </ol>
+    </nav>
+
+    <h1>How Comment CSVs Work — Handling GX Works3 Device Comments Outside the Tool</h1>
+
+    <p>GX Works3 device comments have a mechanism for being read and written as CSV, so they can be handled outside the tool itself. It's the mechanism used for moving comments between projects and editing them in bulk — but once you handle multiple projects, there are pitfalls you wouldn't expect. This page explains how comment CSVs work and what to watch for.</p>
+
+    <section>
+      <h2>What a comment CSV is</h2>
+      <p>A function that exports device comments (explanations such as X0 = "start button") to a CSV file as a table of device numbers and comments — and, in reverse, imports a CSV into a project.</p>
+      <ul>
+        <li>Export: write the project's comments out to CSV. The file can be opened and edited in a spreadsheet</li>
+        <li>Import: bring an edited CSV into a project. Only the comments are replaced</li>
+      </ul>
+      <p>The advantage: comments alone can be edited outside, without touching the program itself.</p>
+      <p>As a format, a comment CSV is tab-separated, and the character encoding is basically UTF-16 (with BOM). If you open one in a spreadsheet and save it back as-is, the separator or encoding can change, making it unimportable or garbling the text — so when editing, keeping the format unchanged matters.</p>
+    </section>
+
+    <section>
+      <h2>Where it's used</h2>
+      <ul>
+        <li>Fixing inconsistent comment wording in bulk</li>
+        <li>Reusing comments between projects for similar machines</li>
+        <li>Deciding rules for how comments are written, and splitting the writing work among several people</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The pitfall: comments disagree across projects</h2>
+      <p>The same device number can mean different things in different projects. Handle the CSVs of several projects, and disagreements like these appear:</p>
+      <ul>
+        <li>The same X0010 is "workpiece detection" in project A and "discharge sensor" in project B</li>
+        <li>A comment fixed in one project stays old in the other</li>
+        <li>Lining the CSVs up side by side doesn't tell you which one is right</li>
+      </ul>
+      <p>As a tool to support comparing and reconciling comments, we are also developing a GX Works3 comment merge tool (in the HeroControls product lineup).</p>
+    </section>
+
+    <section>
+      <h2>Comments as something to read</h2>
+      <p>Comments are also information for reading. The better organized a project's comments are, the easier handovers and AI analysis become (see "<a href="/en/guide/handover-gx3/">Reading a .gx3 Left Behind in a Handover</a>" / "<a href="/en/guide/read-ladder-with-ai/">How to Have an AI Read Your Ladder Program</a>"). For the position of CSV export itself, see also "<a href="/en/guide/gx-works3-csv-export/">Reading a Ladder Program via GX Works3's CSV Export — and Its Limits</a>".</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

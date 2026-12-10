@@ -75,6 +75,15 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/get-gx-works3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/get-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/get-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/get-gx-works3/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/get-gx-works3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/get-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/get-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/get-gx-works3/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/how-to-read-ladder/</loc>
@@ -150,18 +159,63 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx-works3-csv-export/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx-works3-csv-export/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx-works3-csv-export/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx-works3-csv-export/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/gx-works3-csv-export/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx-works3-csv-export/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx-works3-csv-export/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx-works3-csv-export/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx-works3-print-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx-works3-print-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx-works3-print-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx-works3-print-pdf/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/gx-works3-print-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx-works3-print-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx-works3-print-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx-works3-print-pdf/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/device-comment-csv/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/device-comment-csv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/device-comment-csv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/device-comment-csv/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/device-comment-csv/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/device-comment-csv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/device-comment-csv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/device-comment-csv/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx3-version-control/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx3-version-control/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx3-version-control/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx3-version-control/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/gx3-version-control/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx3-version-control/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx3-version-control/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx3-version-control/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/before-you-convert-checklist/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/before-you-convert-checklist/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/before-you-convert-checklist/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/before-you-convert-checklist/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/before-you-convert-checklist/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/before-you-convert-checklist/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/before-you-convert-checklist/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/before-you-convert-checklist/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/how-to-use-ladder2md/</loc>

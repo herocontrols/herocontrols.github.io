@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versioning and Storing .gx3 Files — How to Keep the Before and After</title>
+<meta name="description" content="A .gx3 is in GX Works3&#x27;s proprietary format, so the differences between before and after a change aren&#x27;t visible as-is. How to think about versioning, and how to see differences using converted Markdown.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/gx3-version-control/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx3-version-control/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx3-version-control/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx3-version-control/">
+<meta property="og:title" content="Versioning and Storing .gx3 Files — How to Keep the Before and After">
+<meta property="og:description" content="A .gx3 is in GX Works3&#x27;s proprietary format, so the differences between before and after a change aren&#x27;t visible as-is. How to think about versioning, and how to see differences using converted Markdown.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/gx3-version-control/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Versioning and Storing .gx3 Files — How to Keep the Before and After",
+      "description": "A .gx3 is in GX Works3's proprietary format, so the differences between before and after a change aren't visible as-is. How to think about versioning, and how to see differences using converted Markdown.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/gx3-version-control/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Versioning and Storing .gx3 Files — How to Keep the Before and After",
+          "item": "https://herocontrols.jp/en/guide/gx3-version-control/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/gx3-version-control/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/gx3-version-control/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Versioning and Storing .gx3 Files — How to Keep the Before and After</li>
+      </ol>
+    </nav>
+
+    <h1>Versioning and Storing .gx3 Files — How to Keep the Before and After</h1>
+
+    <p>A machine's program changes a little at a time, with every adjustment and modification. To avoid "I want to go back to last month's state" and "I don't know what was changed," you need a system for versioning .gx3 files. This page explains how to think about storing them, and how to look at the differences between before and after.</p>
+
+    <section>
+      <h2>Why managing .gx3 files as-is is hard</h2>
+      <p>A .gx3 is a file in GX Works3's proprietary format, and its contents can't be compared as text as-is. You can separate versions by file name (dates, version numbers), but comparing "where inside do two .gx3 files differ" is difficult as-is.</p>
+      <ul>
+        <li>You can tell a file was updated, but not which circuits changed</li>
+        <li>If naming varies from person to person, you lose track of which is the latest</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Basic storage rules (an example)</h2>
+      <ul>
+        <li>Put the date and version in the file name: standardize on a shape like <code>MachineName_20261208_v3.gx3</code></li>
+        <li>Always attach a change note: when, who, why, and which circuits were changed</li>
+        <li>Distinguish the version written to the real machine from the latest version on hand (record in the note whether it has been written)</li>
+        <li>Decide on one storage location, and don't keep files only on a personal PC</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How to see the differences</h2>
+      <p>Convert the before and after .gx3 files to Markdown, and you can compare the converted texts with a text-comparison tool to trace which circuits changed and how. (The comparison itself is work the reader does — Ladder2MD has no difference-display function of its own.)</p>
+      <ul>
+        <li>Added and removed devices, and changed conditions, show up as differences in the text</li>
+        <li>The result can be handed to the people involved as material for a change review, as-is</li>
+        <li>Keeping each version's Markdown together with its .gx3 saves the work of re-deriving the differences later</li>
+      </ul>
+      <p>The basics of converting in order to read are in "<a href="/en/guide/gx3-without-gx-works3/">How to Open and Inspect a .gx3 File Without GX Works3</a>"; what a conversion contains is in "<a href="/en/guide/whats-in-the-markdown/">What's in the Markdown?</a>".</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
