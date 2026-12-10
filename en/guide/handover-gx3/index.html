@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a .gx3 Left Behind in a Handover</title>
+<meta name="description" content="There is an order to reading a .gx3 file a predecessor left behind. From getting the overall picture to checking inputs/outputs and the fault circuits — the procedure for a handover.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/handover-gx3/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/handover-gx3/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/handover-gx3/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/handover-gx3/">
+<meta property="og:title" content="Reading a .gx3 Left Behind in a Handover">
+<meta property="og:description" content="There is an order to reading a .gx3 file a predecessor left behind. From getting the overall picture to checking inputs/outputs and the fault circuits — the procedure for a handover.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/handover-gx3/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Reading a .gx3 Left Behind in a Handover",
+      "description": "There is an order to reading a .gx3 file a predecessor left behind. From getting the overall picture to checking inputs/outputs and the fault circuits — the procedure for a handover.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/handover-gx3/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Reading a .gx3 Left Behind in a Handover",
+          "item": "https://herocontrols.jp/en/guide/handover-gx3/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/handover-gx3/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/handover-gx3/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Reading a .gx3 Left Behind in a Handover</li>
+      </ol>
+    </nav>
+
+    <h1>Reading a .gx3 Left Behind in a Handover</h1>
+
+    <p>A predecessor retires or transfers, and all that remains is a .gx3 file and the machine. A program you don't understand is frightening to touch — but fix the order in which you read it, and the overall picture comes together faster than you'd expect. This page gives the procedure.</p>
+
+    <section>
+      <h2>What to gather first</h2>
+      <p>Before reading the program, check whether the following are available:</p>
+      <ul>
+        <li>The target CPU and the GX Works3 version that created the project (see "<a href="/en/guide/what-is-gx3/">What Is a .gx3 File?</a>" for what to check)</li>
+        <li>Machine-side documents: electrical drawings, an I/O list, an operation manual — anything that ties the program to the physical equipment</li>
+        <li>Protection: if the project is password-protected, you will need to ask whoever handed it over, or an administrator</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The reading order</h2>
+      <h3>1. Get the overall picture</h3>
+      <p>Don't start with individual circuits. First look at how many programs there are and what each one seems to be responsible for. Check the execution settings too — which programs run constantly, which run on a fixed cycle — it makes the flow easier to follow later. Skim the program names and the start of each program to form a hypothesis about each role.</p>
+
+      <h3>2. Map the inputs and outputs</h3>
+      <p>Using the X (input) and Y (output) assignments and the device comments, list which sensor is which input and which output drives what. Once this is in place, the circuits become much easier to read. If you have electrical drawings, cross-check the signal names.</p>
+
+      <h3>3. Follow the main flow</h3>
+      <p>Trace the sequence at the center of automatic operation — how the process advances. Which conditions move it forward, and where does it branch? Reading while picturing the machine's movements is the trick.</p>
+
+      <h3>4. Check the fault circuits</h3>
+      <p>Look at the circuits that raise alarms and the interlocks (stop conditions for safety). How the machine is designed to stop when something goes wrong is the part that matters most in maintenance.</p>
+
+      <h3>5. Check the settings</h3>
+      <p>Look at timer and counter settings. The numbers that "must not be changed, for reasons nobody knows" usually live here. Note: the current values of data registers live on the real PLC, so they cannot be read from a .gx3 — but if the project has device initial values set, those values can be a clue.</p>
+    </section>
+
+    <section>
+      <h2>If comments are missing or thin</h2>
+      <p>A program without device comments is harder to read. In that case, start by building the input/output map (step 2) from the drawings and the physical machine. For thinly commented parts, having an AI summarize what a circuit does can help you form hypotheses (see "<a href="/en/guide/read-ladder-with-ai/">How to Have an AI Read Your Ladder Program</a>").</p>
+    </section>
+
+    <section>
+      <h2>Cautions when reading</h2>
+      <ul>
+        <li>Always back up the original file before handling it</li>
+        <li>When connecting to the real machine to check, stay with monitoring (reading) only. Rewriting the program or writing to the machine is a separate decision, made after you understand the contents</li>
+        <li>Without GX Works3, you can also convert the file to Markdown and read it that way (see "<a href="/en/guide/gx3-without-gx-works3/">How to Open and Inspect a .gx3 File Without GX Works3</a>")</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

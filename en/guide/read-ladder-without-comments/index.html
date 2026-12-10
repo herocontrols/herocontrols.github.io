@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read a Ladder Program Without Comments</title>
+<meta name="description" content="A ladder program with no device comments is hard to read — but you can work through it by building an input/output map and tracing backwards from the outputs. Here is the procedure.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/read-ladder-without-comments/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/read-ladder-without-comments/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/read-ladder-without-comments/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/read-ladder-without-comments/">
+<meta property="og:title" content="How to Read a Ladder Program Without Comments">
+<meta property="og:description" content="A ladder program with no device comments is hard to read — but you can work through it by building an input/output map and tracing backwards from the outputs. Here is the procedure.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/read-ladder-without-comments/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "How to Read a Ladder Program Without Comments",
+      "description": "A ladder program with no device comments is hard to read — but you can work through it by building an input/output map and tracing backwards from the outputs. Here is the procedure.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/read-ladder-without-comments/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Read a Ladder Program Without Comments",
+          "item": "https://herocontrols.jp/en/guide/read-ladder-without-comments/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/read-ladder-without-comments/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/read-ladder-without-comments/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> How to Read a Ladder Program Without Comments</li>
+      </ol>
+    </nav>
+
+    <h1>How to Read a Ladder Program Without Comments</h1>
+
+    <p>Device comments are the "meaning labels" for reading a ladder program. Without them, a program looks like a stream of numbers — X0010, M0500 — and it's hard to know where to start. This page introduces a procedure for reading a ladder program that has no comments.</p>
+
+    <section>
+      <h2>Step 1: Build an input/output map</h2>
+      <p>The first job is not reading circuits — it's making a map of X (inputs) and Y (outputs).</p>
+      <ul>
+        <li>If you have electrical drawings, take the meaning of each X and Y from the signal names on the drawings</li>
+        <li>If not, trace from the real machine's wiring and the wire numbers on the terminal blocks</li>
+        <li>Tie each sensor and actuator to the program's inputs and outputs, one by one</li>
+      </ul>
+      <p>With this map in place, X and Y that were bare numbers start reading as words like "workpiece detection" and "conveyor drive."</p>
+    </section>
+
+    <section>
+      <h2>Step 2: Trace backwards from the outputs</h2>
+      <p>A program reads faster backwards from Y (outputs) than from the top down.</p>
+      <ol>
+        <li>Pick the output Y you want to run, or understand</li>
+        <li>Find the rung with that Y's coil, and collect the devices in its conditions</li>
+        <li>For any M (internal relay) in the conditions, trace that M's coil rung in turn</li>
+        <li>Repeat until you arrive at X (real inputs)</li>
+      </ol>
+      <p>Now "which sensors, in which state, turn this output on" reads as a single thread.</p>
+    </section>
+
+    <section>
+      <h2>Step 3: Name the roles of the M devices</h2>
+      <p>As you trace, give each M you meet a meaning of your own — "auto-run in progress," "step 3 complete" — and note it down. Reading a program without comments is, in substance, the work of creating these after-the-fact comments. The notes can live outside the program (a notebook, a spreadsheet). They become your comments for the next time you read it.</p>
+    </section>
+
+    <section>
+      <h2>Step 4: Divide the program into blocks</h2>
+      <p>Don't try to understand everything at once. Read in blocks matching the machine's movements — "conveying," "inspection," "discharge." First pin down only how the blocks hand over to each other (which M or D connects them), and you have a map of the whole.</p>
+    </section>
+
+    <section>
+      <h2>Have an AI form the hypotheses</h2>
+      <p>Hand the program, converted to Markdown, to an AI and ask it to guess each circuit's role, and it will form hypotheses from how the devices are used. With hypotheses in place, steps 2 and 3 go faster. But a guess is a guess — verifying against the drawings and the physical machine is essential (see "<a href="/en/guide/read-ladder-with-ai/">How to Have an AI Read Your Ladder Program</a>").</p>
+      <p>For the reading basics, see "<a href="/en/guide/how-to-read-ladder/">How to Read a Ladder Program</a>"; for the overall handover process, "<a href="/en/guide/handover-gx3/">Reading a .gx3 Left Behind in a Handover</a>" is also useful.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

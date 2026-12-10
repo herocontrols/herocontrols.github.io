@@ -63,18 +63,54 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/handover-gx3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/handover-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/handover-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/handover-gx3/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/handover-gx3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/handover-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/handover-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/handover-gx3/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/get-gx-works3/</loc>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/how-to-read-ladder/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/how-to-read-ladder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/how-to-read-ladder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/how-to-read-ladder/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/how-to-read-ladder/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/how-to-read-ladder/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/how-to-read-ladder/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/how-to-read-ladder/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/read-ladder-without-comments/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/read-ladder-without-comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/read-ladder-without-comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/read-ladder-without-comments/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/read-ladder-without-comments/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/read-ladder-without-comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/read-ladder-without-comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/read-ladder-without-comments/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/ladder-review-checkpoints/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ladder-review-checkpoints/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ladder-review-checkpoints/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ladder-review-checkpoints/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/ladder-review-checkpoints/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ladder-review-checkpoints/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ladder-review-checkpoints/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ladder-review-checkpoints/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/whats-in-the-markdown/</loc>

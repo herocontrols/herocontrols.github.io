@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewing Someone Else's Ladder Program: A Static-Check Primer</title>
+<meta name="description" content="The checkpoints you can verify mechanically when reviewing someone else&#x27;s ladder program, before reading for meaning: double coils, seal-ins that never break, missing interlocks, and more.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/ladder-review-checkpoints/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ladder-review-checkpoints/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ladder-review-checkpoints/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ladder-review-checkpoints/">
+<meta property="og:title" content="Reviewing Someone Else's Ladder Program: A Static-Check Primer">
+<meta property="og:description" content="The checkpoints you can verify mechanically when reviewing someone else&#x27;s ladder program, before reading for meaning: double coils, seal-ins that never break, missing interlocks, and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/ladder-review-checkpoints/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Reviewing Someone Else's Ladder Program: A Static-Check Primer",
+      "description": "The checkpoints you can verify mechanically when reviewing someone else's ladder program, before reading for meaning: double coils, seal-ins that never break, missing interlocks, and more.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/ladder-review-checkpoints/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Reviewing Someone Else's Ladder Program: A Static-Check Primer",
+          "item": "https://herocontrols.jp/en/guide/ladder-review-checkpoints/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/ladder-review-checkpoints/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/ladder-review-checkpoints/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Reviewing Someone Else's Ladder Program: A Static-Check Primer</li>
+      </ol>
+    </nav>
+
+    <h1>Reviewing Someone Else's Ladder Program: A Static-Check Primer</h1>
+
+    <p>Reviewing a ladder program tends to draw the eye to "is the circuit's meaning right?" — but before that, there are problems you can find mechanically, without reading for meaning at all. This page collects the viewpoints of a static check (checking a program by its shape, without running it) as a primer.</p>
+
+    <section>
+      <h2>Checkpoint 1: Double coils</h2>
+      <p>The same device's coil (output) written in more than one place. Because a program executes top to bottom, the later rung's result is what remains, and the earlier rung's intent can be erased. It's one of the classic causes of "this output doesn't behave the way I expect." Sometimes it's written deliberately — so start by listing the devices written in multiple places, and checking the intent.</p>
+    </section>
+
+    <section>
+      <h2>Checkpoint 2: Seal-ins that never break</h2>
+      <p>In a seal-in circuit, the conditions that break the seal matter as much as the conditions that set it. Check whether the break conditions include the emergency stop and the fault signals. A seal-in that doesn't drop on a fault can lead to unexpected movement when the machine recovers.</p>
+    </section>
+
+    <section>
+      <h2>Checkpoint 3: Missing interlocks</h2>
+      <p>Check that outputs which must never be on together (forward and reverse, up and down) have conditions that block each other. A "leak" where the block exists in only one direction is also an easy pattern to find.</p>
+    </section>
+
+    <section>
+      <h2>Checkpoint 4: Unused devices — and devices written but never read</h2>
+      <ul>
+        <li>A device with a coil but no contact anywhere: possibly something forgotten — left unwritten, or left undeleted</li>
+        <li>An internal device with contacts but no coil: it may be written by an applied instruction (such as MOV), so check for instruction writes, and for writes from another program or from a higher-level system</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Checkpoint 5: Overlapping timer and counter settings</h2>
+      <p>Check for the same timer number used in several places, and settings whose meaning can't be read from the comments. Settings connect directly to how the machine moves, so even listing them and looking them over surfaces findings.</p>
+    </section>
+
+    <section>
+      <h2>How to run the review</h2>
+      <ol>
+        <li>First, list the mechanically findable checkpoints (double coils, unused devices, and so on)</li>
+        <li>Working from that list, read closely only the places that need their meaning checked</li>
+        <li>Return findings to the author and the people involved as "questions about intent," not as verdicts that something is wrong</li>
+      </ol>
+      <p>With a program converted to Markdown, device usage points can be collected mechanically with text search, which makes the groundwork for static checks like these easier (see "<a href="/en/guide/whats-in-the-markdown/">What's in the Markdown?</a>").</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
