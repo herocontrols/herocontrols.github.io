@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladder2MD — Convert GX Works3 .gx3 Ladder Programs to Markdown | HeroControls</title>
+<meta name="description" content="Drop a .gx3 file and get your Mitsubishi PLC project back as Markdown. No GX Works3 required. Read ladder logic as text, and hand it to AI chat tools such as ChatGPT.">
+<link rel="canonical" href="https://herocontrols.jp/en/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/">
+<meta property="og:title" content="Ladder2MD — Convert GX Works3 .gx3 Ladder Programs to Markdown | HeroControls">
+<meta property="og:description" content="Drop a .gx3 file and get your Mitsubishi PLC project back as Markdown. No GX Works3 required. Read ladder logic as text, and hand it to AI chat tools such as ChatGPT.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/en/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "HeroControls",
+      "url": "https://herocontrols.jp/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Ladder2MD",
+      "description": "Convert GX Works3 ladder programs to Markdown.",
+      "operatingSystem": "Windows",
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Monthly plan",
+          "price": 5000,
+          "priceCurrency": "JPY"
+        },
+        {
+          "@type": "Offer",
+          "name": "Annual plan",
+          "price": 50000,
+          "priceCurrency": "JPY"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="#top" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="#what-it-does">What It Does</a>
+      <a href="/guide/" hreflang="ja">Guide</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Asymmetric Editorial Hero -->
+  <section class="hero-editorial">
+    <div class="wrap hero-spread">
+      <div>
+        <div class="hero-eyebrow">Ladder2MD</div>
+        <p class="hero-tagline">Ladder logic, as readable text.</p>
+        <h1>Just drop a <code class="inline-code">.gx3</code> file.<br>Your whole project comes back as Markdown.</h1>
+      </div>
+      <div class="hero-aside">
+        <ul class="spec-index" aria-label="Key specifications">
+          <li><span>WINDOWS</span><span>64-bit</span></li>
+          <li><span>SINGLE EXE</span><span>No installation</span></li>
+          <li><span>LOCAL ONLY</span><span>Runs fully offline</span></li>
+          <li><span>NO GX WORKS3</span><span>GX Works3 not required</span></li>
+        </ul>
+        <div class="hero-cta-row">
+          <a class="btn-primary" href="#trial">Try it free</a>
+          <a class="link-quiet" href="#what-it-does">See a sample output</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Bleed Borderless Ladder Horizon -->
+  <div class="ladder-horizon" id="ladderHorizon" aria-hidden="true" title="Click to play the ladder animation">
+    <svg class="hero-ladder-svg" viewBox="0 0 900 136" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" focusable="false">
+      <g class="ladder-base">
+        <line x1="24" y1="14" x2="24" y2="122" class="rail-base"/>
+        <line x1="876" y1="14" x2="876" y2="122" class="rail-base"/>
+        <path d="M24 42 H126 M154 42 H326 M354 42 H476 M504 42 H738 M774 42 H876" class="wire-base"/>
+        <path d="M68 42 V94 H126 M154 94 H216 V42" class="wire-base"/>
+        <path d="M584 42 V94 H628 M656 94 H738 M774 94 H876" class="wire-base"/>
+      </g>
+      <g class="ladder-live">
+        <line x1="24" y1="14" x2="24" y2="122" class="rail-live"/>
+        <path d="M24 42 H126" class="wire-live seg-feed"/>
+        <path d="M68 42 V94 H126" class="wire-live seg-feed"/>
+        <path d="M126 42 H216" class="wire-live seg-start"/>
+        <path d="M126 94 H216 V42" class="wire-live seg-seal"/>
+        <path d="M216 42 H326" class="wire-live seg-main-a"/>
+        <path d="M326 42 H476" class="wire-live seg-main-b"/>
+        <path d="M476 42 H738" class="wire-live seg-main-c"/>
+        <path d="M774 42 H876" class="wire-live seg-main-out"/>
+        <path d="M584 42 V94 H628" class="wire-live seg-branch-a"/>
+        <path d="M628 94 H738" class="wire-live seg-branch-b"/>
+        <path d="M774 94 H876" class="wire-live seg-branch-out"/>
+        <line x1="876" y1="14" x2="876" y2="122" class="rail-live-right"/>
+      </g>
+      <g class="contact contact-start">
+        <rect x="129" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M126 29 V55 M154 29 V55" class="contact-bar"/>
+      </g>
+      <g class="contact contact-seal">
+        <rect x="129" y="84" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M126 81 V107 M154 81 V107" class="contact-bar"/>
+      </g>
+      <g class="contact contact-interlock">
+        <rect x="329" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M326 29 V55 M354 29 V55" class="contact-bar"/>
+      </g>
+      <g class="contact contact-nc">
+        <rect x="479" y="32" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M476 29 V55 M504 29 V55" class="contact-bar"/>
+        <line x1="481" y1="53" x2="499" y2="31" class="contact-slash"/>
+      </g>
+      <g class="contact contact-aux">
+        <rect x="631" y="84" width="22" height="20" rx="2" class="contact-fill"/>
+        <path d="M628 81 V107 M656 81 V107" class="contact-bar"/>
+      </g>
+      <g class="coil coil-main">
+        <circle cx="756" cy="42" r="21" class="coil-halo"/>
+        <circle cx="756" cy="42" r="11" class="coil-core"/>
+        <path d="M744 28 A18 18 0 0 0 744 56" class="coil-arc"/>
+        <path d="M768 28 A18 18 0 0 1 768 56" class="coil-arc"/>
+      </g>
+      <g class="coil coil-aux">
+        <circle cx="756" cy="94" r="21" class="coil-halo"/>
+        <circle cx="756" cy="94" r="11" class="coil-core"/>
+        <path d="M744 80 A18 18 0 0 0 744 108" class="coil-arc"/>
+        <path d="M768 80 A18 18 0 0 1 768 108" class="coil-arc"/>
+      </g>
+      <circle cx="68" cy="42" r="3" class="junction-node node-feed"/>
+      <circle cx="216" cy="42" r="3" class="junction-node node-merge"/>
+      <circle cx="584" cy="42" r="3" class="junction-node node-branch"/>
+    </svg>
+  </div>
+
+  <!-- Asymmetric Media Spread: Promo Video + Operation Copy + Dedicated Story Stage -->
+  <section class="hero-media-spread" id="how-it-looks" aria-label="Intro video and conversion demo">
+    <div class="wrap media-grid">
+      <div>
+        <div class="video-unframed">
+          <video class="hero-video" controls preload="metadata" playsinline>
+            <source src="/assets/ladder2md-promo-v8-nosub.mp4" type="video/mp4">
+            <track src="/assets/ladder2md-promo-v8.en.vtt" kind="subtitles" srclang="en" label="English">
+            Your browser does not support video playback.
+          </video>
+        </div>
+      </div>
+
+      <div class="op-copy-aside">
+        <div class="op-eyebrow">WORKFLOW</div>
+        <h2>Open Ladder2MD and drop a <code class="inline-code">.gx3</code> file</h2>
+        <p>Run the single EXE and drop the <code class="inline-code">.gx3</code> file you want to convert onto the window.</p>
+      </div>
+    </div>
+
+    <!-- Dedicated Animation Stage: Drop -> Markdown Born -> AI Handoff -> Conversation -->
+    <div class="wrap story-showcase">
+      <div class="story-bar">
+        <div class="story-steps" role="tablist" aria-label="From conversion to AI chat">
+          <button type="button" class="story-step-btn is-active" data-step="1"><span class="step-num">01</span>Drop .gx3</button>
+          <button type="button" class="story-step-btn" data-step="2"><span class="step-num">02</span>Generate Markdown</button>
+          <button type="button" class="story-step-btn" data-step="3"><span class="step-num">03</span>Share with AI</button>
+          <button type="button" class="story-step-btn" data-step="4"><span class="step-num">04</span>Ask and answer</button>
+        </div>
+        <button type="button" class="story-replay-btn" id="storyReplayB">↻ Replay</button>
+      </div>
+
+      <div class="story-stage" id="storyStageB" data-phase="idle" role="region" aria-label="Animation showing conversion from .gx3 to Markdown and a conversation in an AI chat">
+        <div class="story-grid">
+          <!-- Panel 1: Drop (Oblique 3D perspective app screenshot with soft shadow) -->
+          <div class="story-panel panel-drop">
+            <div class="panel-kicker">
+              <span>01 · DROP</span>
+              <span class="kicker-state">File dropped</span>
+            </div>
+            <div class="drop-frame">
+              <div class="drop-window-wrap">
+                <div class="drop-window-shadow" aria-hidden="true"></div>
+                <div class="drop-gx3-chip" aria-hidden="true">
+                  <svg viewBox="0 0 16 18" fill="none">
+                    <path d="M1.5 1.5H10.5L14.5 5.5V16.5H1.5V1.5Z" stroke="#224B8F" stroke-width="1.5" fill="#E9EFF7"/>
+                    <path d="M10.5 1.5V5.5H14.5" stroke="#224B8F" stroke-width="1.5"/>
+                  </svg>
+                  <span>LineA_Control.gx3</span>
+                </div>
+                <div class="drop-window-tilt">
+                  <!-- The retained composite is displayed as two slices with the legacy tab strip omitted. -->
+                  <svg class="drop-window-svg" viewBox="0 0 382 366" width="382" height="366" role="img" aria-label="Ladder2MD window ready for a .gx3 file">
+                    <defs>
+                      <image id="drop-composite" href="/assets/ladder2md-drop.jpg" width="382" height="392"/>
+                      <linearGradient id="drop-title-fill" x2="0" y2="1">
+                        <stop stop-color="#ebedf4"/>
+                        <stop offset="1" stop-color="#f0f3fa"/>
+                      </linearGradient>
+                    </defs>
+                    <svg width="382" height="75" viewBox="0 0 382 75" overflow="hidden">
+                      <use href="#drop-composite"/>
+                      <rect x="26" y="6" width="119" height="20" fill="url(#drop-title-fill)"/>
+                      <rect x="45" y="39" width="124" height="27" fill="#fefefe"/>
+                      <text class="operation-window-title" x="30" y="20">Ladder2MD(lite)</text>
+                      <text class="operation-app-title" x="51" y="58">Ladder2MD(lite)</text>
+                    </svg>
+                    <svg y="75" width="382" height="291" viewBox="0 101 382 291" overflow="hidden">
+                      <use href="#drop-composite"/>
+                    </svg>
+                  </svg>
+                  <div class="drop-zone-ring" aria-hidden="true"></div>
+                  <div class="drop-pulse" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="drop-status-pill" id="dropStatusB">
+                <span class="drop-status-dot" aria-hidden="true"></span>
+                <span class="drop-status-text" data-dropping="Dropping LineA_Control.gx3…" data-processing="LineA_Control.gx3 dropped — converting…" data-written="✓ LineA_Control.md written">Ready — drop a .gx3 file</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-arrow arrow-1" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M4 10H15M11 6L15 10L11 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Panel 2: Markdown Born (flat for readability) -->
+          <div class="story-panel panel-md">
+            <div class="panel-kicker">
+              <span>02 · MARKDOWN</span>
+              <span class="kicker-state">Output ready</span>
+            </div>
+            <div class="md-card" aria-label="Preview of the generated LineA_Control.md">
+              <div class="sheet-bar md-line" style="--d:0ms">
+                <span class="sheet-file">LineA_Control.md</span>
+                <span class="sheet-tag">Ladder2MD</span>
+              </div>
+              <div class="sheet-h1 md-line" style="--d:160ms"># LineA_Control</div>
+              <div class="sheet-meta md-line" style="--d:320ms">CPU: R08CPU (MELSEC iQ-R) · Main, AutoSeq</div>
+              <div class="sheet-h2 md-line" style="--d:480ms">## 1. デバイス一覧（抜粋）</div>
+              <table class="sheet-table">
+                <thead>
+                  <tr class="md-line" style="--d:620ms"><th>デバイス</th><th>コメント</th><th>参照</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="md-line" style="--d:760ms"><td>X0000</td><td>自動起動PB</td><td>Main:R3</td></tr>
+                  <tr class="md-line" style="--d:900ms"><td>X0001</td><td>非常停止(NC)</td><td>Main:R3</td></tr>
+                  <tr class="md-line" style="--d:1040ms"><td>X0015</td><td>安全扉閉確認</td><td>AutoSeq:R4</td></tr>
+                  <tr class="md-line" style="--d:1180ms"><td>Y0010</td><td>搬送コンベア駆動</td><td>AutoSeq:R4</td></tr>
+                  <tr class="md-line" style="--d:1320ms"><td>M0100</td><td>自動運転中フラグ</td><td>R3, R4</td></tr>
+                </tbody>
+              </table>
+              <div class="sheet-h2 md-line" style="--d:1480ms">## 2. 制御ロジック — Main / Rung 3</div>
+              <div class="sheet-logic md-line" style="--d:1640ms">( LD X0000 OR LD M0100 ) AND LD X0001<br>AND LDI M0900 -&gt; OUT M0100</div>
+              <div class="sheet-handoff-cue" aria-hidden="true">
+                <span>Attach to AI chat →</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-arrow arrow-2" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M4 10H15M11 6L15 10L11 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Panel 3: Handoff to AI + Conversation (flat for readability) -->
+          <div class="story-panel panel-ai">
+            <div class="panel-kicker">
+              <span>03–04 · AI CHAT</span>
+              <span class="kicker-state">Explore in chat</span>
+            </div>
+            <div class="ai-card" aria-label="Example AI chat using the Markdown attachment">
+              <div class="ai-card-head">
+                <span>AI chat</span>
+                <span>Markdown attached</span>
+              </div>
+              <div class="ai-chat-body">
+                <div class="ai-msg-user">
+                  <div class="ai-attach-chip">
+                    <svg width="11" height="13" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+                      <path d="M1.5 1.5H10.5L14.5 5.5V16.5H1.5V1.5Z" stroke="currentColor" stroke-width="1.6" fill="#FFFFFF"/>
+                      <path d="M10.5 1.5V5.5H14.5" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <span>LineA_Control.md</span>
+                  </div>
+                  <p class="ai-user-text">What turns Y0010 on, and which inputs should I check on site?</p>
+                </div>
+
+                <div class="ai-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+
+                <div class="ai-msg-reply">
+                  <p class="ai-reply-title ai-line" style="--ad:0ms">Conditions for Y0010 (<span lang="ja">搬送コンベア駆動</span>) to turn on</p>
+                  <div class="ai-reply-cond ai-line" style="--ad:320ms">M0100 AND X0010 AND X0015</div>
+                  <p class="ai-reply-sub ai-line" style="--ad:640ms">Inputs to check on site (AutoSeq:R4 / Main:R3)</p>
+                  <ul class="ai-reply-list">
+                    <li class="ai-line" style="--ad:940ms"><code>X0000</code> 自動起動PB / <code>X0001</code> 非常停止(NC)</li>
+                    <li class="ai-line" style="--ad:1240ms"><code>X0010</code> ワーク検知 / <code>X0015</code> 安全扉閉確認</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pain Points -->
+  <section class="mono-section" id="pain-points">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Pain Points</div>
+        <h2>Sound familiar?</h2>
+      </div>
+      <div class="numbered-rows">
+        <article class="numbered-row">
+          <div class="row-idx">01</div>
+          <h3>Reading someone else's ladder logic takes forever</h3>
+          <p>Tracing contacts and coils rung by rung to understand what inherited or third-party equipment is supposed to do.</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">02</div>
+          <h3>You need to see inside a .gx3, but this PC has no GX Works3</h3>
+          <p>You want a quick look at an inherited project, and the only PC at hand doesn't have GX Works3 installed.</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">03</div>
+          <h3>Writing reports by transcribing ladder screens by hand</h3>
+          <p>Every report means copying devices and operating conditions out of the ladder editor manually.</p>
+        </article>
+        <article class="numbered-row">
+          <div class="row-idx">04</div>
+          <h3>Binary project files are hard to manage</h3>
+          <p>Past projects kept as binary .gx3 files can't be full-text searched or skimmed as documents.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- What It Does + Textbook Specimen Sheet -->
+  <section class="mono-section" id="what-it-does">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>What It Does</h2>
+        <p>One job, done simply: convert a .gx3 file into a Markdown document.</p>
+      </div>
+
+      <div class="specimen-sheet">
+        <div class="specimen-intro">
+          <div>
+            <h3>Document output</h3>
+            <p>Drop a .gx3 file and the whole project — CPU configuration, program list, device comments, control logic — is written out as a single Markdown file.</p>
+          </div>
+          <ul class="specimen-bullets">
+            <li>Output goes to the same folder as the source file.</li>
+            <li>If a file with the same name already exists, a number is appended automatically.</li>
+            <li>Drop several .gx3 files at once and they are converted one after another.</li>
+          </ul>
+        </div>
+
+        <div class="specimen-spread">
+          <figure class="specimen-figure">
+            <figcaption class="fig-header">
+              <span class="fig-title">Original ladder</span>
+              <span class="fig-file">LineA_Control.gx3</span>
+            </figcaption>
+            <svg class="source-ladder" viewBox="0 0 368 268" fill="none" role="img" aria-labelledby="source-ladder-title source-ladder-desc">
+              <title id="source-ladder-title">LineA_Control ladder circuit</title>
+              <desc id="source-ladder-desc">Main R3 connects normally open contacts X0000 and M0100 in parallel, then passes through normally open X0001 and normally closed M0900 in series to drive M0100. AutoSeq R4 uses normally open M0100, X0010, and X0015 in series to drive Y0010.</desc>
+              <defs>
+                <g id="source-contact">
+                  <rect x="-9" y="-8" width="18" height="16" rx="2" class="contact-fill"/>
+                  <path d="M-12 -11 V11 M12 -11 V11" class="contact-bar"/>
+                </g>
+                <g id="source-coil">
+                  <circle r="15" class="coil-halo"/>
+                  <path d="M-8 -10 A13 13 0 0 0 -8 10 M8 -10 A13 13 0 0 1 8 10" class="coil-arc"/>
+                </g>
+              </defs>
+              <text x="16" y="24" class="source-rung">Main / Rung 3</text>
+              <text x="16" y="43" class="source-rung-name">自動運転 自己保持</text>
+              <path d="M16 64 V153 M352 64 V153" class="rail-base"/>
+              <path d="M16 91 H68 M92 91 H165 M189 91 H235 M259 91 H304 M328 91 H352 M40 91 V139 H68 M92 139 H123 V91" class="wire-base source-wire"/>
+              <use href="#source-contact" x="80" y="91"/>
+              <use href="#source-contact" x="80" y="139"/>
+              <use href="#source-contact" x="177" y="91"/>
+              <use href="#source-contact" x="247" y="91"/>
+              <path d="M239 100 L255 82" class="contact-slash"/>
+              <use href="#source-coil" x="316" y="91"/>
+              <circle cx="40" cy="91" r="3" class="junction-node"/>
+              <circle cx="123" cy="91" r="3" class="junction-node"/>
+              <g class="source-devices" text-anchor="middle">
+                <text x="80" y="73">X0000</text>
+                <text x="80" y="121">M0100</text>
+                <text x="177" y="73">X0001</text>
+                <text x="247" y="73">M0900</text>
+                <text x="316" y="73">M0100</text>
+              </g>
+
+              <text x="16" y="183" class="source-rung">AutoSeq / Rung 4</text>
+              <text x="16" y="202" class="source-rung-name">搬送コンベア起動</text>
+              <path d="M16 221 V260 M352 221 V260" class="rail-base"/>
+              <path d="M16 245 H68 M92 245 H153 M177 245 H235 M259 245 H304 M328 245 H352" class="wire-base source-wire"/>
+              <use href="#source-contact" x="80" y="245"/>
+              <use href="#source-contact" x="165" y="245"/>
+              <use href="#source-contact" x="247" y="245"/>
+              <use href="#source-coil" x="316" y="245"/>
+              <g class="source-devices" text-anchor="middle">
+                <text x="80" y="227">M0100</text>
+                <text x="165" y="227">X0010</text>
+                <text x="247" y="227">X0015</text>
+                <text x="316" y="227">Y0010</text>
+              </g>
+            </svg>
+          </figure>
+
+          <div aria-label="Sample Markdown output">
+            <div class="fig-header">
+              <span class="fig-title">Sample Markdown output</span>
+              <span class="fig-file">LineA_Control.md</span>
+            </div>
+            <pre class="md-specimen" lang="ja"><span class="tok-gen" lang="en">Generated by Ladder2MD</span>
+
+<span class="tok-h"># LineA_Control</span>
+- <span class="tok-key">CPU</span>: R08CPU (MELSEC iQ-R)
+- <span class="tok-key">Programs</span>: Main, AutoSeq, Alarm
+
+<span class="tok-h">## 1. デバイス一覧（抜粋）</span>
+| デバイス | コメント | 主な参照箇所 |
+| :--- | :--- | :--- |
+| X0000 | 自動起動PB | Main:R3 |
+| X0001 | 非常停止(NC) | Main:R3, AutoSeq:R1 |
+| X0015 | 安全扉閉確認 | AutoSeq:R4 |
+| Y0010 | 搬送コンベア駆動 | AutoSeq:R4 |
+| M0100 | 自動運転中フラグ | Main:R3, AutoSeq:R4 |
+
+<span class="tok-h">## 2. 制御ロジック</span>
+<span class="tok-h">### Program: Main / Rung 3 — 自動運転 自己保持</span>
+  ( LD X0000 [自動起動PB] OR LD M0100 [自動運転中フラグ] )
+  AND LD X0001 [非常停止(NC)]
+  AND LDI M0900 [異常一括]
+  -&gt; OUT M0100 [自動運転中フラグ]
+
+<span class="tok-h">### Program: AutoSeq / Rung 4 — 搬送コンベア起動</span>
+  LD M0100 [自動運転中フラグ]
+  AND LD X0010 [ワーク検知センサ]
+  AND LD X0015 [安全扉閉確認]
+  -&gt; OUT Y0010 [搬送コンベア駆動]</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="mono-section" id="features">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>Features</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>No GX Works3 needed</h3>
+          <p>Ladder2MD reads .gx3 files directly. No GX Works3 installation, license, or startup wait.</p>
+        </div>
+        <div class="feat-item">
+          <h3>Just drop the file</h3>
+          <p>Drag &amp; drop a .gx3 file onto the window and conversion starts. No settings screens, no convert buttons.</p>
+        </div>
+        <div class="feat-item">
+          <h3>Fully local</h3>
+          <p>No network connection, nothing sent to external servers. Works on offline PCs at the plant or on site.</p>
+        </div>
+        <div class="feat-item">
+          <h3>Your project file is never modified</h3>
+          <p>The .gx3 is opened read-only; the output is a separate Markdown file.</p>
+        </div>
+        <div class="feat-item is-caution">
+          <h3>Encrypted projects are not supported</h3>
+          <p>Password-protected (encrypted) .gx3 files cannot be converted. Only unencrypted .gx3 files are supported.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Handoff -->
+  <section class="mono-section" id="ai-handoff">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Handing Off to AI</div>
+        <h2>Hand it to an AI chat</h2>
+        <p>The output is plain text, so you can paste or attach it to an AI chat such as ChatGPT and explore the program in conversation.</p>
+      </div>
+      <div class="ai-list">
+        <article class="ai-col">
+          <h3>Troubleshooting</h3>
+          <p>Have the AI organize the conditions and interlock chains behind an output or alarm, and build a checklist of inputs and sensors to verify on site.</p>
+        </article>
+        <article class="ai-col">
+          <h3>Equipment handover Q&amp;A</h3>
+          <p>Understand what a machine does and how it starts, by asking an AI chat — without opening GX Works3.</p>
+        </article>
+        <article class="ai-col">
+          <h3>Report and procedure drafts</h3>
+          <p>Turn the Markdown into equipment summaries, inspection procedures, and report drafts.</p>
+        </article>
+        <article class="ai-col">
+          <h3>Training</h3>
+          <p>Use it as teaching material that explains seal-in circuits and interlocks in plain language, cross-checked against device comments.</p>
+        </article>
+      </div>
+
+      <div class="ai-transcript">
+        <div class="ai-prompt-line">
+          <div class="ai-tag">PROMPT EXAMPLE</div>
+          <p>“Using the attached analysis, list the conditions and interlocks that turn output Y0010 on. Make a checklist of the inputs and sensors to verify on site.”</p>
+        </div>
+        <article class="ai-answer-body">
+          <h3>Example answer</h3>
+          <p><strong>Conditions for Y0010 to turn on (AutoSeq / Rung 4)</strong><br>
+            <code class="inline-code">M0100 AND X0010 AND X0015</code>. The conveyor drive output Y0010 turns on when the auto-run flag, workpiece sensor, and safety door closed input are all on.</p>
+          <p><strong>Upstream interlocks (Main / Rung 3)</strong><br>
+            M0100 is on when X0000 (<span lang="ja">自動起動PB</span>) or seal-in contact M0100 is on, X0001 (<span lang="ja">非常停止(NC)</span>) is on, and M0900 (<span lang="ja">異常一括</span>) is off. If X0001 turns off or M0900 turns on, the seal-in conditions no longer hold.</p>
+          <h4>Inputs and sensors to check on site</h4>
+          <ul>
+            <li><code>X0000</code> Does the input turn on when the auto-start push button is pressed?</li>
+            <li><code>X0001</code> Is the input on when the emergency stop is released?</li>
+            <li><code>X0010</code> Does the input turn on when the sensor detects a workpiece?</li>
+            <li><code>X0015</code> Does the input turn on when the safety door closes?</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="ai-notice">
+        <strong>Ladder2MD itself never talks to an AI service.</strong><br>
+        Conversion happens entirely on your PC. What you share with an AI chat, and how much, is entirely up to you.<br>
+        When you do share, follow your employer's information-handling rules and each service's terms of use.
+      </p>
+    </div>
+  </section>
+
+  <!-- Environment -->
+  <section class="mono-section" id="environment">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Environment</div>
+        <h2>System requirements</h2>
+      </div>
+      <dl class="env-spec">
+        <div class="env-row">
+          <dt>OS</dt>
+          <dd>Windows (64-bit)</dd>
+        </div>
+        <div class="env-row">
+          <dt>Format</dt>
+          <dd>Single EXE — no installation, no GX Works3 required</dd>
+        </div>
+        <div class="env-row">
+          <dt>Input</dt>
+          <dd>GX Works3 project files (<code class="inline-code">.gx3</code>) — encrypted projects are not supported</dd>
+        </div>
+        <div class="env-row">
+          <dt>Program formats</dt>
+          <dd>Programs written in FBD or SFC are not supported.</dd>
+        </div>
+        <div class="env-row">
+          <dt>ST programs</dt>
+          <dd>Programs written in ST are included as their original source text.</dd>
+        </div>
+        <div class="env-row">
+          <dt>Function blocks</dt>
+          <dd>FB calls within ladder programs, and the FB definitions themselves, are read.</dd>
+        </div>
+        <div class="env-row">
+          <dt>Instructions</dt>
+          <dd>Centered on the instructions documented in the programming manuals</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="mono-section" id="pricing">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>Pricing</h2>
+      </div>
+      <div class="price-band">
+        <article class="price-col">
+          <h3>Ladder2MD(lite)</h3>
+          <p class="price-val"><strong>¥5,000</strong> / month<br>$35 / month</p>
+          <p class="price-desc"></p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_jcE5wzeH7hX0HLVRp42FVI6PmavtzxUrqOviw0S03eK">Choose the monthly plan</a>
+        </article>
+        <article class="price-col">
+          <h3>Ladder2MD(lite) Annual</h3>
+          <p class="price-val"><strong>¥50,000</strong> / year<br>$350 / year</p>
+          <p class="price-desc">Two months free</p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_AKxdbgxernzjnXoTjhgWC1hNUr5nYjWUTbMXK1F8G4r">Choose the annual plan</a>
+        </article>
+        <article class="price-col is-primary" id="trial">
+          <h3>Trial</h3>
+          <p class="price-val"><strong>Free</strong></p>
+          <p class="price-desc">10 days, up to 10 conversions (file size limit applies)</p>
+          <a class="price-link" href="https://buy.polar.sh/polar_cl_RJeHhAn33NSCe421W8l8rDhbAiM0PalXGlSNW2NBq3D">Try it free</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="faq">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>FAQ</h2>
+      </div>
+      <dl class="env-spec">
+        <div class="env-row">
+          <dt>Do I need GX Works3?</dt>
+          <dd>No. Ladder2MD reads .gx3 files directly, so it works on PCs without GX Works3.</dd>
+        </div>
+        <div class="env-row">
+          <dt>Does it modify my project file?</dt>
+          <dd>No. The .gx3 file is opened read-only, and the result is written as a separate Markdown file. Your original project is never changed.</dd>
+        </div>
+        <div class="env-row">
+          <dt>What does the free trial include?</dt>
+          <dd>The <a href="#trial">free trial</a> lasts 10 days and includes up to 10 conversions, so you can try it on your own projects first.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>

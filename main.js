@@ -154,17 +154,20 @@
     var storyReplay = document.getElementById("storyReplayB");
     var dropStatusText = document.querySelector("#dropStatusB .drop-status-text");
     var stepBtns = document.querySelectorAll(".story-step-btn");
+    var statusLabels = dropStatusText ? dropStatusText.dataset : {};
+    var readyStatus = dropStatusText ? dropStatusText.textContent : "待機中 — .gx3 をドロップ";
+    var writtenStatus = statusLabels.written || "✓ LineA_Control.md を出力";
 
     var sequence = [
-      { phase: "idle",        d: 600,  step: 1, status: "待機中 — .gx3 をドロップ" },
-      { phase: "dropping",    d: 1200, step: 1, status: "LineA_Control.gx3 をドロップ中..." },
-      { phase: "drop-beat",   d: 1600, step: 1, status: "LineA_Control.gx3 をドロップ — 解析中..." },
-      { phase: "md-born",     d: 3200, step: 2, status: "✓ LineA_Control.md を出力" },
-      { phase: "md-read",     d: 1000, step: 2, status: "✓ LineA_Control.md を出力" },
-      { phase: "handoff",     d: 1700, step: 3, status: "✓ LineA_Control.md を出力" },
-      { phase: "ai-question", d: 1500, step: 4, status: "✓ LineA_Control.md を出力" },
-      { phase: "ai-answer",   d: 2800, step: 4, status: "✓ LineA_Control.md を出力" },
-      { phase: "hold",        d: 4000, step: 4, status: "✓ LineA_Control.md を出力" },
+      { phase: "idle",        d: 600,  step: 1, status: readyStatus },
+      { phase: "dropping",    d: 1200, step: 1, status: statusLabels.dropping || "LineA_Control.gx3 をドロップ中..." },
+      { phase: "drop-beat",   d: 1600, step: 1, status: statusLabels.processing || "LineA_Control.gx3 をドロップ — 解析中..." },
+      { phase: "md-born",     d: 3200, step: 2, status: writtenStatus },
+      { phase: "md-read",     d: 1000, step: 2, status: writtenStatus },
+      { phase: "handoff",     d: 1700, step: 3, status: writtenStatus },
+      { phase: "ai-question", d: 1500, step: 4, status: writtenStatus },
+      { phase: "ai-answer",   d: 2800, step: 4, status: writtenStatus },
+      { phase: "hold",        d: 4000, step: 4, status: writtenStatus },
     ];
     var stepStartIndex = { 1: 0, 2: 3, 3: 5, 4: 6 };
     var seqIdx = 0;
