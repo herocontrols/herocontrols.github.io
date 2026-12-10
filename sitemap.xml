@@ -27,12 +27,39 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx3-without-gx-works3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx3-without-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx3-without-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx3-without-gx-works3/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/gx3-without-gx-works3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/gx3-without-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/gx3-without-gx-works3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/gx3-without-gx-works3/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/read-ladder-with-ai/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/read-ladder-with-ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/read-ladder-with-ai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/read-ladder-with-ai/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/read-ladder-with-ai/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/read-ladder-with-ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/read-ladder-with-ai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/read-ladder-with-ai/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/what-is-gx3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/what-is-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/what-is-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/what-is-gx3/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/what-is-gx3/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/what-is-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/what-is-gx3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/what-is-gx3/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/handover-gx3/</loc>
