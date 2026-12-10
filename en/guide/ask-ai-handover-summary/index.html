@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asking an AI: Handover Summaries and Documentation</title>
+<meta name="description" content="Even when a program comes with no handover documents, the converted Markdown lets an AI draft summaries of what it does and how it&#x27;s organized. Question patterns for handovers and documentation.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/ask-ai-handover-summary/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-handover-summary/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-handover-summary/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-handover-summary/">
+<meta property="og:title" content="Asking an AI: Handover Summaries and Documentation">
+<meta property="og:description" content="Even when a program comes with no handover documents, the converted Markdown lets an AI draft summaries of what it does and how it&#x27;s organized. Question patterns for handovers and documentation.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/ask-ai-handover-summary/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Asking an AI: Handover Summaries and Documentation",
+      "description": "Even when a program comes with no handover documents, the converted Markdown lets an AI draft summaries of what it does and how it's organized. Question patterns for handovers and documentation.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/ask-ai-handover-summary/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Asking an AI: Handover Summaries and Documentation",
+          "item": "https://herocontrols.jp/en/guide/ask-ai-handover-summary/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/ask-ai-handover-summary/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/ask-ai-handover-summary/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Asking an AI: Handover Summaries and Documentation</li>
+      </ol>
+    </nav>
+
+    <h1>Asking an AI: Handover Summaries and Documentation</h1>
+
+    <p>The hardest part of a handover is often not the program itself — it's that there is no documentation at all. Hand the converted Markdown to an AI and it can draft text that describes the program's role and structure. This page introduces question patterns for handover summaries and documentation.</p>
+
+    <section>
+      <h2>Pattern 1: Summarize the whole program</h2>
+      <p>"Summarize what this program does overall, as the machine's behavior, in three paragraphs."</p>
+      <p>Start by having it produce the big picture — the "overview" the person taking over reads first. For a large program, summarize program by program and then bundle the summaries.</p>
+    </section>
+
+    <section>
+      <h2>Pattern 2: A role table, program by program</h2>
+      <p>"For each program, make a table of its name, its role, and its main inputs and outputs."</p>
+      <p>This produces an inventory of the structure — a document where what each program is responsible for is visible at a glance.</p>
+    </section>
+
+    <section>
+      <h2>Pattern 3: Explanations of the inputs and outputs</h2>
+      <p>"For the X and Y devices, explain each one's meaning in one line, from its comment and how it is used in the circuits."</p>
+      <p>Even in projects where device comments are thin, the AI can draft explanations inferred from usage. Check inferred explanations against the drawings and the real equipment before adopting them into official documents.</p>
+    </section>
+
+    <section>
+      <h2>Pattern 4: Extract the pitfalls</h2>
+      <p>"List the points someone taking over this program is likely to stumble on — for example, settings whose meaning is hard to read, or circuits with complicated conditions."</p>
+      <p>This pattern surfaces the places where the original author may hold unwritten assumptions. It works well as the agenda for a handover review meeting.</p>
+    </section>
+
+    <section>
+      <h2>Finishing the documents</h2>
+      <ul>
+        <li>The AI's text is a draft. Compare it against the machine's actual behavior, fix the mistakes, and only then make it an official handover document</li>
+        <li>Numbers (timer settings and the like) and safety-related conditions (interlocks, fault handling) in particular must be checked against the original program</li>
+        <li>For the overall handover process, see "<a href="/en/">Reading a .gx3 Left Behind in a Handover</a>"; for the basics of handing a program to an AI, see "<a href="/en/guide/read-ladder-with-ai/">How to Have an AI Read Your Ladder Program</a>"</li>
+        <li>If you paste a customer's or your own company's program into an external AI, check your organization's information-handling rules first</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

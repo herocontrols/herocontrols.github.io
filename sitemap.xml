@@ -78,12 +78,39 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/whats-in-the-markdown/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/whats-in-the-markdown/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/whats-in-the-markdown/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/whats-in-the-markdown/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/whats-in-the-markdown/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/whats-in-the-markdown/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/whats-in-the-markdown/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/whats-in-the-markdown/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/ask-ai-troubleshooting/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/ask-ai-troubleshooting/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/ask-ai-handover-summary/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-handover-summary/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-handover-summary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-handover-summary/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/ask-ai-handover-summary/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-handover-summary/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-handover-summary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-handover-summary/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx-works3-csv-export/</loc>

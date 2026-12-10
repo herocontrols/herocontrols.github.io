@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asking an AI: Troubleshooting a Machine That Won't Run</title>
+<meta name="description" content="When a machine won&#x27;t run, hand the converted ladder program to an AI and have it list candidate causes. Question patterns for troubleshooting, with the caveats that matter.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/ask-ai-troubleshooting/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/ask-ai-troubleshooting/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/ask-ai-troubleshooting/">
+<meta property="og:title" content="Asking an AI: Troubleshooting a Machine That Won&#x27;t Run">
+<meta property="og:description" content="When a machine won&#x27;t run, hand the converted ladder program to an AI and have it list candidate causes. Question patterns for troubleshooting, with the caveats that matter.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/ask-ai-troubleshooting/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Asking an AI: Troubleshooting a Machine That Won't Run",
+      "description": "When a machine won't run, hand the converted ladder program to an AI and have it list candidate causes. Question patterns for troubleshooting, with the caveats that matter.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/ask-ai-troubleshooting/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Asking an AI: Troubleshooting a Machine That Won't Run",
+          "item": "https://herocontrols.jp/en/guide/ask-ai-troubleshooting/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/ask-ai-troubleshooting/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/ask-ai-troubleshooting/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Asking an AI: Troubleshooting a Machine That Won't Run</li>
+      </ol>
+    </nav>
+
+    <h1>Asking an AI: Troubleshooting a Machine That Won't Run</h1>
+
+    <p>"The sensor responds, but the conveyor won't move." Troubleshooting is the work of narrowing down the circuits involved. Hand the converted Markdown to an AI and it can do the groundwork of that narrowing-down quickly. This page introduces question patterns for troubleshooting.</p>
+
+    <section>
+      <h2>First: how to hand it over</h2>
+      <p>The procedure is the same as in "<a href="/en/guide/read-ladder-with-ai/">How to Have an AI Read Your Ladder Program</a>". For troubleshooting, answers stay focused if you hand over the area around the output in question rather than the whole program. If the whole thing is large, asking "which circuits are related to this output?" first, and then deciding the range, also works.</p>
+    </section>
+
+    <section>
+      <h2>Pattern 1: Lay out what turns the output on</h2>
+      <p>"Explain every condition that turns Y0010 (conveyor drive) on, covering all the devices involved."</p>
+      <p>Having the AI spell out the ON conditions gives you a checklist of inputs to verify. On site, work down that list against the real machine, from the top.</p>
+    </section>
+
+    <section>
+      <h2>Pattern 2: From the symptom to candidate causes</h2>
+      <p>"X0010 (workpiece sensor) is ON, but Y0010 never comes out. From the circuits, list the possible causes, in the order I should check them."</p>
+      <p>The trick is to state the symptom concretely — what is happening, and what is normal. The AI traces the chain of conditions and returns candidates such as "this intermediate flag may not be set."</p>
+    </section>
+
+    <section>
+      <h2>Pattern 3: Ask about an intermediate flag</h2>
+      <p>"M0100 (auto-run flag) won't set. In its seal-in circuit, which condition might be missing?"</p>
+      <p>Rather than tracing all the way to the output, stopping at an intermediate M narrows the range you need to check.</p>
+    </section>
+
+    <section>
+      <h2>Caveats</h2>
+      <ul>
+        <li>An AI's answer is a set of candidates, not a conclusion. Always verify the conditions it names against the actual program and the actual machine</li>
+        <li>How you describe the symptom decides the quality of the answer. Don't just write "it doesn't run" — write which inputs are on and which outputs are missing</li>
+        <li>If you paste a customer's or your own company's program into an external AI, check your organization's information-handling rules first</li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
