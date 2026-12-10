@@ -15,6 +15,15 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/gx3-without-gx-works3/</loc>
@@ -66,11 +75,38 @@
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/how-to-use-ladder2md/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/how-to-use-ladder2md/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/how-to-use-ladder2md/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/how-to-use-ladder2md/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/how-to-use-ladder2md/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/how-to-use-ladder2md/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/how-to-use-ladder2md/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/how-to-use-ladder2md/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/trial-and-license/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/trial-and-license/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/trial-and-license/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/trial-and-license/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/trial-and-license/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/trial-and-license/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/trial-and-license/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/trial-and-license/"/>
   </url>
   <url>
     <loc>https://herocontrols.jp/guide/scope-and-limits/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/scope-and-limits/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/scope-and-limits/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/scope-and-limits/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/guide/scope-and-limits/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/scope-and-limits/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/scope-and-limits/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/scope-and-limits/"/>
   </url>
 </urlset>
