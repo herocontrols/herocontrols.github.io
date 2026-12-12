@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所</title>
+<meta name="description" content="シーケンス制御の実技で失点しやすいのは、難しい回路ではなく条件の拾い落としと確認不足です。代表的な6つのパターンと、それぞれの防ぎ方を整理します。">
+<link rel="canonical" href="https://herocontrols.jp/kenteiban/guide/common-mistakes/">
+<meta property="og:title" content="よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所">
+<meta property="og:description" content="シーケンス制御の実技で失点しやすいのは、難しい回路ではなく条件の拾い落としと確認不足です。代表的な6つのパターンと、それぞれの防ぎ方を整理します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/kenteiban/guide/common-mistakes/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所",
+      "description": "シーケンス制御の実技で失点しやすいのは、難しい回路ではなく条件の拾い落としと確認不足です。代表的な6つのパターンと、それぞれの防ぎ方を整理します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/kenteiban/guide/common-mistakes/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "検定盤シミュレータ",
+          "item": "https://herocontrols.jp/kenteiban/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/kenteiban/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所",
+          "item": "https://herocontrols.jp/kenteiban/guide/common-mistakes/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/kenteiban/" aria-label="HEROCONTROLS 検定盤シミュレータ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/kenteiban/#what-it-does">できること</a>
+      <a href="/kenteiban/#book">連動書籍</a>
+      <a href="/kenteiban/guide/">ガイド</a>
+      <a href="/kenteiban/#pricing">料金</a>
+      <a href="/kenteiban/#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/">検定盤シミュレータ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所</li>
+      </ol>
+    </nav>
+
+    <h1>よくある失点パターンと防ぎ方 ― シーケンス制御の実技で落としやすい所</h1>
+
+    <p>実技の失点は、難しい回路が組めなかったから起きるとは限りません。条件を1つ拾い落とす、リセットを忘れる、確認を省く。そうした基本的なところで落とすことが多いものです。このページでは、代表的な失点パターンを6つ挙げ、それぞれの防ぎ方を整理します。課題文の拾い方そのものは「<a href="/kenteiban/guide/reading-task-statements/">課題文の読み方</a>」で、練習の進め方は「<a href="/kenteiban/guide/practice-at-home/">自宅で技能検定シーケンス制御の実技練習をする方法</a>」で扱っています。</p>
+
+    <section>
+      <h2>パターン1：条件の読み落とし</h2>
+      <p>文の前半の条件だけを拾い、後半や注記の条件を見落とすパターンです。とくに「ただし」「〜を除く」で始まる文は、回路の形を変える条件であることが多く、落とすと大きく崩れます。</p>
+      <p><strong>防ぎ方</strong>：課題文を最後まで読んでから手を動かす。条件を書き出して一覧にし、組んだ後で照合する。</p>
+    </section>
+
+    <section>
+      <h2>パターン2：リセット条件の忘れ</h2>
+      <p>カウンタで数えるところまでは作ったのに、数えたものを消す条件を入れ忘れるパターンです。タイマや保持回路でも同じことが起きます。「始める」条件に目が向きやすく、「消す」条件は後回しになりがちです。</p>
+      <p><strong>防ぎ方</strong>：部品ごとに「入れる条件」と「消す条件」を対で考える。消す条件が課題文にない場合は、自動で消えるのか、操作で消すのかを文から確かめる。</p>
+    </section>
+
+    <section>
+      <h2>パターン3：インターロックが片側だけ</h2>
+      <p>正転側には逆転の接点を入れたのに、逆転側には入れ忘れるパターンです。片側だけでは、操作の順序によっては両方が同時に出てしまいます。</p>
+      <p><strong>防ぎ方</strong>：同時に ON してはいけない組み合わせを先に書き出し、両方向に入っているか数える。</p>
+    </section>
+
+    <section>
+      <h2>パターン4：普通の操作しか試していない</h2>
+      <p>決められた手順どおりに操作したときは正しく動くのに、途中で止める、同時に押す、順序を変えるといった操作で崩れるパターンです。回路が間違っているのではなく、確認の範囲が足りていません。</p>
+      <p><strong>防ぎ方</strong>：正常な操作の確認が終わったら、意地悪な操作でも仕様どおりか確かめる。課題文に「途中で押しても変わらない」とあれば、必ず試す場面です。</p>
+    </section>
+
+    <section>
+      <h2>パターン5：動かし始めの状態を考えていない</h2>
+      <p>電源を入れた直後、リセットした直後の状態を考えていないパターンです。前の動作の名残（保持やカウンタの値）が残っていて、最初の1回だけ違う動きをすることがあります。</p>
+      <p><strong>防ぎ方</strong>：確認は「最初の1回」から始める。やり直したときは、値が残る部品が初期の状態に戻っているか確かめる。</p>
+    </section>
+
+    <section>
+      <h2>パターン6：時間配分で確認を省く</h2>
+      <p>組むのに時間を使い切り、動作確認をしないまま終わるパターンです。間違いに気づく機会そのものを失うので、小さな間違いがそのまま失点になります。</p>
+      <p><strong>防ぎ方</strong>：確認の時間を先に確保する。すべてを完璧に組むより、組んだ範囲を確かめ切る方が、結果として残る点は多くなります。</p>
+    </section>
+
+    <section>
+      <h2>まとめ</h2>
+      <p>6つのパターンに共通するのは、知識よりも「書き出す」「対で考える」「確かめる範囲を広げる」という進め方の問題だということです。練習の段階からこの進め方で回しておくと、本番でも同じ動きができます。</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
