@@ -32,9 +32,14 @@
     max-width: 1040px;
     height: auto;
   }
-  /* Hero demo: the recording itself is the hero visual, shown large at every width. */
-  .kb-stage { max-width: 640px; margin-inline: auto; }
-  .kb-stage video { display: block; width: 100%; height: auto; border-radius: 10px; background: #0E1420; box-shadow: 0 18px 44px rgba(26, 35, 50, .22), 0 3px 10px rgba(26, 35, 50, .12); }
+  /* Hero demo: the recording is presented as a floating app window, as wide as the page content. */
+  .kb-stage { margin-inline: auto; }
+  .kb-window { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(26, 35, 50, .28), 0 10px 30px rgba(26, 35, 50, .14); }
+  .kb-window-bar { display: flex; align-items: center; gap: 7px; padding: 11px 16px; background: var(--header); border-bottom: 1px solid var(--border); }
+  .kb-dot { width: 11px; height: 11px; border-radius: 50%; background: #B9C6D8; flex: none; }
+  .kb-dot:first-child { background: var(--brand); }
+  .kb-window-title { margin-left: 9px; font-size: 13px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-stage video { display: block; width: 100%; height: auto; background: #0E1420; }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
     margin: 20px 0 0;
@@ -113,10 +118,18 @@
       <p class="kb-lead">実物の訓練盤を自宅に置くには、設置スペースが必要です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
       <figure class="kb-shot">
         <div class="kb-stage">
-          <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-poster.jpg">
-            <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
-            <img src="/assets/kenteiban-hero-poster.jpg" width="1080" height="1220" alt="検定盤シミュレータの動作イメージ">
-          </video>
+          <div class="kb-window">
+            <div class="kb-window-bar" aria-hidden="true">
+              <span class="kb-dot"></span>
+              <span class="kb-dot"></span>
+              <span class="kb-dot"></span>
+              <span class="kb-window-title">検定盤シミュレータ</span>
+            </div>
+            <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-poster.jpg">
+              <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
+              <img src="/assets/kenteiban-hero-poster.jpg" width="1080" height="1220" alt="検定盤シミュレータの動作イメージ">
+            </video>
+          </div>
         </div>
       </figure>
     </div>
