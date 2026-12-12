@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方</title>
+<meta name="description" content="インデックス修飾（Z／LZ）が付いた命令は、書かれたデバイスと実際に触るデバイスがずれます。Z の役割、実デバイスの求め方、Z への書き込みの追い方を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/index-register-z/">
+<meta property="og:title" content="インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方">
+<meta property="og:description" content="インデックス修飾（Z／LZ）が付いた命令は、書かれたデバイスと実際に触るデバイスがずれます。Z の役割、実デバイスの求め方、Z への書き込みの追い方を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/index-register-z/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方",
+      "description": "インデックス修飾（Z／LZ）が付いた命令は、書かれたデバイスと実際に触るデバイスがずれます。Z の役割、実デバイスの求め方、Z への書き込みの追い方を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/index-register-z/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方",
+          "item": "https://herocontrols.jp/guide/index-register-z/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方</li>
+      </ol>
+    </nav>
+
+    <h1>インデックス修飾（Z）の読み方 ― 実デバイスが隠れるプログラムの追い方</h1>
+
+    <p>命令文には D100Z0 と書かれているのに、動いているのは D350 だった。インデックス修飾のあるプログラムでは、紙面のデバイスと実デバイスが一致しません。Z は「書かれたデバイスから何点ずらすか」を実行時に決める仕組みで、同じ命令が時期によって違うデバイスを触ります。このページでは、Z の役割と、実デバイスの追い方を整理します。</p>
+
+    <section>
+      <h2>Z と LZ の役割</h2>
+      <ul>
+        <li><strong>Z</strong>：16ビットのインデックスレジスタ。値は －32768～32767</li>
+        <li><strong>LZ</strong>：32ビットのインデックスレジスタ。値は －2147483648～2147483647。大きなずれや、32ビット命令と組み合わせる場合に使います</li>
+      </ul>
+      <p>デバイス名の後ろに Z0 のように付いたものがインデックス修飾です。実デバイスは「書かれたデバイス＋Z の現在値」で決まります。たとえば Z0＝250 のとき、D100Z0 は D350 を指します。</p>
+    </section>
+
+    <section>
+      <h2>なぜ使うのか</h2>
+      <p>インデックス修飾は、同じ処理を相手先だけ変えて繰り返すために使われます。</p>
+      <ul>
+        <li>レシピや品種ごとに並んだデータ列を、番号で切り替えて処理する</li>
+        <li>配列状のデータを、ループで順に処理する</li>
+        <li>装置の号機ごとに、同じプログラムで相手先をずらす</li>
+      </ul>
+      <p>「1つの命令が複数のデバイスを触り得る」ことが、この読み方の前提です。</p>
+    </section>
+
+    <section>
+      <h2>実デバイスの求め方</h2>
+      <p>静止したプログラムから実デバイスを特定するには、Z の値を決めている場所を追います。</p>
+      <ol>
+        <li>修飾に使われている Z（Z0、Z1 など）への書き込み箇所をすべて探す</li>
+        <li>各書き込みで、Z にどんな値が入るかを確認する（定数の代入、演算結果、外部からの入力など）</li>
+        <li>値の候補ごとに、実デバイス＝書かれたデバイス＋Z を計算する</li>
+      </ol>
+      <p>Z の値がプログラム内で一意に決まらない場合（運転条件で変わる場合）は、実デバイスも1つに定まりません。そのときは「候補の範囲」として読むのが正確な読み方です。</p>
+    </section>
+
+    <section>
+      <h2>読むときの注意</h2>
+      <ul>
+        <li><strong>検索の限界</strong>：D350 で検索しても、D100Z0 の命令は出てきません。ブロック転送の範囲と同じく、「検索に出ない＝使われていない」にはなりません（範囲については「<a href="/guide/block-transfer-range/">BMOV・FMOV の転送範囲を追う</a>」で扱っています）</li>
+        <li><strong>書き込みの見落とし</strong>：Z はプログラムの離れた場所で書き換えられることがあります。Z への書き込みが複数ある場合は、実行順序（どの条件でどの値になるか）まで追う必要があります</li>
+        <li><strong>負の値</strong>：Z には負の値も入り得ます。実デバイスが書かれたデバイスより前になる場合があることに注意します</li>
+        <li><strong>コメントの限界</strong>：デバイスコメントは書かれたデバイス（D100）側に付くため、実デバイス（D350）の意味までは示しません</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>まとめ</h2>
+      <p>インデックス修飾のあるプログラムを読む鍵は、デバイスそのものより先に「Z がどう決まるか」を追うことです。Z への書き込みを押さえれば、紙面の命令が実際にどのデバイスを触っているかが読めるようになります。</p>
+    </section>
+
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

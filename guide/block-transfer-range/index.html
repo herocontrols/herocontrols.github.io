@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由</title>
+<meta name="description" content="BMOV・FMOV などのブロック転送では、転送範囲の中のデバイスは命令文に現れません。範囲の読み方と、使用デバイスの見落としを防ぐ追い方を解説します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/block-transfer-range/">
+<meta property="og:title" content="BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由">
+<meta property="og:description" content="BMOV・FMOV などのブロック転送では、転送範囲の中のデバイスは命令文に現れません。範囲の読み方と、使用デバイスの見落としを防ぐ追い方を解説します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/block-transfer-range/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由",
+      "description": "BMOV・FMOV などのブロック転送では、転送範囲の中のデバイスは命令文に現れません。範囲の読み方と、使用デバイスの見落としを防ぐ追い方を解説します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/block-transfer-range/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由",
+          "item": "https://herocontrols.jp/guide/block-transfer-range/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由</li>
+      </ol>
+    </nav>
+
+    <h1>BMOV・FMOV の転送範囲を追う ― 「使われていないはずのデバイス」が動く理由</h1>
+
+    <p>プログラムを検索しても出てこないデバイスが、実機では動いている。保全や引き継ぎの現場で出会うこの食い違いの、代表的な原因がブロック転送です。BMOV や FMOV は「先頭デバイスと個数」だけで数百点単位の範囲をまとめて動かすため、範囲の内側のデバイスは命令文のどこにも名前が現れません。このページでは、転送範囲の読み方と、見落としを防ぐ追い方を整理します。</p>
+
+    <section>
+      <h2>なぜ見落とすのか</h2>
+      <p>デバイス検索やクロスリファレンスは、命令文に書かれたデバイス名を拾います。ところがブロック転送の命令文に書かれるのは、先頭デバイスと転送個数だけです。</p>
+      <ul>
+        <li>例：<code>BMOV ZR9000 W500 K768</code> は、ZR9000 から W500 へ 768 点を転送する命令です</li>
+        <li>このとき実際に書き換わるのは W500 から W7FF までの 768 点で、その内側のデバイス（たとえば W73E）は命令文には一度も現れません</li>
+      </ul>
+      <p>つまり「検索に出ない＝使われていない」にはならない、というのがブロック転送のあるプログラムの前提です。</p>
+    </section>
+
+    <section>
+      <h2>範囲の読み方</h2>
+      <p>範囲は「先頭デバイス」と「個数」から機械的に決まります。</p>
+      <ol>
+        <li>転送先（または転送元）の先頭デバイスを確認する</li>
+        <li>個数を10進に直す（K は10進、H は16進の指定です）</li>
+        <li>先頭アドレスに（個数－1）を足したものが範囲の末尾です。デバイスのアドレスは16進で進む点に注意します</li>
+      </ol>
+      <p>上の例では W500＋767＝W7FF が末尾になります。アドレス計算を16進で行うことが、範囲を正しく読むコツです。</p>
+    </section>
+
+    <section>
+      <h2>追い方：デバイス側から逆に当てる</h2>
+      <p>「このデバイスはどこで書かれているか」を調べたいときは、次の順で当たります。</p>
+      <ol>
+        <li>まず通常の検索で、そのデバイスが直接書かれた箇所を探す</li>
+        <li>出てこなければ、プログラム内のブロック転送命令を一覧し、各命令の範囲にそのデバイスが含まれるかを計算で確かめる</li>
+        <li>範囲に含まれていれば、その転送命令が書き込み元（または読み出し元）です</li>
+      </ol>
+      <p>転送は双方向に効きます。転送先の範囲は「書かれる範囲」、転送元の範囲は「読まれる範囲」として、両方を対象にしてください。FMOV（一括書き込み）も考え方は同じで、範囲全体に同じ値が書き込まれます。</p>
+    </section>
+
+    <section>
+      <h2>間接指定が重なるとさらに見えなくなる</h2>
+      <p>先頭デバイスにインデックス修飾（Z）が付いていると、範囲の開始位置そのものが実行時に決まります。この場合は、Z に何が入るか（Z への書き込み箇所）を先に追う必要があります。インデックス修飾の読み方は「<a href="/guide/index-register-z/">インデックス修飾（Z）の読み方</a>」で扱っています。</p>
+    </section>
+
+    <section>
+      <h2>Ladder2MD での扱い</h2>
+      <p>Ladder2MD（full）では、ブロック転送を「範囲」として保持し、範囲の内側のデバイスからもクロスリファレンスやドシエで引けるようにしています。範囲を1点ずつに展開すると一覧が膨れ上がるため、範囲は範囲のまま保持し、検索したデバイスがどの範囲に含まれるかを示す形です。GX Works3 のデバイス検索では範囲の内側は拾えないため、範囲のあるプログラムを読むときは、本ページの計算で当てるか、範囲対応の読み方を使うか、どちらかが必要になります。</p>
+    </section>
+
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
