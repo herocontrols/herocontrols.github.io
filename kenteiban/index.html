@@ -26,16 +26,11 @@
 <style>
   .kb-lead { margin: 20px 0 0; max-width: 680px; font-size: 15.5px; color: var(--muted); }
   .kb-shot { margin: 40px 0 0; }
-  .kb-shot-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 960 / 740;
+  .kb-shot img {
+    display: block;
+    width: 100%;
     max-width: 960px;
-    background: var(--paper);
-    border: 1px dashed var(--control-border);
-    color: var(--muted);
-    font-size: 14px;
+    height: auto;
   }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
@@ -120,8 +115,7 @@
       <h1>技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。</h1>
       <p class="kb-lead">実物の訓練盤は十数万円して、自宅に置くのも大変です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
       <figure class="kb-shot">
-        <!-- TODO: 検定盤シミュレータ b7（v0.2.0+b7）の実画面スクショ（デモ状態）に差し替える。b7 のスクショが見つからなかったためプレースホルダ。 -->
-        <div class="kb-shot-placeholder" role="img" aria-label="画面イメージ（準備中）">画面イメージ（準備中）</div>
+        <img src="/assets/kenteiban-hero-shot.png" width="1676" height="1057" alt="検定盤シミュレータ v0.2.0+b7 の画面。左に検定盤の盤面、右にラダーエディタ" fetchpriority="high">
       </figure>
     </div>
   </section>
