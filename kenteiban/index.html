@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>検定盤シミュレータ｜技能検定シーケンス制御の練習を、自宅のPCで</title>
+<meta name="description" content="技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。">
+<link rel="canonical" href="https://herocontrols.jp/kenteiban/">
+<meta property="og:title" content="検定盤シミュレータ｜技能検定シーケンス制御の練習を、自宅のPCで">
+<meta property="og:description" content="技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/kenteiban/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .kb-lead { margin: 20px 0 0; max-width: 680px; font-size: 15.5px; color: var(--muted); }
+  .kb-shot { margin: 40px 0 0; }
+  .kb-shot-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 960 / 740;
+    max-width: 960px;
+    background: var(--paper);
+    border: 1px dashed var(--control-border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
+  .kb-connect-list {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 820px;
+    border-top: 1px solid var(--border);
+  }
+  .kb-connect-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .kb-pricing .mono-header { margin-bottom: 0; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "検定盤シミュレータ",
+      "description": "技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。",
+      "operatingSystem": "Windows",
+      "applicationCategory": "EducationalApplication"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "検定盤シミュレータ",
+          "item": "https://herocontrols.jp/kenteiban/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+    <nav class="language-switch" aria-label="表示言語">
+      <a href="/kenteiban/" lang="ja" hreflang="ja" aria-current="page">日本語</a>
+      <a href="/en/" lang="en" hreflang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">検定盤シミュレータ</div>
+      <h1>技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。</h1>
+      <p class="kb-lead">実物の訓練盤は十数万円して、自宅に置くのも大変です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
+      <figure class="kb-shot">
+        <!-- TODO: 検定盤シミュレータ b7（v0.2.0+b7）の実画面スクショ（デモ状態）に差し替える。b7 のスクショが見つからなかったためプレースホルダ。 -->
+        <div class="kb-shot-placeholder" role="img" aria-label="画面イメージ（準備中）">画面イメージ（準備中）</div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mono-section" id="what-it-does">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">What It Does</div>
+        <h2>できること</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>GX Works3 がなくても練習できる</h3>
+          <p>簡易ラダーエディタと内蔵シミュレーションを搭載しています。書いたプログラムはその場で内蔵シミュレーションで動かして、スイッチやランプの動きで確認できます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>課題 全35種＋自動採点</h3>
+          <p>課題は全35種（基本5種、3級15種、2級12種、1級3種）。採点は、課題ごとのチェックポイントで動作を確認する方式です。その場で合否と点数が表示されるので、どの動作ができていないかを見直せます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>検定盤の盤面を再現</h3>
+          <p>入力16点（押しボタン、切換スイッチ、デジタルスイッチ、マイクロスイッチ）、出力14点（ランプ、7セグメント表示、リレー）の盤面をソフトで再現しています。配線作業そのものは再現できないため、位置づけは「プログラム作成・動作確認の練習」です。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="book">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Book</div>
+        <h2>連動書籍</h2>
+      </div>
+      <p class="kb-text">課題番号は、連動書籍『検定盤シミュレータで身につける シーケンス制御』（Kindle 版、¥799・準備中）の課題番号と一致しています。本で考え方を読んで、アプリで解いて、自動採点で確認する。その繰り返しで進められます。模範ラダーは本に掲載しています。※書籍は準備中です。</p>
+    </div>
+  </section>
+
+  <section class="mono-section" id="connect">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Connect</div>
+        <h2>接続</h2>
+      </div>
+      <p class="kb-text">内蔵シミュレーションのほかに、次の接続機能を搭載しています。</p>
+      <ul class="kb-connect-list">
+        <li>GX Simulator3（SLMP）</li>
+        <li>実機 PLC（SLMP）</li>
+        <li>OpenPLC（Modbus TCP）</li>
+        <li>TwinCAT（Beckhoff ADS）</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mono-section kb-pricing" id="pricing">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Pricing</div>
+        <h2>販売準備中</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="faq">
+    <div class="wrap">
+      <div class="mono-header">
+        <h2>FAQ</h2>
+      </div>
+      <dl class="env-spec">
+        <div class="env-row">
+          <dt>GX Works3 は必要ですか？</dt>
+          <dd>不要です。ラダーエディタとシミュレーションはアプリに内蔵しています。GX Simulator3 などへの接続機能を使う場合にだけ、それぞれのソフトが別途必要です。</dd>
+        </div>
+        <div class="env-row">
+          <dt>実際の検定盤との違いは何ですか？</dt>
+          <dd>配線作業そのものは再現できません。プログラムを作成して、盤の動作で確認する練習に絞ったソフトです。</dd>
+        </div>
+        <div class="env-row">
+          <dt>どの級に対応していますか？</dt>
+          <dd>課題は3級・2級・1級を用意しています（基本課題5種を含む全35種）。</dd>
+        </div>
+        <div class="env-row">
+          <dt>本だけ、アプリだけでも使えますか？</dt>
+          <dd>使えます。課題番号が一致しているので、両方そろえると「読む→解く→採点する」のサイクルで進められます。</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

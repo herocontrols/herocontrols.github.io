@@ -253,4 +253,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/scope-and-limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/scope-and-limits/"/>
   </url>
+  <url>
+    <loc>https://herocontrols.jp/kenteiban/</loc>
+  </url>
 </urlset>
