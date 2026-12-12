@@ -1303,6 +1303,7 @@ code.inline-code {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.guide-article section .guide-list { margin: 0; padding-inline-start: 0; }
 .guide-list p {
   margin: 4px 0 0;
   color: var(--muted);
