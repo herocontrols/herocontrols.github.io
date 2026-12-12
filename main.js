@@ -269,41 +269,78 @@
   }
 
   /* ========================================================================
-     3. アクティブナビゲーション
+     3. アクティブナビゲーション（スクロールスパイ）
+        ヘッダー内の同一ページアンカー（a[href^="#"]）について、いま読んでいる
+        セクションのリンクに aria-current="location" と .is-current を付ける。
+        - 判定線：固定ヘッダーの下端（+ 丸め誤差の許容 4px）
+        - 現在地：判定線を上端が通過した最後のアンカー先セクション
+          （ナビに無い中間セクションでは、直前のアンカー先を保持）
+        - 入れ子のアンカー先（例：#pricing 内の #trial）は、その範囲内だけ有効
+        - ページ先頭（最初のアンカー先より上）：どれも付けない
+        - ページ末尾まで到達：最後のアンカー先を現在地にする
+        JS 無効時は通常のアンカーリンクとして動作し、現在地表示のみ無し。
      ======================================================================== */
   function initActiveNav() {
     var header = document.querySelector(".site-header");
     var footer = document.querySelector(".site-footer");
-    var trial = document.getElementById("trial");
-    var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
-    if (!header || !navLinks.length) return;
-
-    var linkById = new Map();
-    navLinks.forEach(function (link) {
-      linkById.set(link.hash.slice(1), link);
-    });
+    var main = document.querySelector("main");
+    if (!header) return;
 
     var root = document.documentElement;
-    var activeLink;
+    var targets = [];
+    var navLinks = header.querySelectorAll('.site-nav a[href^="#"]');
+    for (var i = 0; i < navLinks.length; i++) {
+      var id = decodeURIComponent(navLinks[i].hash.slice(1));
+      var el = id && document.getElementById(id);
+      if (!el || el.id === "top") continue;
+      targets.push({ el: el, link: navLinks[i], nested: false });
+    }
+
+    targets.sort(function (a, b) {
+      return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    targets.forEach(function (t) {
+      t.nested = targets.some(function (o) {
+        return o !== t && o.el.contains(t.el);
+      });
+    });
+
+    var activeLink = null;
     var frame = null;
+
+    function findCurrent() {
+      if (!targets.length) return null;
+      var line = header.getBoundingClientRect().bottom + 4;
+      var scroller = document.scrollingElement || root;
+      var atBottom = window.innerHeight + window.pageYOffset >= scroller.scrollHeight - 2;
+      if (atBottom && window.pageYOffset > 0) {
+        for (var k = targets.length - 1; k >= 0; k--) {
+          if (!targets[k].nested) return targets[k];
+        }
+      }
+      var current = null;
+      for (var j = 0; j < targets.length; j++) {
+        var rect = targets[j].el.getBoundingClientRect();
+        if (rect.top > line) break;
+        if (targets[j].nested && rect.bottom <= line) continue;
+        current = targets[j];
+      }
+      return current;
+    }
 
     function updateActiveNav() {
       frame = null;
-      var bounds = header.getBoundingClientRect();
-      // Allow for fragment scrolling to round the target position to a whole pixel.
-      var scanY = bounds.bottom + 1;
-      var underHeader = document.elementFromPoint(bounds.left + bounds.width / 2, scanY);
-      var section = underHeader && underHeader.closest("main > section[id]");
-      var currentId = section && section.id;
-      if (currentId === "pricing" && trial) {
-        // The card is in the rightmost column on desktop, so check its vertical span.
-        var trialBounds = trial.getBoundingClientRect();
-        if (trialBounds.top <= scanY && scanY < trialBounds.bottom) currentId = trial.id;
-      }
-      var currentLink = linkById.get(currentId);
+      var current = findCurrent();
+      var currentLink = current ? current.link : null;
       if (currentLink === activeLink) return;
-      if (activeLink) activeLink.removeAttribute("aria-current");
-      if (currentLink) currentLink.setAttribute("aria-current", "location");
+      if (activeLink) {
+        activeLink.removeAttribute("aria-current");
+        activeLink.classList.remove("is-current");
+      }
+      if (currentLink) {
+        currentLink.setAttribute("aria-current", "location");
+        currentLink.classList.add("is-current");
+      }
       activeLink = currentLink;
     }
 
@@ -319,10 +356,12 @@
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", measureLayout);
+    window.addEventListener("hashchange", scheduleUpdate);
+    window.addEventListener("load", measureLayout);
     if ("ResizeObserver" in window) {
       var layoutObserver = new ResizeObserver(measureLayout);
       layoutObserver.observe(header);
-      layoutObserver.observe(document.querySelector("main"));
+      if (main) layoutObserver.observe(main);
       if (footer) layoutObserver.observe(footer);
     }
     measureLayout();

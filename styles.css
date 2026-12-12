@@ -100,7 +100,8 @@ code.inline-code {
 .site-nav { display: flex; align-items: center; gap: 24px; }
 .site-nav a { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; line-height: 1.45; }
 .site-nav a:hover { color: var(--brand); text-decoration: none; }
-.site-nav a[aria-current] {
+.site-nav a[aria-current],
+.site-nav a.is-current {
   color: var(--brand);
   text-decoration: underline 2px var(--brand);
   text-underline-offset: 3px;
