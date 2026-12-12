@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自宅で技能検定シーケンス制御の実技練習をする方法</title>
+<meta name="description" content="技能検定シーケンス制御の実技は、自宅でも練習の中心部分を進められます。実物の訓練盤がなくてもできる練習環境の作り方と、練習の進め方を整理します。">
+<link rel="canonical" href="https://herocontrols.jp/kenteiban/guide/practice-at-home/">
+<meta property="og:title" content="自宅で技能検定シーケンス制御の実技練習をする方法">
+<meta property="og:description" content="技能検定シーケンス制御の実技は、自宅でも練習の中心部分を進められます。実物の訓練盤がなくてもできる練習環境の作り方と、練習の進め方を整理します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/kenteiban/guide/practice-at-home/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "自宅で技能検定シーケンス制御の実技練習をする方法",
+      "description": "技能検定シーケンス制御の実技は、自宅でも練習の中心部分を進められます。実物の訓練盤がなくてもできる練習環境の作り方と、練習の進め方を整理します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/kenteiban/guide/practice-at-home/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "検定盤シミュレータ",
+          "item": "https://herocontrols.jp/kenteiban/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/kenteiban/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "自宅で技能検定シーケンス制御の実技練習をする方法",
+          "item": "https://herocontrols.jp/kenteiban/guide/practice-at-home/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/kenteiban/" aria-label="HEROCONTROLS 検定盤シミュレータ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/kenteiban/#what-it-does">できること</a>
+      <a href="/kenteiban/#book">連動書籍</a>
+      <a href="/kenteiban/guide/">ガイド</a>
+      <a href="/kenteiban/#pricing">料金</a>
+      <a href="/kenteiban/#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/">検定盤シミュレータ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> 自宅で技能検定シーケンス制御の実技練習をする方法</li>
+      </ol>
+    </nav>
+
+    <h1>自宅で技能検定シーケンス制御の実技練習をする方法</h1>
+
+    <p>「実技の練習は訓練盤がないとできない」と思われがちですが、実技試験の中心であるプログラムの作成と動作確認は、自宅のパソコンでも進められます。配線作業そのものは再現できませんが、課題文を読んで回路を組み、動作を確かめる練習は環境しだいで繰り返せます。このページでは、自宅練習の環境の作り方と、進め方を整理します。勉強全体の進め方は「<a href="/guide/kentei-sequence-study/">技能検定シーケンス制御の勉強法</a>」で扱っています。</p>
+
+    <section>
+      <h2>自宅で再現できること・できないこと</h2>
+      <ul>
+        <li><strong>できること</strong>：課題文の読み取り、ラダープログラムの作成、入力（押しボタンやスイッチのつもりの操作）に対する出力（ランプやリレー）の動作確認、間違いの洗い出し</li>
+        <li><strong>できないこと</strong>：実物の盤への配線作業、端子への締め付け、実物のスイッチやランプの感触</li>
+      </ul>
+      <p>実技試験の合否を分けるのは、多くの場合プログラム側の完成度と確認の丁寧さです。その部分は自宅練習で十分に鍛えられます。</p>
+    </section>
+
+    <section>
+      <h2>練習環境の選択肢</h2>
+      <h3>GX Works3 とシミュレータ機能</h3>
+      <p>GX Works3 にはシミュレータ機能（GX Simulator3）があり、実機の PLC がなくてもラダーの動作を確認できます。入力デバイスを操作しながらの確認もできます。GX Works3 の入手が前提になるため、持っていない場合は費用と相談です（入手方法は「<a href="/guide/get-gx-works3/">GX Works3 の入手方法</a>」で扱っています）。</p>
+
+      <h3>シーケンス制御の練習用ソフト</h3>
+      <p>検定盤をソフトウェアで再現した練習用ツールもあります。盤面のスイッチとランプが画面にあり、書いたラダーをそのまま動かして確認できる形です。当サイトの「検定盤シミュレータ」もそのひとつで、課題と自動採点が入っています。</p>
+
+      <h3>学校・訓練校の設備</h3>
+      <p>職業訓練校や学校の設備を使える環境がある場合は、配線を含めた実物練習の機会として貴重です。プログラムの練習は自宅、配線の感触は実物の機会、と役割を分けると効率が上がります。</p>
+    </section>
+
+    <section>
+      <h2>練習の進め方</h2>
+      <ol>
+        <li><strong>課題文を声に出して読む</strong>：条件の読み落としが一番多い失点源です。入力と出力の対応、保持やリセットの条件を書き出します</li>
+        <li><strong>回路を組む</strong>：自己保持、タイマ、カウンタなどの基本回路の組み合わせで考えます（「<a href="/kenteiban/guide/basic-circuits/">基礎回路の考え方</a>」参照）</li>
+        <li><strong>動かして確かめる</strong>：正常な操作だけでなく、途中で止める、同時に押す、順序を変える、といった意地悪な操作でも仕様どおりか確かめます</li>
+        <li><strong>時間を測る</strong>：慣れてきたら制限時間を意識して通しで練習します。試験は作業時間との勝負でもあります</li>
+        <li><strong>間違えた箇所を記録する</strong>：読み落とした条件、勘違いした仕様をメモに残すと、弱点が目に見えるようになります</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>続けるための工夫</h2>
+      <p>自宅練習は一人で進めるため、合っているかどうか分からないまま進む不安がつきまといます。採点や正解との照合ができる環境を使う、間違いの記録を残す、といった「確かめる仕組み」を練習に組み込むことが、続けるコツです。</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>

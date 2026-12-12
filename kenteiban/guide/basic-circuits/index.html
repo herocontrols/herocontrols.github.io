@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック</title>
+<meta name="description" content="技能検定シーケンス制御の課題は、基礎回路の組み合わせでできています。自己保持、タイマ、カウンタ、インターロックの4つについて、役割と考え方を整理します。">
+<link rel="canonical" href="https://herocontrols.jp/kenteiban/guide/basic-circuits/">
+<meta property="og:title" content="基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック">
+<meta property="og:description" content="技能検定シーケンス制御の課題は、基礎回路の組み合わせでできています。自己保持、タイマ、カウンタ、インターロックの4つについて、役割と考え方を整理します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/kenteiban/guide/basic-circuits/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック",
+      "description": "技能検定シーケンス制御の課題は、基礎回路の組み合わせでできています。自己保持、タイマ、カウンタ、インターロックの4つについて、役割と考え方を整理します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/kenteiban/guide/basic-circuits/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "検定盤シミュレータ",
+          "item": "https://herocontrols.jp/kenteiban/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/kenteiban/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック",
+          "item": "https://herocontrols.jp/kenteiban/guide/basic-circuits/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/kenteiban/" aria-label="HEROCONTROLS 検定盤シミュレータ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/kenteiban/#what-it-does">できること</a>
+      <a href="/kenteiban/#book">連動書籍</a>
+      <a href="/kenteiban/guide/">ガイド</a>
+      <a href="/kenteiban/#pricing">料金</a>
+      <a href="/kenteiban/#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/">検定盤シミュレータ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/kenteiban/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> 基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック</li>
+      </ol>
+    </nav>
+
+    <h1>基礎回路の考え方 ― 自己保持・タイマ・カウンタ・インターロック</h1>
+
+    <p>検定の課題文は長く見えますが、回路として分解すると、少数の基礎回路の組み合わせに帰着します。自己保持、タイマ、カウンタ、インターロックの4つを「どんな要求に応える部品か」で理解しておくと、初めて見る課題でも方針が立てられます。このページでは、各基礎回路の役割と考え方を整理します。勉強全体の進め方は「<a href="/guide/kentei-sequence-study/">技能検定シーケンス制御の勉強法</a>」で扱っています。</p>
+
+    <section>
+      <h2>自己保持回路 ― 「一度押したら動き続ける」</h2>
+      <p>押しボタンを離しても出力を保つための回路です。起動条件で出力を ON し、その出力自身の接点を並列に入れて保持します。停止条件が入ると保持が切れます。</p>
+      <ul>
+        <li>考える順序：何で起動するか → 何で止めるか → 止める条件を保持より優先させる</li>
+        <li>停止側を優先するのが基本です。起動と停止が同時に来たときに動き続ける回路は、実務でも試験でも望ましくありません</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>タイマ ― 「時間を置いてから動く／止める」</h2>
+      <p>入力が入ってから設定時間後に接点が働くのが基本形（オンディレイ）です。設定時間は「設定値×タイマの単位時間」で決まります。</p>
+      <ul>
+        <li>使いどころ：遅れて起動する、一定時間だけ動かす、順序をずらす</li>
+        <li>2つのタイマを組み合わせると、ON と OFF を繰り返すフリッカ（点滅）回路が作れます。ランプの点滅は課題の定番です</li>
+        <li>タイマをリセットする条件（入力を切る、リセット命令）まで含めて1つの部品として考えます</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>カウンタ ― 「回数を数えてから動く」</h2>
+      <p>入力の立ち上がりを数え、設定値に達すると接点が働きます。</p>
+      <ul>
+        <li>使いどころ：製品が○個たまったら次の工程へ、○回繰り返したら終了、といった条件</li>
+        <li>数え終わった後にどうするか（自動で次へ進むのか、リセット操作を待つのか）は課題文の指定しだいです。リセットの条件を読み落とさないことが大切です</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>インターロック ― 「同時には動かさない」</h2>
+      <p>正転と逆転、上昇と下降のように、同時に出ると困る出力同士を、相手の接点で抑え合う仕組みです。</p>
+      <ul>
+        <li>考える順序：同時に ON してはいけない組み合わせを課題文から洗い出す → 各出力の条件に、相手が OFF であることを組み込む</li>
+        <li>片方だけに相手の接点を入れても不完全です。原則として両方向に入れます</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>課題への当てはめ方</h2>
+      <p>課題文を読んだら、要求を次のように置き換えてみます。</p>
+      <ol>
+        <li>「押し続けなくても動く」→ 自己保持</li>
+        <li>「○秒後に」「○秒間」→ タイマ</li>
+        <li>「○回」「○個」→ カウンタ</li>
+        <li>「同時には」「切り替えて」→ インターロック</li>
+      </ol>
+      <p>置き換えた部品ごとに回路を書き、最後に全体をつなぐ。この分解ができると、課題は「知らない大きな回路」から「知っている部品の組み合わせ」に変わります。</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+</body>
+</html>
