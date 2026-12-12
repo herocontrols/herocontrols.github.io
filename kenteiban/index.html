@@ -62,6 +62,15 @@
     .kb-screen { transform: perspective(86cqw) rotateY(8deg); transform-origin: left center; }
     .kb-screen video { display: block; width: 46.8cqw; max-width: none; height: auto; }
   }
+  @media (max-width: 640px) {
+    @supports (width: 1cqw) {
+      .kb-stage > img { display: none; }
+      .kb-stage-live { position: relative; inset: auto; overflow: visible; border-radius: 0; background: none; }
+      .kb-screen-shadow { position: relative; top: auto; left: auto; filter: none; }
+      .kb-screen { transform: none; }
+      .kb-screen video { width: 100%; border-radius: 10px; }
+    }
+  }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
     margin: 20px 0 0;
