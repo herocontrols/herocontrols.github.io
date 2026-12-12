@@ -32,45 +32,9 @@
     max-width: 1040px;
     height: auto;
   }
-  /* Hero stage: the styled still sits on top; underneath, the live layer rebuilds the
-     same Pattern G backdrop, perspective and shadow in CSS at 2000x1330 proportions
-     (1cqw = 20 px of the still). The still fades out only once the video is playing. */
-  .kb-stage { position: relative; max-width: 1040px; container-type: inline-size; }
-  .kb-stage > img { position: relative; z-index: 1; transition: opacity .4s ease; }
-  .kb-stage.is-live > img { opacity: 0; }
-  .kb-stage-live { display: none; }
-  @supports (width: 1cqw) {
-    .kb-stage-live {
-      display: block;
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      border-radius: 1.4cqw;
-      background:
-        linear-gradient(#224B8F, #224B8F) 0 53.15cqw / 13cqw 0.2cqw no-repeat,
-        linear-gradient(#D5DCE6, #D5DCE6) 0 53.2cqw / 100% 0.1cqw no-repeat,
-        linear-gradient(#E9EFF7, #E9EFF7) 0 53.3cqw / 100% 13.2cqw no-repeat,
-        radial-gradient(circle, rgba(109, 142, 196, .18) 0 0.1cqw, transparent 0.13cqw) -0.9cqw -0.9cqw / 1.8cqw 1.8cqw repeat,
-        linear-gradient(#E9EFF7, #F4F6F9);
-    }
-    .kb-screen-shadow {
-      position: absolute;
-      top: 6.8cqw;
-      left: 28.5cqw;
-      filter: drop-shadow(0.9cqw 2.3cqw 4.4cqw rgba(26, 35, 50, .30)) drop-shadow(0.2cqw 0.5cqw 1cqw rgba(26, 35, 50, .16));
-    }
-    .kb-screen { transform: perspective(86cqw) rotateY(8deg); transform-origin: left center; }
-    .kb-screen video { display: block; width: 46.8cqw; max-width: none; height: auto; }
-  }
-  @media (max-width: 640px) {
-    @supports (width: 1cqw) {
-      .kb-stage > img { display: none; }
-      .kb-stage-live { position: relative; inset: auto; overflow: visible; border-radius: 0; background: none; }
-      .kb-screen-shadow { position: relative; top: auto; left: auto; filter: none; }
-      .kb-screen { transform: none; }
-      .kb-screen video { width: 100%; border-radius: 10px; }
-    }
-  }
+  /* Hero demo: the recording itself is the hero visual, shown large at every width. */
+  .kb-stage { max-width: 640px; margin-inline: auto; }
+  .kb-stage video { display: block; width: 100%; height: auto; border-radius: 10px; background: #0E1420; box-shadow: 0 18px 44px rgba(26, 35, 50, .22), 0 3px 10px rgba(26, 35, 50, .12); }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
     margin: 20px 0 0;
@@ -149,17 +113,10 @@
       <p class="kb-lead">実物の訓練盤を自宅に置くには、設置スペースが必要です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
       <figure class="kb-shot">
         <div class="kb-stage">
-          <img src="/assets/kenteiban-hero-styled.png" width="2000" height="1330" alt="検定盤シミュレータ v0.2.0+b7 の画面。左に検定盤の盤面、右にラダーエディタ" fetchpriority="high">
-          <div class="kb-stage-live" aria-hidden="true">
-            <div class="kb-screen-shadow">
-              <div class="kb-screen">
-                <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-styled.png">
-                  <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
-                  <img src="/assets/kenteiban-hero-styled.png" width="2000" height="1330" alt="">
-                </video>
-              </div>
-            </div>
-          </div>
+          <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-poster.jpg">
+            <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
+            <img src="/assets/kenteiban-hero-poster.jpg" width="1080" height="1220" alt="検定盤シミュレータの動作イメージ">
+          </video>
         </div>
       </figure>
     </div>
