@@ -32,14 +32,57 @@
     max-width: 1040px;
     height: auto;
   }
-  /* Hero demo: the recording is presented as a floating app window, as wide as the page content. */
-  .kb-stage { margin-inline: auto; }
-  .kb-window { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(26, 35, 50, .28), 0 10px 30px rgba(26, 35, 50, .14); }
-  .kb-window-bar { display: flex; align-items: center; gap: 7px; padding: 11px 16px; background: var(--header); border-bottom: 1px solid var(--border); }
-  .kb-dot { width: 11px; height: 11px; border-radius: 50%; background: #B9C6D8; flex: none; }
+  /* Hero demo: three separately recorded app windows (panel, ladder editor, 課題・採点) composed as
+     floating windows. Everything is laid out in stage units (--u = 1/1600 of the stage width on wide
+     screens, 1/1000 on phones); the inline script below moves them in time with the panel clip. */
+  .kb-stage {
+    --u: calc(100cqw / 1600);
+    --ts: 1;
+    --tu: calc(var(--u) * var(--ts));
+    position: relative;
+    aspect-ratio: 1600 / 1000;
+    overflow: hidden;
+    overflow: clip;
+    overflow-clip-margin: 28px;
+  }
+  .kb-shot { container-type: inline-size; }
+  .kb-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+  .kb-window {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+    background: #fff; border: 1px solid var(--border); border-radius: calc(14 * var(--u)); overflow: hidden;
+    box-shadow: 0 calc(34 * var(--u)) calc(90 * var(--u)) rgba(26, 35, 50, .28), 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(26, 35, 50, .14);
+  }
+  .kb-win-panel { width: calc(1000 * var(--u)); z-index: 1; transform: translate(calc(100 * var(--u)), calc(100 * var(--u))) scale(.95); }
+  .kb-win-editor { width: calc(1000 * var(--u)); z-index: 2; transform: translate(calc(900 * var(--u)), calc(605 * var(--u))) scale(.56); }
+  .kb-win-grading { width: calc(436 * var(--u)); z-index: 3; transform: translate(calc(1025 * var(--u)), calc(50 * var(--u))) scale(.85); }
+  .kb-window-bar { display: flex; align-items: center; gap: calc(8 * var(--u)); box-sizing: border-box; height: calc(46 * var(--u)); padding: 0 calc(18 * var(--u)); background: var(--header); border-bottom: 1px solid var(--border); }
+  .kb-dot { width: calc(13 * var(--u)); height: calc(13 * var(--u)); border-radius: 50%; background: #B9C6D8; flex: none; }
   .kb-dot:first-child { background: var(--brand); }
-  .kb-window-title { margin-left: 9px; font-size: 13px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kb-stage video { display: block; width: 100%; height: auto; background: #0E1420; }
+  .kb-window-title { margin-left: calc(10 * var(--u)); font-size: calc(17 * var(--u)); color: var(--muted); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-window video { display: block; width: 100%; height: auto; background: #fff; }
+  /* Captions: style A (numbered manual-style callout), top-left of the stage. */
+  .kb-telop {
+    position: absolute; left: calc(40 * var(--u)); top: calc(28 * var(--u)); z-index: 10;
+    padding: calc(13 * var(--tu)) calc(24 * var(--tu)) calc(13 * var(--tu)) calc(36 * var(--tu));
+    background: #fff; border: 2px solid #224B8F; border-radius: calc(9 * var(--tu));
+    box-shadow: calc(6 * var(--tu)) calc(6 * var(--tu)) 0 #224B8F;
+    opacity: 0; pointer-events: none; will-change: opacity, transform;
+  }
+  .kb-telop-num {
+    position: absolute; left: calc(-9 * var(--tu)); top: calc(-9 * var(--tu));
+    width: calc(38 * var(--tu)); height: calc(38 * var(--tu)); border-radius: 50%;
+    display: grid; place-items: center; background: #224B8F; color: #fff;
+    font: 700 calc(25 * var(--tu)) / 1 "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  }
+  .kb-telop-ja { display: block; font: 700 calc(42 * var(--tu)) / 1.12 "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif; color: #1A2332; white-space: nowrap; letter-spacing: 0; }
+  .kb-telop-en { display: block; margin-top: calc(7 * var(--tu)); font: 700 calc(15 * var(--tu) * var(--es, 1)) / 1.2 var(--font-mono); color: #525E70; letter-spacing: calc(3 * var(--tu)); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .kb-stage { --u: calc(100cqw / 1000); --ts: 1.2; --es: 1.25; aspect-ratio: 1000 / 1540; overflow-clip-margin: 10px; }
+    .kb-telop { left: calc(16 * var(--u)); top: calc(14 * var(--u)); }
+    .kb-win-panel { transform: translate(calc(20 * var(--u)), calc(20 * var(--u))) scale(.96); }
+    .kb-win-editor { transform: translate(calc(20 * var(--u)), calc(850 * var(--u))) scale(.96); }
+    .kb-win-grading { transform: translate(calc(610 * var(--u)), calc(110 * var(--u))) scale(.8); }
+  }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
     margin: 20px 0 0;
@@ -117,19 +160,40 @@
       <h1>技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。</h1>
       <p class="kb-lead">実物の訓練盤を自宅に置くには、設置スペースが必要です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
       <figure class="kb-shot">
-        <div class="kb-stage">
-          <div class="kb-window">
-            <div class="kb-window-bar" aria-hidden="true">
-              <span class="kb-dot"></span>
-              <span class="kb-dot"></span>
-              <span class="kb-dot"></span>
-              <span class="kb-window-title">検定盤シミュレータ</span>
+        <div class="kb-stage" role="img" aria-label="検定盤シミュレータの動作イメージ：検定盤の盤面、ラダーエディタ、課題・採点の各ウィンドウ。自動採点で合格 100/100 点">
+          <div class="kb-cam" aria-hidden="true">
+            <div class="kb-window kb-win-panel">
+              <div class="kb-window-bar">
+                <span class="kb-dot"></span><span class="kb-dot"></span><span class="kb-dot"></span>
+                <span class="kb-window-title">検定盤シミュレータ</span>
+              </div>
+              <video data-kb="panel" autoplay muted loop playsinline preload="auto" width="1000" height="800" poster="/assets/kenteiban-hero-panel-poster.jpg">
+                <source src="/assets/kenteiban-hero-panel.mp4" type="video/mp4">
+              </video>
             </div>
-            <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-poster.jpg">
-              <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
-              <img src="/assets/kenteiban-hero-poster.jpg" width="1080" height="1220" alt="検定盤シミュレータの動作イメージ">
-            </video>
+            <div class="kb-window kb-win-editor">
+              <div class="kb-window-bar">
+                <span class="kb-dot"></span><span class="kb-dot"></span><span class="kb-dot"></span>
+                <span class="kb-window-title">ラダーエディタ</span>
+              </div>
+              <video data-kb="editor" autoplay muted loop playsinline preload="auto" width="1000" height="640" poster="/assets/kenteiban-hero-editor-poster.jpg">
+                <source src="/assets/kenteiban-hero-editor.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="kb-window kb-win-grading">
+              <div class="kb-window-bar">
+                <span class="kb-dot"></span><span class="kb-dot"></span><span class="kb-dot"></span>
+                <span class="kb-window-title">課題・採点</span>
+              </div>
+              <video data-kb="grading" autoplay muted loop playsinline preload="auto" width="436" height="600" poster="/assets/kenteiban-hero-grading-poster.jpg">
+                <source src="/assets/kenteiban-hero-grading.mp4" type="video/mp4">
+              </video>
+            </div>
           </div>
+          <div class="kb-telop" aria-hidden="true" data-in="0.6" data-out="3.9"><span class="kb-telop-num">1</span><span class="kb-telop-ja">検定盤を、ソフトで再現</span><span class="kb-telop-en">TRAINING PANEL IN SOFTWARE</span></div>
+          <div class="kb-telop" aria-hidden="true" data-in="4.7" data-out="7.9"><span class="kb-telop-num">2</span><span class="kb-telop-ja">書いたラダーを、すぐ動かす</span><span class="kb-telop-en">BUILT-IN SIMULATION</span></div>
+          <div class="kb-telop" aria-hidden="true" data-in="9.9" data-out="13.0"><span class="kb-telop-num">3</span><span class="kb-telop-ja">自動採点で、その場に結果</span><span class="kb-telop-en">INSTANT AUTO-GRADING</span></div>
+          <div class="kb-telop" aria-hidden="true" data-in="13.7" data-out="16.2"><span class="kb-telop-num">4</span><span class="kb-telop-ja">課題は全35種</span><span class="kb-telop-en">35 PRACTICE TASKS</span></div>
         </div>
       </figure>
     </div>
@@ -234,17 +298,114 @@
   </section>
 </main>
 <script>
+/* Hero demo: keeps the three window clips in step with the panel clip and moves the windows,
+   the camera and the captions on one timeline (seconds of the panel clip, loop 19.9 s).
+   Track keys: [t, x, y, scale, ease]; ease applies to the segment ending at that key
+   (l = linear drift, m = quick move, b = move with a small overshoot). Units: stage units. */
 (function () {
-  var video = document.querySelector(".kb-stage video");
-  if (!video) return;
-  var stage = video.closest(".kb-stage");
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    video.pause();
+  var stage = document.querySelector(".kb-stage");
+  if (!stage) return;
+  var cam = stage.querySelector(".kb-cam");
+  var vids = {}, wins = {};
+  ["panel", "editor", "grading"].forEach(function (k) {
+    vids[k] = stage.querySelector('video[data-kb="' + k + '"]');
+    wins[k] = stage.querySelector(".kb-win-" + k);
+  });
+  var master = vids.panel, slaves = [vids.editor, vids.grading];
+  var telops = Array.prototype.map.call(stage.querySelectorAll(".kb-telop"), function (el) {
+    return { el: el, t0: parseFloat(el.getAttribute("data-in")), t1: parseFloat(el.getAttribute("data-out")) };
+  });
+  var LAYOUTS = {
+    wide: {
+      W: 1600,
+      panel:   [[0,100,100,.95],[4,90,95,.965,"l"],[4.7,40,70,.74,"m"],[8,50,75,.75,"l"],[8.7,70,110,.9,"m"],[12.9,60,105,.91,"l"],[13.6,30,190,.66,"m"],[16.6,40,185,.67,"l"],[17.5,110,105,.94,"m"],[19.9,100,100,.95,"l"]],
+      editor:  [[0,900,605,.56],[4,885,605,.57,"l"],[4.7,430,145,1.08,"m"],[8,410,140,1.1,"l"],[8.7,940,608,.55,"m"],[12.9,940,608,.55,"l"],[13.6,900,365,.66,"m"],[16.6,885,360,.67,"l"],[17.5,910,608,.555,"m"],[19.9,900,605,.56,"l"]],
+      grading: [[0,1025,50,.85],[4,1035,50,.85,"l"],[4.7,1250,20,.62,"m"],[8,1260,25,.62,"l"],[8.7,1010,40,.87,"m"],[9.05,1010,40,.87,"l"],[9.6,960,40,1.32,"b"],[12.9,960,40,1.32,"l"],[13.6,620,70,1.15,"m"],[16.6,610,65,1.18,"l"],[17.5,1020,52,.845,"m"],[19.9,1025,50,.85,"l"]],
+      /* camera [t, offsetX, offsetY, zoom]: punch in on the 合格 100/100 score after it lands at 9.73 s */
+      cam:     [[0,0,0,1],[9.75,0,0,1,"l"],[10.5,-404,-36,1.15,"m"],[12.9,-433,-46,1.17,"l"],[13.6,0,0,1,"m"],[19.9,0,0,1,"l"]],
+      z:       [[0,1,2,3],[4,1,3,2],[8.7,1,2,3]]
+    },
+    narrow: {
+      W: 1000,
+      panel:   [[0,20,20,.96],[4,20,20,.96,"l"],[4.7,20,700,.96,"m"],[8,20,700,.96,"l"],[8.7,20,20,.96,"m"],[19.9,20,20,.96,"l"]],
+      editor:  [[0,20,850,.96],[4,20,850,.96,"l"],[4.7,20,20,.96,"m"],[8,20,20,.96,"l"],[8.7,20,850,.96,"m"],[19.9,20,850,.96,"l"]],
+      grading: [[0,610,110,.8],[4,610,118,.8,"l"],[4.7,610,790,.8,"m"],[8,610,795,.8,"l"],[8.7,610,110,.8,"m"],[9.05,610,110,.8,"l"],[9.6,35,70,2.12,"b"],[12.9,35,70,2.12,"l"],[13.6,590,90,.9,"m"],[16.6,590,95,.9,"l"],[17.5,612,106,.8,"m"],[19.9,610,110,.8,"l"]],
+      cam:     [[0,0,0,1],[19.9,0,0,1,"l"]],
+      z:       [[0,1,2,3],[4,1,3,2],[8.7,1,2,3]]
+    }
+  };
+  var EASE = {
+    l: function (p) { return p; },
+    m: function (p) { return p < .5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; },
+    b: function (p) { var c = 1.4; p -= 1; return 1 + (c + 1) * p * p * p + c * p * p; }
+  };
+  function sample(track, t) {
+    var i = 1;
+    while (i < track.length - 1 && track[i][0] < t) i++;
+    var a = track[i - 1], b = track[i];
+    var p = Math.min(Math.max((t - a[0]) / (b[0] - a[0]), 0), 1);
+    var e = EASE[b[4]](p);
+    return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e];
+  }
+  function smoother(s) { return s * s * s * (s * (s * 6 - 15) + 10); }
+  var narrowMq = window.matchMedia("(max-width: 640px)");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function render(t) {
+    var L = narrowMq.matches ? LAYOUTS.narrow : LAYOUTS.wide;
+    var k = stage.clientWidth / L.W;
+    ["panel", "editor", "grading"].forEach(function (n) {
+      var v = sample(L[n], t);
+      wins[n].style.transform = "translate(" + (v[0] * k).toFixed(2) + "px," + (v[1] * k).toFixed(2) + "px) scale(" + v[2].toFixed(4) + ")";
+    });
+    var c = sample(L.cam, t);
+    cam.style.transform = "translate(" + (c[0] * k).toFixed(2) + "px," + (c[1] * k).toFixed(2) + "px) scale(" + c[2].toFixed(4) + ")";
+    var z = L.z[0];
+    for (var i = 0; i < L.z.length; i++) if (L.z[i][0] <= t) z = L.z[i];
+    wins.panel.style.zIndex = z[1]; wins.editor.style.zIndex = z[2]; wins.grading.style.zIndex = z[3];
+    telops.forEach(function (c) {
+      var a = 0;
+      if (t >= c.t0 && t <= c.t1) a = smoother(Math.min(Math.max(Math.min((t - c.t0) / .35, (c.t1 - t) / .35, 1), 0), 1));
+      c.el.style.opacity = a.toFixed(3);
+      c.el.style.transform = "translateY(" + ((1 - a) * 10 * k).toFixed(2) + "px)";
+    });
+  }
+
+  function sync() {
+    var m = master.currentTime, d = master.duration;
+    slaves.forEach(function (s) {
+      if (s.readyState < 2) return;
+      if (master.paused) {
+        if (!s.paused) s.pause();
+        if (Math.abs(s.currentTime - m) > .02 && !s.seeking) s.currentTime = m;
+        return;
+      }
+      if (s.paused) { var p = s.play(); if (p && p.catch) p.catch(function () {}); }
+      var diff = s.currentTime - m;
+      if (d) { if (diff > d / 2) diff -= d; else if (diff < -d / 2) diff += d; }
+      if (Math.abs(diff) > .3) { if (!s.seeking) s.currentTime = m; s.playbackRate = 1; }
+      else if (Math.abs(diff) > .034) s.playbackRate = diff > 0 ? .92 : 1.08;
+      else s.playbackRate = 1;
+    });
+  }
+
+  if (reduce) {
+    master.pause(); slaves.forEach(function (s) { s.pause(); });
+    render(1);
+    narrowMq.addEventListener && narrowMq.addEventListener("change", function () { render(1); });
+    window.addEventListener("resize", function () { render(1); });
     return;
   }
-  video.addEventListener("playing", function () { stage.classList.add("is-live"); });
-  var started = video.play && video.play();
+  function frame() {
+    sync();
+    /* before the first frame plays, show the opening state with caption 1 (as the posters do) */
+    var t = master.paused && master.currentTime === 0 ? 1 : master.currentTime;
+    render(t);
+    window.requestAnimationFrame(frame);
+  }
+  var started = master.play && master.play();
   if (started && started.catch) started.catch(function () {});
+  window.requestAnimationFrame(frame);
 })();
 </script>
 
