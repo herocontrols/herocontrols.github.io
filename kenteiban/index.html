@@ -32,6 +32,36 @@
     max-width: 1040px;
     height: auto;
   }
+  /* Hero stage: the styled still sits on top; underneath, the live layer rebuilds the
+     same Pattern G backdrop, perspective and shadow in CSS at 2000x1330 proportions
+     (1cqw = 20 px of the still). The still fades out only once the video is playing. */
+  .kb-stage { position: relative; max-width: 1040px; container-type: inline-size; }
+  .kb-stage > img { position: relative; z-index: 1; transition: opacity .4s ease; }
+  .kb-stage.is-live > img { opacity: 0; }
+  .kb-stage-live { display: none; }
+  @supports (width: 1cqw) {
+    .kb-stage-live {
+      display: block;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 1.4cqw;
+      background:
+        linear-gradient(#224B8F, #224B8F) 0 53.15cqw / 13cqw 0.2cqw no-repeat,
+        linear-gradient(#D5DCE6, #D5DCE6) 0 53.2cqw / 100% 0.1cqw no-repeat,
+        linear-gradient(#E9EFF7, #E9EFF7) 0 53.3cqw / 100% 13.2cqw no-repeat,
+        radial-gradient(circle, rgba(109, 142, 196, .18) 0 0.1cqw, transparent 0.13cqw) -0.9cqw -0.9cqw / 1.8cqw 1.8cqw repeat,
+        linear-gradient(#E9EFF7, #F4F6F9);
+    }
+    .kb-screen-shadow {
+      position: absolute;
+      top: 6.8cqw;
+      left: 28.5cqw;
+      filter: drop-shadow(0.9cqw 2.3cqw 4.4cqw rgba(26, 35, 50, .30)) drop-shadow(0.2cqw 0.5cqw 1cqw rgba(26, 35, 50, .16));
+    }
+    .kb-screen { transform: perspective(86cqw) rotateY(8deg); transform-origin: left center; }
+    .kb-screen video { display: block; width: 46.8cqw; max-width: none; height: auto; }
+  }
   .kb-text { margin: 0; max-width: 780px; font-size: 14.5px; }
   .kb-connect-list {
     margin: 20px 0 0;
@@ -113,7 +143,19 @@
       <h1>技能検定シーケンス制御の「検定盤」を、ソフトで再現しました。</h1>
       <p class="kb-lead">実物の訓練盤は十数万円して、自宅に置くのも大変です。検定盤シミュレータは、検定盤の盤面と簡易ラダーエディタ、自動採点を1つの Windows アプリにまとめました。GX Works3 がなくても、家でプログラム作成と動作確認の練習ができます。</p>
       <figure class="kb-shot">
-        <img src="/assets/kenteiban-hero-styled.png" width="2000" height="1330" alt="検定盤シミュレータ v0.2.0+b7 の画面。左に検定盤の盤面、右にラダーエディタ" fetchpriority="high">
+        <div class="kb-stage">
+          <img src="/assets/kenteiban-hero-styled.png" width="2000" height="1330" alt="検定盤シミュレータ v0.2.0+b7 の画面。左に検定盤の盤面、右にラダーエディタ" fetchpriority="high">
+          <div class="kb-stage-live" aria-hidden="true">
+            <div class="kb-screen-shadow">
+              <div class="kb-screen">
+                <video autoplay muted loop playsinline preload="auto" width="1080" height="1220" poster="/assets/kenteiban-hero-styled.png">
+                  <source src="/assets/kenteiban-hero-demo.mp4" type="video/mp4">
+                  <img src="/assets/kenteiban-hero-styled.png" width="2000" height="1330" alt="">
+                </video>
+              </div>
+            </div>
+          </div>
+        </div>
       </figure>
     </div>
   </section>
@@ -202,6 +244,20 @@
     </div>
   </section>
 </main>
+<script>
+(function () {
+  var video = document.querySelector(".kb-stage video");
+  if (!video) return;
+  var stage = video.closest(".kb-stage");
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    video.pause();
+    return;
+  }
+  video.addEventListener("playing", function () { stage.classList.add("is-live"); });
+  var started = video.play && video.play();
+  if (started && started.catch) started.catch(function () {});
+})();
+</script>
 
 <footer class="site-footer">
   <div class="wrap">
