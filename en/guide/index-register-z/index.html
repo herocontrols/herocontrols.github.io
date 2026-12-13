@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden</title>
+<meta name="description" content="With index modification (Z / LZ), the device written in an instruction and the device it actually touches are different. This page explains the role of Z, how to work out the actual device, and how to trace writes to Z.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/index-register-z/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/index-register-z/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/index-register-z/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/index-register-z/">
+<meta property="og:site_name" content="HeroControls">
+<meta property="og:title" content="How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden">
+<meta property="og:description" content="With index modification (Z / LZ), the device written in an instruction and the device it actually touches are different. This page explains the role of Z, how to work out the actual device, and how to trace writes to Z.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/index-register-z/">
+<meta property="og:image" content="https://herocontrols.jp/assets/og-ladder2md.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden",
+      "description": "With index modification (Z / LZ), the device written in an instruction and the device it actually touches are different. This page explains the role of Z, how to work out the actual device, and how to trace writes to Z.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/index-register-z/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden",
+          "item": "https://herocontrols.jp/en/guide/index-register-z/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/index-register-z/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/index-register-z/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden</li>
+      </ol>
+    </nav>
+
+    <h1>How to Read Index Modification (Z) — Tracing Programs Where the Actual Device Is Hidden</h1>
+
+    <p>The instruction says D100Z0, but the device actually moving is D350. In a program that uses index modification, the device on the page and the actual device do not match. Z is a mechanism that decides at run time "how many points to shift from the written device", so the same instruction touches different devices at different times. This page explains the role of Z and how to trace the actual device.</p>
+
+    <section>
+      <h2>The roles of Z and LZ</h2>
+      <ul>
+        <li><strong>Z</strong>: a 16-bit index register. Its value ranges from −32768 to 32767</li>
+        <li><strong>LZ</strong>: a 32-bit index register. Its value ranges from −2147483648 to 2147483647. Used for large shifts and in combination with 32-bit instructions</li>
+      </ul>
+      <p>The "Z0" attached after a device name is the index modification. The actual device is determined as "the written device + the current value of Z". For example, when Z0 = 250, D100Z0 refers to D350.</p>
+    </section>
+
+    <section>
+      <h2>Why it is used</h2>
+      <p>Index modification is used to repeat the same processing while changing only the target.</p>
+      <ul>
+        <li>Switching between rows of data arranged per recipe or product type, selected by number</li>
+        <li>Processing array-like data in sequence in a loop</li>
+        <li>Shifting the target per machine unit while using the same program</li>
+      </ul>
+      <p>The premise for reading such programs is that one instruction can touch multiple devices.</p>
+    </section>
+
+    <section>
+      <h2>How to work out the actual device</h2>
+      <p>To identify the actual device from a static program, trace the places that determine the value of Z.</p>
+      <ol>
+        <li>Find every place where the Z used in the modification (Z0, Z1, and so on) is written</li>
+        <li>For each write, check what value goes into Z (a constant assignment, a calculation result, an external input, and so on)</li>
+        <li>For each candidate value, calculate: actual device = written device + Z</li>
+      </ol>
+      <p>If the value of Z is not uniquely determined within the program (for example, it changes with operating conditions), the actual device is not uniquely determined either. In that case, reading it as a "range of candidates" is the accurate way to read it.</p>
+    </section>
+
+    <section>
+      <h2>Points to watch when reading</h2>
+      <ul>
+        <li><strong>Search limits</strong>: searching for D350 will not find the instruction written as D100Z0. As with block transfer ranges, "not found in a search" does not mean "not used" (ranges are covered in "<a href="/en/guide/block-transfer-range/">Tracing BMOV and FMOV Transfer Ranges</a>")</li>
+        <li><strong>Missed writes</strong>: Z can be rewritten in a distant part of the program. If Z is written in several places, you need to follow the execution order (under which conditions it takes which value)</li>
+        <li><strong>Negative values</strong>: Z can hold negative values. Note that the actual device can come before the written device</li>
+        <li><strong>Comment limits</strong>: a device comment is attached to the written device (D100), so it does not tell you the meaning of the actual device (D350)</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Summary</h2>
+      <p>The key to reading a program with index modification is to trace "how Z is determined" before the devices themselves. Once you have the writes to Z pinned down, you can read which devices the instructions on the page are actually touching.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+    <ul class="footer-links" aria-label="Legal and operator information">
+      <li><a href="/en/tokushoho/">Commercial disclosure</a></li>
+      <li><a href="/en/operator/">About the operator</a></li>
+      <li><a href="/en/terms/">Terms of use</a></li>
+      <li><a href="/en/privacy/">Privacy policy</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

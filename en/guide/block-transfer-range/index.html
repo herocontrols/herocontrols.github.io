@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracing BMOV and FMOV Transfer Ranges — Why a Device That "Isn't Used" Still Changes</title>
+<meta name="description" content="In block transfers such as BMOV and FMOV, the devices inside the transfer range never appear in the instruction text. This page explains how to read a range, and how to trace device usage so nothing is overlooked.">
+<link rel="canonical" href="https://herocontrols.jp/en/guide/block-transfer-range/">
+<link rel="alternate" hreflang="ja" href="https://herocontrols.jp/guide/block-transfer-range/">
+<link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/guide/block-transfer-range/">
+<link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/guide/block-transfer-range/">
+<meta property="og:site_name" content="HeroControls">
+<meta property="og:title" content="Tracing BMOV and FMOV Transfer Ranges — Why a Device That &quot;Isn&#x27;t Used&quot; Still Changes">
+<meta property="og:description" content="In block transfers such as BMOV and FMOV, the devices inside the transfer range never appear in the instruction text. This page explains how to read a range, and how to trace device usage so nothing is overlooked.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/en/guide/block-transfer-range/">
+<meta property="og:image" content="https://herocontrols.jp/assets/og-ladder2md.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Tracing BMOV and FMOV Transfer Ranges — Why a Device That \"Isn't Used\" Still Changes",
+      "description": "In block transfers such as BMOV and FMOV, the devices inside the transfer range never appear in the instruction text. This page explains how to read a range, and how to trace device usage so nothing is overlooked.",
+      "inLanguage": "en",
+      "mainEntityOfPage": "https://herocontrols.jp/en/guide/block-transfer-range/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://herocontrols.jp/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guide",
+          "item": "https://herocontrols.jp/en/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tracing BMOV and FMOV Transfer Ranges — Why a Device That \"Isn't Used\" Still Changes",
+          "item": "https://herocontrols.jp/en/guide/block-transfer-range/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/en/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="Site navigation">
+      <a href="/en/#what-it-does">What It Does</a>
+      <a href="/en/guide/">Guide</a>
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <a href="/en/#trial">Trial</a>
+    </nav>
+    <nav class="language-switch" aria-label="Language">
+      <a href="/guide/block-transfer-range/" lang="ja" hreflang="ja">日本語</a>
+      <a href="/en/guide/block-transfer-range/" lang="en" hreflang="en" aria-current="page">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/en/guide/">Guide</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> Tracing BMOV and FMOV Transfer Ranges — Why a Device That "Isn't Used" Still Changes</li>
+      </ol>
+    </nav>
+
+    <h1>Tracing BMOV and FMOV Transfer Ranges — Why a Device That "Isn't Used" Still Changes</h1>
+
+    <p>A device that never shows up when you search the program still changes on the running machine. A common cause of this mismatch, seen in maintenance and handover work, is the block transfer. BMOV and FMOV move a range of several hundred devices at once, specified only by a head device and a count, so devices inside the range never appear by name anywhere in the instruction text. This page explains how to read a transfer range and how to trace usage so devices are not overlooked.</p>
+
+    <section>
+      <h2>Why devices get overlooked</h2>
+      <p>Device searches and cross-references pick up the device names written in instruction text. A block transfer, however, writes only the head device and the transfer count.</p>
+      <ul>
+        <li>Example: <code>BMOV ZR9000 W500 K768</code> transfers 768 points from ZR9000 to W500</li>
+        <li>The devices actually rewritten are the 768 points from W500 to W7FF, and a device inside that range (for example W73E) never appears in the instruction text at all</li>
+      </ul>
+      <p>In other words, with block transfers present, "not found in a search" does not mean "not used". That is the starting assumption for reading such programs.</p>
+    </section>
+
+    <section>
+      <h2>How to read a range</h2>
+      <p>A range is determined mechanically from the head device and the count.</p>
+      <ol>
+        <li>Check the head device of the destination (or the source)</li>
+        <li>Convert the count to decimal (K is a decimal specification, H is hexadecimal)</li>
+        <li>The end of the range is the head address plus (count − 1). Note that device addresses advance in hexadecimal</li>
+      </ol>
+      <p>In the example above, the end is W500 + 767 = W7FF. Doing the address arithmetic in hexadecimal is the key to reading a range correctly.</p>
+    </section>
+
+    <section>
+      <h2>Tracing back from the device</h2>
+      <p>To find where a given device is written, work through the following steps.</p>
+      <ol>
+        <li>First, search normally for places where the device is written directly</li>
+        <li>If nothing turns up, list the block transfer instructions in the program and check by calculation whether the device falls inside each instruction's range</li>
+        <li>If it falls inside a range, that transfer instruction is the write source (or the read source)</li>
+      </ol>
+      <p>Transfers work in both directions. Treat the destination range as "the range being written" and the source range as "the range being read", and check both. FMOV (fill move) works the same way: the same value is written across the whole range.</p>
+    </section>
+
+    <section>
+      <h2>Index modification hides the range even further</h2>
+      <p>If the head device carries index modification (Z), the start of the range itself is decided at run time. In that case, you first need to trace what goes into Z (the places where Z is written). How to read index modification is covered in "<a href="/en/guide/index-register-z/">How to Read Index Modification (Z)</a>".</p>
+    </section>
+
+    <section>
+      <h2>How Ladder2MD handles ranges</h2>
+      <p>Ladder2MD keeps a block transfer as a range. Expanding a range into individual points would make listings balloon, so the converted Markdown also keeps the range as a range, and lists devices by range. Interactive lookup from a device inside a range is a Ladder2MD (full) feature: in the dossier and device search tabs, you can pull a cross-reference from a device inside a range, and see which range a searched device belongs to. GX Works3's device search cannot pick up devices inside a range, so when reading a program that uses ranges, you either work it out with the calculation on this page or use a range-aware reading tool.</p>
+    </section>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC and GX Works3 are trademarks of Mitsubishi Electric Corporation. This tool is not a product of Mitsubishi Electric Corporation.</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+    <ul class="footer-links" aria-label="Legal and operator information">
+      <li><a href="/en/tokushoho/">Commercial disclosure</a></li>
+      <li><a href="/en/operator/">About the operator</a></li>
+      <li><a href="/en/terms/">Terms of use</a></li>
+      <li><a href="/en/privacy/">Privacy policy</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
