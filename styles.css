@@ -1285,6 +1285,63 @@ code.inline-code {
 }
 .footer-brand { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .footer-legal { margin: 0; font-size: 12.5px; color: var(--muted); }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.footer-links a { color: var(--muted); }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--brand); }
+
+/* Purchase notes, how-to-get steps and file hashes (pricing sections) */
+.price-fine { margin: 10px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.purchase-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+.purchase-notes h3 { margin: 0 0 8px; font-size: 14.5px; }
+.purchase-notes p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+.purchase-notes p:last-child { margin-bottom: 0; }
+.purchase-steps {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: pstep;
+  font-size: 13.5px;
+}
+.purchase-steps li {
+  counter-increment: pstep;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding: 4px 0;
+}
+.purchase-steps li::before {
+  content: counter(pstep, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--brand);
+}
+.file-hash { margin: 0; font-size: 13px; }
+.file-hash dt { font-weight: 700; color: var(--ink); }
+.file-hash dd { margin: 2px 0 0; }
+code.hash { word-break: break-all; overflow-wrap: anywhere; }
+
+/* Legal pages */
+.legal-spec { max-width: none; margin-top: 28px; }
+.legal-spec .env-row { grid-template-columns: 200px minmax(0, 1fr); }
+.legal-spec .env-row dt { font-size: 14px; }
+.legal-spec .env-row dd { font-size: 15px; color: var(--ink); }
+.legal-points { padding-inline-start: 1.6em; }
+.legal-points li { margin-bottom: 10px; }
+.legal-meta { margin-top: 28px; font-size: 13.5px; color: var(--muted); }
 
 .guide-lead { margin: 16px 0 28px; }
 .guide-list {
@@ -1467,6 +1524,10 @@ code.inline-code {
   .site-nav a { font-size: 12px; }
   .story-step-btn { font-size: 11px; padding: 4px 9px; }
   .env-row { grid-template-columns: 1fr; }
+  .legal-spec .env-row { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (max-width: 960px) {
+  .purchase-notes { grid-template-columns: 1fr; }
 }
 @media (max-width: 400px) {
   .wrap { padding: 0 14px; }

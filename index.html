@@ -516,8 +516,8 @@
           <p>ウィンドウに <code class="inline-code">.gx3</code> ファイルをドラッグ＆ドロップするだけで変換が始まります。複雑な設定画面や変換ボタンはありません。</p>
         </div>
         <div class="feat-item">
-          <h3>完全ローカル動作</h3>
-          <p>ネットワーク接続不要、外部サーバーへの送信なし。工場や現場のオフライン PC でもそのまま動作します。</p>
+          <h3>変換は手元の PC で完結</h3>
+          <p>変換処理はお使いの PC 上で完結し、プロジェクトファイルが外部に送信されることはありません。ライセンスの確認のため、変換時にインターネット接続が必要です。常時接続の必要はありませんが、オフライン環境では変換を実行できません。</p>
         </div>
         <div class="feat-item">
           <h3>元ファイルを変更しない</h3>
@@ -652,7 +652,30 @@
           <p class="price-val"><strong>無料</strong></p>
           <p class="price-desc">10日間・最大10回まで変換可能（ファイルサイズ制限あり）</p>
           <a class="price-link" href="https://buy.polar.sh/polar_cl_RJeHhAn33NSCe421W8l8rDhbAiM0PalXGlSNW2NBq3D">無料で試す</a>
+          <p class="price-fine">クレジットカードの登録は不要です。トライアルは無料提供のため、期間が終わっても自動で課金されることはありません。</p>
         </article>
+      </div>
+
+      <div class="purchase-notes">
+        <div>
+          <h3>価格について</h3>
+          <p>表示価格はすべて税込です。決済時に税金が別途加算されることはありません。</p>
+          <h3>法人でのご購入について</h3>
+          <p>領収書は、購入後にアクセスできるカスタマーポータルから取得できます。請求書払いには対応していません。見積書の発行や適格請求書（インボイス）の扱いについては、<a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a> までお問い合わせください。</p>
+        </div>
+        <div id="how-to-get">
+          <h3>入手の流れ</h3>
+          <ol class="purchase-steps">
+            <li>購入（またはトライアル申込み）</li>
+            <li>カスタマーポータルから EXE をダウンロード</li>
+            <li>ライセンスキーを入力して有効化</li>
+          </ol>
+          <p>配布する EXE にはコード署名を行っていないため、Windows の SmartScreen によって警告が表示される場合があります。その場合は、入手元が herocontrols.jp であることを確認のうえ、『詳細情報』から『実行』を選んでください。ファイルの正しさは、次の SHA-256 ハッシュでも確認できます。</p>
+          <dl class="file-hash">
+            <dt>Ladder2MD(lite) v0.4.0t+b13</dt>
+            <dd><code class="inline-code hash">ce301c9fdeea963d91c9a05e8dc4ff083c1e98a8a6deb0f3b05fad713b9c42f1</code></dd>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
@@ -689,7 +712,27 @@
         </div>
         <div class="env-row">
           <dt>無料で試せますか？</dt>
-          <dd><a href="#trial">無料トライアル</a>は10日間・最大10回まで変換できます（ファイルサイズ制限あり）。</dd>
+          <dd><a href="#trial">無料トライアル</a>は10日間・最大10回まで変換できます（ファイルサイズ制限あり）。クレジットカードの登録は不要です。トライアルは無料提供のため、期間が終わっても自動で課金されることはありません。</dd>
+        </div>
+        <div class="env-row">
+          <dt>インターネット接続は必要ですか？</dt>
+          <dd>変換処理はお使いの PC 上で完結し、プロジェクトファイルが外部に送信されることはありません。ライセンスの確認のため、変換時にインターネット接続が必要です。常時接続の必要はありませんが、オフライン環境では変換を実行できません。</dd>
+        </div>
+        <div class="env-row">
+          <dt>出力される Markdown はどれくらいの大きさになりますか？</dt>
+          <dd>プロジェクトの規模（プログラム数・ラング数・デバイス数）に比例して大きくなります。大規模なプロジェクトでは、AI チャットに一度に貼れる量を超えることがあります。出力はプログラム単位で構成されているため、必要なプログラムの部分だけを抜き出して AI に渡す使い方もできます。</dd>
+        </div>
+        <div class="env-row">
+          <dt>ローカル LLM でも使えますか？</dt>
+          <dd>使えます。出力はプレーンな Markdown テキストで、特定の AI サービスに依存しません。ローカル LLM を含む任意の AI やテキストツールで利用できます。ファイルをどこに渡すかは、利用者が決められます。</dd>
+        </div>
+        <div class="env-row">
+          <dt>解約の方法を教えてください</dt>
+          <dd>購入後に案内されるカスタマーポータルから、いつでも解約できます。解約すると次回以降の更新が止まり、現在の期間の終了まで利用できます。</dd>
+        </div>
+        <div class="env-row">
+          <dt>複数の PC で使えますか？</dt>
+          <dd>ライセンスキー1つで、ご自身の複数の PC に導入できます。アクティベーション回数の上限は設けていません。</dd>
         </div>
       </dl>
     </div>
@@ -701,6 +744,12 @@
     <div class="footer-brand">HeroControls</div>
     <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
     <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+    <ul class="footer-links" aria-label="運営者・規約">
+      <li><a href="/tokushoho/">特定商取引法に基づく表記</a></li>
+      <li><a href="/operator/">運営者情報</a></li>
+      <li><a href="/terms/">利用規約</a></li>
+      <li><a href="/privacy/">プライバシーポリシー</a></li>
+    </ul>
   </div>
 </footer>
 

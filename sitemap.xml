@@ -280,4 +280,52 @@
   <url>
     <loc>https://herocontrols.jp/kenteiban/guide/common-mistakes/</loc>
   </url>
+  <url>
+    <loc>https://herocontrols.jp/tokushoho/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/tokushoho/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/tokushoho/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/tokushoho/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/tokushoho/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/tokushoho/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/tokushoho/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/tokushoho/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/operator/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/operator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/operator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/operator/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/operator/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/operator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/operator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/operator/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/terms/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/terms/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/terms/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/terms/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/privacy/"/>
+  </url>
+  <url>
+    <loc>https://herocontrols.jp/en/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://herocontrols.jp/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/privacy/"/>
+  </url>
 </urlset>
