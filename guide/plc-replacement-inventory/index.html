@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか</title>
+<meta name="description" content="PLC の置き換え（リプレース）では、移行の前に現行プログラムと設定の棚卸しが要ります。対象の洗い出し方と、読み取りの手順を整理します。">
+<link rel="canonical" href="https://herocontrols.jp/guide/plc-replacement-inventory/">
+<meta property="og:site_name" content="HeroControls">
+<meta property="og:title" content="PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか">
+<meta property="og:description" content="PLC の置き換え（リプレース）では、移行の前に現行プログラムと設定の棚卸しが要ります。対象の洗い出し方と、読み取りの手順を整理します。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/plc-replacement-inventory/">
+<meta property="og:image" content="https://herocontrols.jp/assets/og-ladder2md.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか",
+      "description": "PLC の置き換え（リプレース）では、移行の前に現行プログラムと設定の棚卸しが要ります。対象の洗い出し方と、読み取りの手順を整理します。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/plc-replacement-inventory/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか",
+          "item": "https://herocontrols.jp/guide/plc-replacement-inventory/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか</li>
+      </ol>
+    </nav>
+
+    <h1>PLC 置き換え前の棚卸し ― プログラムと設定をどう洗い出すか</h1>
+
+    <p>PLC の置き換えで困るのは、新しい機種への移行作業そのものより、「現行がどうなっていたか」を後から確かめられなくなることです。置き換えが終われば、元のプログラムや設定を開く機会は減り、残っていたファイルも版がばらばらのまま散らばりがちです。このページでは、移行の前に現行のプログラムと設定をどう洗い出すか、棚卸しの対象と手順を整理します。</p>
+
+    <section>
+      <h2>なぜ棚卸しが要るのか</h2>
+      <p>置き換えの検討では「新しい PLC で同じことができるか」を考えます。その判断材料は、現行プログラムの中身そのものです。</p>
+      <ul>
+        <li>どのデバイスを、どの範囲で使っているか</li>
+        <li>どのユニットに、どんな設定が入っているか</li>
+        <li>コメントやステートメントに、引き継ぎの手がかりが残っているか</li>
+      </ul>
+      <p>これらを移行前に読み取って一覧にしておくと、置き換え後の「前と違う」という食い違いが起きたときに、現行側の根拠へ戻れます。棚卸しは、移行の保険として先に取る作業です。</p>
+    </section>
+
+    <section>
+      <h2>棚卸しの対象</h2>
+      <p>現行の .gx3 プロジェクトから、少なくとも次を洗い出します。</p>
+      <ol>
+        <li>プログラム本体（プログラム構成と、各プログラムの内容）</li>
+        <li>デバイスコメントとステートメント</li>
+        <li>ラベルと FB（ファンクションブロック）の定義</li>
+        <li>ユニット設定とパラメータ（モーションコントロールの軸設定などを含む）</li>
+        <li>通信まわりの設定</li>
+      </ol>
+      <p>5 については注意が要ります。設定の一部は、プロジェクトファイルの中ではなく、別のファイルに分かれて保存されている場合があります。「プロジェクトは回収した」で終わらせず、設定ファイルが別にないかを現行の管理方法から確認してください。</p>
+    </section>
+
+    <section>
+      <h2>手順</h2>
+      <h3>1. 現行ファイルを集めて、版を確定する</h3>
+      <p>まず、現行とされる .gx3 を集めます。同じ設備のファイルが複数ある場合は、どれが実機に入っている現行なのかを、更新日や引き継ぎの記録から確定します。版が確定しないまま読み取りを始めると、棚卸し全体が古い版の話になってしまいます。</p>
+
+      <h3>2. 中身を読み取る</h3>
+      <p>確定した .gx3 を開き、プログラム構成、使用デバイス、コメントの有無を確認します。GX Works3 が手元にない環境では、Ladder2MD で Markdown に変換して読む方法もあります（変換すると何が入るかは「<a href="/guide/whats-in-the-markdown/">.gx3 を Markdown 化すると何が入るか</a>」で解説しています）。</p>
+
+      <h3>3. 範囲で使われているデバイスを確認する</h3>
+      <p>ブロック転送（BMOV・FMOV など）で範囲ごと使われているデバイスは、命令文に名前が現れないため、通常の検索では使用実態を拾えません。棚卸しでは、転送命令の範囲を計算して、使用デバイスの範囲に含めてください。範囲の読み方は「<a href="/guide/block-transfer-range/">BMOV・FMOV の転送範囲を追う</a>」で扱っています。</p>
+
+      <h3>4. 一覧表にまとめる</h3>
+      <p>読み取った内容は、対象ごとに次の項目で一覧に残します。</p>
+      <ul>
+        <li>対象（プログラム名、ユニット名など）</li>
+        <li>現物ファイル（ファイル名と版）</li>
+        <li>読み取り結果（変換した Markdown など）</li>
+        <li>確認日</li>
+        <li>備考（未確認の点、別ファイルの設定の有無など）</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>AI に渡して要約させる</h2>
+      <p>棚卸しの読み取り結果は、Markdown の形であれば AI に渡して要約や一覧化を手伝わせられます。たとえば「使用デバイスの範囲を設備の機能ごとに整理して」と頼むと、置き換えの検討資料の下書きになります。頼み方の例は「<a href="/guide/ask-ai-handover-summary/">AI への聞き方：引き継ぎ要約・ドキュメント化編</a>」で扱っています。ただし AI の要約は下書きであり、移行の判断に使う前に、元のプログラムと突き合わせて確認してください。</p>
+    </section>
+
+    <section>
+      <h2>注意</h2>
+      <ul>
+        <li>暗号化された .gx3 は、Ladder2MD の配布版では開けません（対応範囲は「<a href="/guide/scope-and-limits/">対応範囲と制限</a>」を参照）</li>
+        <li>ファイルから分かるのは、プログラムと設定の内容までです。実機の現在値や物理的な動作は、ファイルの棚卸しでは分かりません</li>
+        <li>棚卸しの対象は「現行」と確定した版に限ります。版の確定が曖昧な場合は、その旨を一覧表の備考に残してください</li>
+      </ul>
+    </section>
+
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+    <ul class="footer-links" aria-label="運営者・規約">
+      <li><a href="/tokushoho/">特定商取引法に基づく表記</a></li>
+      <li><a href="/operator/">運営者情報</a></li>
+      <li><a href="/terms/">利用規約</a></li>
+      <li><a href="/privacy/">プライバシーポリシー</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

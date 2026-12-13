@@ -1445,6 +1445,14 @@ code.hash { word-break: break-all; overflow-wrap: anywhere; }
 .guide-article section p { margin: 0 0 12px; }
 .guide-article section ul,
 .guide-article section ol { margin: 0 0 12px; padding-inline-start: 1.5em; }
+.guide-prompt {
+  margin: 0 0 16px;
+  padding: 14px clamp(12px, 3vw, 20px) 2px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--brand);
+  overflow-wrap: anywhere;
+}
 .guide-bezel {
   margin: 20px 0;
   padding: clamp(12px, 3vw, 24px);

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4QBWCG1Y4D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4QBWCG1Y4D');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI にラダーをレビューしてもらうプロンプト例</title>
+<meta name="description" content="変換した Markdown を AI に渡してラダーのレビューを受けるための、コピーして使えるプロンプト例と、頼み方のコツ、回答の扱い方をまとめます。">
+<link rel="canonical" href="https://herocontrols.jp/guide/ai-review-prompts/">
+<meta property="og:site_name" content="HeroControls">
+<meta property="og:title" content="AI にラダーをレビューしてもらうプロンプト例">
+<meta property="og:description" content="変換した Markdown を AI に渡してラダーのレビューを受けるための、コピーして使えるプロンプト例と、頼み方のコツ、回答の扱い方をまとめます。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://herocontrols.jp/guide/ai-review-prompts/">
+<meta property="og:image" content="https://herocontrols.jp/assets/og-ladder2md.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "AI にラダーをレビューしてもらうプロンプト例",
+      "description": "変換した Markdown を AI に渡してラダーのレビューを受けるための、コピーして使えるプロンプト例と、頼み方のコツ、回答の扱い方をまとめます。",
+      "inLanguage": "ja",
+      "mainEntityOfPage": "https://herocontrols.jp/guide/ai-review-prompts/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "トップ",
+          "item": "https://herocontrols.jp/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ガイド",
+          "item": "https://herocontrols.jp/guide/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI にラダーをレビューしてもらうプロンプト例",
+          "item": "https://herocontrols.jp/guide/ai-review-prompts/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS Ladder2MD">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">Ladder2MD</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/#what-it-does">できること</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/#pricing">料金</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#trial">トライアル</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="guide-article">
+    <nav class="guide-breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">トップ</a></li>
+        <li><span aria-hidden="true">›</span> <a href="/guide/">ガイド</a></li>
+        <li aria-current="page"><span aria-hidden="true">›</span> AI にラダーをレビューしてもらうプロンプト例</li>
+      </ol>
+    </nav>
+
+    <h1>AI にラダーをレビューしてもらうプロンプト例</h1>
+
+    <p>変換した Markdown を AI に渡すと、要約や切り分けだけでなく、レビューの相手としても使えます。ただし、漠然と「レビューして」と頼むと、当たり障りのない感想が返ってきがちです。このページでは、レビューで使えるプロンプトの例と、頼み方のコツをまとめます。渡す手順自体は「<a href="/guide/read-ladder-with-ai/">ラダープログラムを ChatGPT などの AI に読ませる手順</a>」で扱っています。</p>
+
+    <section>
+      <h2>頼み方の基本</h2>
+      <p>レビューの質は、頼み方で大きく変わります。共通するコツは次の3点です。</p>
+      <ol>
+        <li>対象を絞る：プロジェクト全体を一度に渡さず、プログラム単位、回路のまとまり単位に分ける</li>
+        <li>観点を指定する：「おかしい所はないか」ではなく、見てほしい観点を具体的に挙げる</li>
+        <li>出力の形を指定する：指摘ごとに、根拠の箇所（プログラム名とラング番号など）を添えて表で返すよう頼む</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>プロンプト例1：静的チェックの観点で見る</h2>
+      <p>二重コイルや切り忘れなど、形から分かる問題を洗い出す頼み方です。観点の考え方は「<a href="/guide/ladder-review-checkpoints/">他人のラダーをレビューする観点</a>」で整理しています。</p>
+      <blockquote class="guide-prompt">
+        <p>次のラダープログラムの Markdown をレビューしてください。観点は次の4つです。</p>
+        <ol>
+          <li>同じコイルが複数の箇所で書かれている（二重コイル）</li>
+          <li>自己保持を切る条件が不足していそうな箇所</li>
+          <li>インターロックが片側だけにしか入っていない箇所</li>
+          <li>タイマやカウンタの設定値に、他と桁が大きく違うもの</li>
+        </ol>
+        <p>指摘ごとに、プログラム名とラング番号、なぜ問題になり得るかを添えて、表で返してください。問題がなければ「指摘なし」と明記してください。</p>
+      </blockquote>
+    </section>
+
+    <section>
+      <h2>プロンプト例2：変更前後の差分を見る</h2>
+      <p>プログラムを変更したときに、変更の意図と影響を確認する頼み方です。</p>
+      <blockquote class="guide-prompt">
+        <p>変更前と変更後の Markdown を渡します。次の3点を返してください。</p>
+        <ol>
+          <li>変わった箇所の一覧（プログラム名とラング番号）</li>
+          <li>各変更が、設備の動作にどう影響し得るか</li>
+          <li>変更した箇所以外で、影響を受けそうな箇所（同じデバイスを使っている箇所など）</li>
+        </ol>
+        <p>推測で断定せず、Markdown から読み取れる範囲と、読み取れない範囲を分けて書いてください。</p>
+      </blockquote>
+    </section>
+
+    <section>
+      <h2>プロンプト例3：デバイスの役割を洗い出す</h2>
+      <p>引き継ぎや置き換えの前に、主要なデバイスの役割を整理する頼み方です。</p>
+      <blockquote class="guide-prompt">
+        <p>このプログラムで使われているデバイスのうち、M・D・W の主要なものを取り上げ、それぞれ「何のためにあるデバイスか」を、使われている箇所から推測して一覧にしてください。根拠になるラング番号を添え、推測の確からしさが低いものには「推測」と付けてください。</p>
+      </blockquote>
+    </section>
+
+    <section>
+      <h2>回答の扱い方</h2>
+      <p>AI のレビューは、指摘の候補を出すものとして扱ってください。</p>
+      <ul>
+        <li>指摘が当たっているかは、元のプログラムで必ず人が確かめる。AI は文面にない条件（実機の現在値、物理的な動作、現場の運用）までは読み取れません</li>
+        <li>「指摘なし」は「問題がないことの保証」ではありません。観点を変えて頼み直すと、別の指摘が出ることもあります</li>
+        <li>社内のプログラムを外部の AI サービスに渡してよいかは、所属する組織のルールに従ってください。渡せない場合は、デバイス名や設備名を伏せた形に直してから渡す方法もあります</li>
+      </ul>
+    </section>
+
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <p class="footer-legal">MELSEC、GX Works3 は三菱電機株式会社の商標です。本ツールは三菱電機株式会社の製品ではありません。</p>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+    <ul class="footer-links" aria-label="運営者・規約">
+      <li><a href="/tokushoho/">特定商取引法に基づく表記</a></li>
+      <li><a href="/operator/">運営者情報</a></li>
+      <li><a href="/terms/">利用規約</a></li>
+      <li><a href="/privacy/">プライバシーポリシー</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
