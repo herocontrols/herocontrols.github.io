@@ -191,6 +191,7 @@ code.inline-code {
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
+  gap: 12px;
 }
 .spec-index span:last-child { color: var(--ink); font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.01em; }
 .hero-cta-row {
@@ -276,15 +277,16 @@ code.inline-code {
 }
 .media-grid {
   display: grid;
-  grid-template-columns: minmax(0, 6.4fr) minmax(0, 4.6fr);
-  gap: 32px 48px;
-  align-items: end;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 32px 64px;
+  align-items: stretch;
 }
 .video-unframed {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #0F1520;
+  border: 1px solid var(--border);
   overflow: hidden;
 }
 .hero-video {
@@ -308,9 +310,11 @@ code.inline-code {
 .op-copy-aside {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
-  padding-top: 22px;
+  padding: 24px 0;
   border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   min-width: 0;
 }
 .op-eyebrow {
@@ -332,6 +336,34 @@ code.inline-code {
   font-size: 14px;
   color: var(--muted);
   line-height: 1.78;
+}
+.op-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.op-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.op-steps li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.op-step-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+  flex-shrink: 0;
 }
 
 /* Dedicated Staged Workflow Showcase (Drop -> MD Born -> Handoff -> AI Conversation) */

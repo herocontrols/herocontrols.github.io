@@ -17,11 +17,15 @@
 <link rel="alternate" hreflang="ja" href="https://herocontrols.jp/">
 <link rel="alternate" hreflang="en" href="https://herocontrols.jp/en/">
 <link rel="alternate" hreflang="x-default" href="https://herocontrols.jp/">
+<meta property="og:site_name" content="HeroControls">
 <meta property="og:title" content="Ladder2MD — HEROCONTROLS">
 <meta property="og:description" content=".gx3 をドロップするだけ。プロジェクトの中身が、Markdown になって出てくる。ラダーを、読める文章に。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://herocontrols.jp/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://herocontrols.jp/assets/og-ladder2md.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -101,11 +105,11 @@
         <ul class="spec-index" aria-label="主な仕様">
           <li><span>WINDOWS</span><span>64bit 対応</span></li>
           <li><span>SINGLE EXE</span><span>インストール不要</span></li>
-          <li><span>LOCAL ONLY</span><span>完全ローカル動作</span></li>
+          <li><span>LOCAL PROCESSING</span><span>変換は手元の PC で完結</span></li>
           <li><span>NO GX WORKS3</span><span>GX Works3 不要</span></li>
         </ul>
         <div class="hero-cta-row">
-          <a class="btn-primary" href="#pricing">無料で試す</a>
+          <a class="btn-primary" href="#trial">無料で試す</a>
           <a class="link-quiet" href="#what-it-does">出力サンプルを見る</a>
         </div>
       </div>
@@ -186,7 +190,7 @@
     <div class="wrap media-grid">
       <div>
         <div class="video-unframed">
-          <video class="hero-video" controls preload="metadata" playsinline>
+          <video class="hero-video" controls preload="metadata" playsinline poster="assets/ladder2md-promo-v8-poster.jpg">
             <source src="assets/ladder2md-promo-v8-nosub.mp4" type="video/mp4">
             <track src="assets/ladder2md-promo-v8.en.vtt" kind="subtitles" srclang="en" label="English">
             お使いのブラウザは動画の再生に対応していません。
@@ -198,6 +202,11 @@
         <div class="op-eyebrow">WORKFLOW</div>
         <h2>起動して <code class="inline-code">.gx3</code> をドロップ</h2>
         <p>単一 EXE を起動すると小さなウィンドウが開きます。変換したい <code class="inline-code">.gx3</code> ファイルをそのままドロップします。</p>
+        <ol class="op-steps">
+          <li><span class="op-step-num">01</span><span><code class="inline-code">.gx3</code> ファイルをドロップ</span></li>
+          <li><span class="op-step-num">02</span><span>同じフォルダに Markdown を生成</span></li>
+          <li><span class="op-step-num">03</span><span>AI チャットに貼って構造や動作を質問</span></li>
+        </ol>
       </div>
     </div>
 
