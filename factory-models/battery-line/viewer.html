@@ -102,6 +102,18 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 .ed.last .wl{stroke:#D9720A;stroke-width:3}.ed.last .ar{fill:#D9720A}.ed.last text{fill:#A34F00;font-weight:700}
 .now{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px;font-variant-numeric:tabular-nums}.now b{background:var(--ind);color:#fff;border-radius:4px;padding:2px 10px;font-size:14px;min-width:92px;text-align:center}
 .lgd{margin-top:6px;display:flex;flex-wrap:wrap;gap:3px 14px}.lgd i{display:inline-block;width:16px;height:5px;border-radius:2px;margin-right:5px;vertical-align:middle}.lgd svg{vertical-align:-2px;margin-right:4px}
+.fbx[data-fb]{cursor:pointer}.fbx[data-fb]:hover rect,.fbx[data-fb]:focus-visible rect{stroke:#F2A900;stroke-width:2.6;stroke-dasharray:none}.fbx[data-fb]:focus{outline:none}
+.sth{display:flex;gap:10px;align-items:center;margin-bottom:6px}.sth .btn{white-space:nowrap}.sth code{font:700 15px Consolas,monospace;color:var(--ind-d)}.sth small{display:block;font-size:12px;color:var(--sub)}
+.std{margin-bottom:8px}.std summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--ind);padding:3px 0}
+.stc{counter-reset:ln;margin:0 0 6px;border:1px solid var(--line);border-radius:5px;background:#FAFBFD;overflow:auto;font:12.5px/1.5 Consolas,"BIZ UDGothic","MS Gothic",monospace;max-height:172px;color:var(--ink)}
+.stb{max-height:max(240px,42vh)}
+.cl{display:block;width:max-content;min-width:100%;padding-right:12px;white-space:pre;min-height:1.5em}.cl::before{counter-increment:ln;content:counter(ln);display:inline-block;width:34px;margin-right:10px;padding-right:6px;text-align:right;color:#6B788C;border-right:1px solid var(--line)}
+.cb{display:block;width:max-content;min-width:100%;border-left:5px solid transparent}.cb[data-st] .cl:first-child{font-weight:700}
+.cb.on{background:#FFEFC2;border-left-color:#F2A900}.cb.on .cl::before{color:var(--ink);font-weight:700}
+.stc .k{color:#1F4FA8;font-weight:700}.stc .c{color:#2F6F44}.stc .n{color:#9A3B00}.stc .s{color:#9C2A5B}
+.stt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.stt h4,.sth4{margin:0;font-size:13px;color:var(--ind)}.stt label{font-size:12px;color:var(--sub)}
+.sth4{margin:10px 0 4px!important}.stk{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.stk button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 8px;font-size:12px}.stk button.on{background:var(--ind);color:#fff;border-color:#F2A900;box-shadow:0 0 0 1px #F2A900;font-weight:700}
+#panel .stm td:last-child{text-align:left;font-weight:400}.stm code{font:12px Consolas,monospace;color:var(--ind-d)}.stm small{color:var(--sub)}
 @media(prefers-reduced-motion:reduce){#drawer,.dopen #drawer{transition:none}}
 @media(max-width:900px){#drawer{width:100%;height:58%;align-self:end;border-left:0;border-top:1px solid var(--line);transform:translateY(102%)}
 #layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
@@ -1754,7 +1766,7 @@ function classSvg(e){const W=528,X2=56,BW=214,R=X2+BW,{ns,links}=classModel(e);l
   for(const b of mids){order.push({mid:b});ns.filter(n=>n.b===b).forEach(n=>order.push(n))}ns.filter(n=>n.b==='FB_ModuleBase').forEach(n=>order.push(n));
   const cls=order.filter(o=>o.t);cls.forEach((n,i)=>{n.o=i;n.p=[]});
   links.forEach(l=>{l.f.p.push({l,out:1,o:l.t.o});l.t.p.push({l,out:0,o:l.f.o})});
-  const baseBox=(t,x,w)=>{const d=FBASE[t],rows=d.at.concat(d.me||[]),h=24+rows.length*15+3;s+=`<g class="fbx abs"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text class="nm" x="${x+8}" y="${y+16}">${t}</text><text class="ab" x="${x+w-8}" y="${y+16}" text-anchor="end">抽象</text><path class="dv" d="M${x} ${y+23}h${w}"/>${rows.map((r,i)=>`<text class="at" x="${x+8}" y="${y+37+i*15}">${r}</text>`).join('')}</g>`;const b=y+h;y=b+12;return b};
+  const baseBox=(t,x,w)=>{const d=FBASE[t],rows=d.at.concat(d.me||[]),h=24+rows.length*15+3;s+=`<g class="fbx abs" data-fb="${t}" tabindex="0" role="button" aria-label="${t} の ST を表示"><title>クリックで ST を表示</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text class="nm" x="${x+8}" y="${y+16}">${t}</text><text class="ab" x="${x+w-8}" y="${y+16}" text-anchor="end">抽象</text><path class="dv" d="M${x} ${y+23}h${w}"/>${rows.map((r,i)=>`<text class="at" x="${x+8}" y="${y+37+i*15}">${r}</text>`).join('')}</g>`;const b=y+h;y=b+12;return b};
   const top=baseBox('FB_ModuleBase',2,268);let midB=0,last0=0,last1=0;
   const endMid=()=>{if(midB)ln+=`<path class="ih" d="M42 ${midB+10}V${last1}"/>`+tri(42,midB,'u','ihd',10);midB=0};
   for(const o of order){
@@ -1762,7 +1774,7 @@ function classSvg(e){const W=528,X2=56,BW=214,R=X2+BW,{ns,links}=classModel(e);l
     o.p.sort((a,b)=>a.o-b.o||a.out-b.out);let py=4;for(const p of o.p){py+=p.out?17:10;p.y=y+py}
     const [,at,me]=FBT[o.t],h=Math.max(75,py+8);o.y=y;
     if(o.b==='FB_ModuleBase'){endMid();last0=y+14;ln+=`<path class="ih" d="M14 ${last0}H${X2}"/>`}else{last1=y+14;ln+=`<path class="ih" d="M42 ${last1}H${X2}"/>`}
-    s+=`<g class="fbx"><title>${esc(o.i+'：'+o.role)}</title><rect x="${X2}" y="${y}" width="${BW}" height="${h}" rx="3"/><path class="hd" d="M${X2+.7} ${y+.7}h${BW-1.4}v36h${1.4-BW}z"/><text class="nm" x="${X2+8}" y="${y+16}">${o.t}</text><text class="in" x="${X2+8}" y="${y+31}">${esc(o.i)}</text><path class="dv" d="M${X2} ${y+37}h${BW}"/><text class="at" x="${X2+8}" y="${y+51}">${at}</text><text class="at" x="${X2+8}" y="${y+66}">${me}</text></g>`;y+=h+12}
+    s+=`<g class="fbx" data-fb="${ns.indexOf(o)}" tabindex="0" role="button" aria-label="${o.t} の ST を表示"><title>${esc(o.i+'：'+o.role)}（クリックで ST を表示）</title><rect x="${X2}" y="${y}" width="${BW}" height="${h}" rx="3"/><path class="hd" d="M${X2+.7} ${y+.7}h${BW-1.4}v36h${1.4-BW}z"/><text class="nm" x="${X2+8}" y="${y+16}">${o.t}</text><text class="in" x="${X2+8}" y="${y+31}">${esc(o.i)}</text><path class="dv" d="M${X2} ${y+37}h${BW}"/><text class="at" x="${X2+8}" y="${y+51}">${at}</text><text class="at" x="${X2+8}" y="${y+66}">${me}</text></g>`;y+=h+12}
   endMid();ln+=`<path class="ih" d="M14 ${top+10}V${last0}"/>`+tri(14,top,'u','ihd',10);
   const pt=(n,l)=>n.p.find(p=>p.l===l).y;links.forEach(l=>{l.a=pt(l.f,l);l.b=pt(l.t,l)});
   const ls=links.slice().sort((a,b)=>Math.abs(a.a-a.b)-Math.abs(b.a-b.b)),g=Math.min(12,78/Math.max(1,ls.length));
@@ -1816,7 +1828,7 @@ let smEl=null,smSig='';
 function smFollow(){if(!smEl||!drawerOpen)return;const e=EQM[smEl.dataset.smd],s=eqState(e),t=trans[smKey(e)],sig=s.key+'|'+(t?t.n:0);if(sig===smSig)return;smSig=sig;
   smEl.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.s===s.key));
   const k=t?t.from+'>'+t.to:'';smEl.querySelectorAll('.ed').forEach(g=>{const on=g.dataset.e===k;g.classList.toggle('last',on)});
-  panel.querySelector('[data-now]').textContent=s.jp;
+  stMark(s.key);panel.querySelector('[data-now]').textContent=s.jp;
   panel.querySelector('[data-ltr]').textContent=t?`${clock(t.t)}　${t.jf} → ${t.jt}`:''}
 
 function smHtml(e){const isL=!!LINES[e.line],S=isL?LS:SS,C=isL?LSC:SSC,ks=isL?Object.keys(LS):e.id==='notch'?['IDLE','CHANGE','PROC']:e.id==='stack'?['IDLE','PROC','DONE']:e.id==='pack'?['IDLE','LOAD','PROC']:['IDLE','LOAD','PROC','DONE'];
@@ -1828,6 +1840,189 @@ const wiring=e=>`<table class="kv"><tr><th>動力系（三相200V → サーボ�
 function lotHtml(lot,rg){return kv([['ロット ID',lot.id],['長さ',()=>f1(lot.m,0)+' / '+P.ROLL+' m'],['塗工量 平均',()=>f1(mean(rg?range(rg,'coat'):lot.coat),2)+' mg/cm²'],['塗工量 設定',P.coat[lot.side]+' mg/cm²'],['欠陥（重大／軽微）',()=>{const d=rg?lot.def.filter(x=>x.m>=rg.from&&x.m<rg.to):lot.def;return d.filter(x=>x.major).length+' / '+d.filter(x=>!x.major).length+' 件'}]])
   +`<p class="cap" style="margin-top:8px">欠陥マップ（横：長さ、縦：幅）　赤丸：ピンホール、小四角：スジ・異物</p>`+plot((q,w,h)=>defplot(q,w,h,lot,rg))
   +`<p class="cap">張力履歴（塗工区間、点線：設定値）</p>`+plot((q,w,h)=>lineplot(q,w,h,lot.ten,P.ROLL/5,P.T[lot.side][1],rg&&[rg.from/5,rg.to/5],'N'))}
+/* =====================================================================
+   7b. FB の ST コード（宣言部と本体を、FB の定義表と状態機械のデータから生成する。仮の設計例）
+   ===================================================================== */
+// 全設備で共通の状態番号。CHANGE（ロール交換）は電極ラインとノッチングで共用
+const STN={STOP:0,READY:10,TENSION:20,ACCEL:30,RUN:40,DECEL:50,CHANGE:60,HOLD:70,IDLE:100,LOAD:110,PROC:120,DONE:130};
+const stSame=(ks,l)=>Object.fromEntries(ks.split(' ').map(k=>[k,l]));
+const US='IDLE LOAD CHANGE PROC DONE',MV='ACCEL RUN DECEL';
+// 型ごとの定義。in/out/io/va:[名前, 型と初期値, 説明]  me:[呼び方, 説明]  pre/post:毎周期の処理  st:状態ごとの処理
+const FBD={
+  FB_ModuleBase:{in:[['bEnable','BOOL','動作許可'],['bErrorReset','BOOL','エラー解除']],out:[['bError','BOOL','エラー発生中']],
+    me:[['M_Execute( )','上位から1周期ごとに呼ぶ入口。本体を実行する'],['M_Reset( )','出力を初期値（安全側）へ戻す。派生 FB で上書きする']],
+    pre:['// 全 FB に共通の処理。派生 FB から SUPER^( ) で呼ばれる','IF bErrorReset THEN','  bError := FALSE;','END_IF']},
+  FB_SequenceBase:{out:[['eState','INT','現在の状態（E_UnitState の値）'],['bEntry','BOOL','状態が変わった最初の周期だけ TRUE']],va:[['ePrev','INT := -1','前周期の状態']],
+    pre:['// 状態の切替わりを検出する。派生 FB から SUPER^( ) で呼ばれる','bEntry := (eState <> ePrev);','ePrev := eState;']},
+  FB_AxisBase:{in:[['eUnitState','INT','設備の状態（状態機械 FB の eState）']],out:[['bPowerOn','BOOL','サーボ ON 中']],io:[['stAxis','AXIS_REF','駆動する軸']],
+    va:[['bPowerReq','BOOL','サーボ ON 要求'],['fbPower','MC_Power','']],
+    st:{STOP:['bPowerReq := FALSE;'],...stSame('READY TENSION '+MV+' CHANGE HOLD '+US,['bPowerReq := TRUE;'])},
+    post:['fbPower(Axis := stAxis, Enable := bPowerReq, Status => bPowerOn);','IF fbPower.Error THEN','  bError := TRUE;','END_IF']},
+  FB_LoopBase:{in:[['eUnitState','INT','設備の状態（状態機械 FB の eState）'],['rSetpoint','REAL','設定値'],['rActual','REAL','測定値']],
+    va:[['rIntegral','REAL','積分値'],['rILimit','REAL := 100.0','積分値の上限'],['rTs','REAL := 0.001','制御周期 s']],
+    st:{...stSame('STOP READY',['rIntegral := 0.0;                  // 停止中は積分を消す']),
+      ...stSame('CHANGE HOLD',[';  // 積分値を保持する']),
+      ...stSame('TENSION '+MV+' IDLE LOAD PROC DONE',['rIntegral := LIMIT(-rILimit,','  rIntegral + (rSetpoint - rActual) * rTs, rILimit);'])}},
+  FB_ProcessBase:{in:[['eUnitState','INT','設備の状態（状態機械 FB の eState）'],['bStart','BOOL','開始指令']],out:[['bDone','BOOL','処理完了']],va:[['bRun','BOOL','処理を実行中']],
+    st:{...stSame('STOP READY TENSION CHANGE HOLD',['bRun := FALSE;']),...stSame(MV,['bRun := TRUE;                      // 連続処理。bStart / bDone は使わない']),
+      ...stSame('IDLE LOAD',['bRun  := FALSE;','bDone := FALSE;']),PROC:['bRun := bStart AND NOT bDone;'],DONE:['bRun := FALSE;                     // bDone は排出まで保持する']}},
+
+  FB_RollAxis:{in:[['rLineSpeed','REAL','ライン速度の指令 m/min'],['rSpeedTrim','REAL','張力制御からの速度補正 m/min'],['rTargetSpeed','REAL','定常時の設定速度 m/min'],['rLength','REAL','ロール上の材料の長さ m']],
+    out:[['rDiameter','REAL := 100.0','ロール径 mm'],['rSpeed','REAL','軸の回転数 rpm'],['bAtSpeed','BOOL','設定速度に到達'],['rLineVel','REAL','基準速度 m/min'],['rFeedVel','REAL','送り速度 m/min'],['rFeedPos','REAL','送り位置 mm'],['rDistance','REAL','走行距離 m']],
+    va:[['rVelCmd','REAL','周速の指令 m/min'],['rTs','REAL := 0.001','制御周期 s'],['PI','REAL := 3.14159',''],['fbVel','MC_MoveVelocity','']],
+    me:[['M_CalcDiameter( )','巻出・巻取軸は材料の長さから、それ以外は固定値で径を求める']],
+    pre:['M_CalcDiameter( );'],
+    st:{...stSame('STOP READY',['rVelCmd := 0.0;']),TENSION:['rVelCmd := rSpeedTrim;             // 送らずに、張力を張る分だけ回す'],...stSame(MV,['rVelCmd := rLineSpeed + rSpeedTrim;']),
+      ...stSame('CHANGE HOLD',['rVelCmd := 0.0;                    // ロールを止めて待つ']),IDLE:['rVelCmd := 0.0;'],PROC:['rVelCmd := rLineSpeed + rSpeedTrim; // 間欠送り'],DONE:['rVelCmd := 0.0;']},
+    post:['rSpeed    := rVelCmd * 1000.0 / (PI * rDiameter);','rLineVel  := rVelCmd;','rFeedVel  := rVelCmd;','rDistance := rDistance + rVelCmd / 60.0 * rTs;','rFeedPos  := rDistance * 1000.0;','bAtSpeed  := ABS(rLineSpeed - rTargetSpeed) < 0.5;','fbVel(Axis := stAxis, Execute := bPowerOn,','      Velocity := rSpeed, ContinuousUpdate := TRUE);']},
+  FB_PosAxis:{in:[['bMove','BOOL','搬送指令'],['rTarget','REAL','目標位置 mm']],out:[['bInPosition','BOOL','位置決め完了']],va:[['bExec','BOOL','移動の実行'],['bMoveDone','BOOL','移動の完了']],
+    me:[['M_MoveAbs(bExec, rTarget) : BOOL','絶対位置へ移動し、到着したら TRUE を返す']],
+    st:{IDLE:['bExec := FALSE;                    // 今の位置で待つ'],LOAD:['bExec := bMove;                    // セルを処理位置へ運ぶ'],PROC:['bExec := bMove;                    // 通常は FALSE。化成では棚入れが続く'],DONE:['bExec := FALSE;                    // 排出待ちの間は動かさない']},
+    post:['bMoveDone   := M_MoveAbs(bExec, rTarget);','bInPosition := NOT bExec OR bMoveDone;']},
+  FB_SlitterKnife:{in:[['rFeedVel','REAL','送り速度 m/min'],['rEdgeError','REAL','電極端部の位置ずれ mm']],out:[['rOverSpeed','REAL := 105.0','送りに対する丸刃の速度比 %'],['rKnifeSpeed','REAL','丸刃の周速 m/min']],va:[['rRef','REAL','追従する速度 m/min'],['rOffset','REAL','刃の横位置の補正 mm']],
+    me:[['M_FollowSpeed(rKnifeSpeed, rOffset)','丸刃の速度と横位置を指令値に追従させる']],
+    st:{...stSame('STOP READY TENSION',['rRef := 0.0;']),...stSame('ACCEL DECEL',['rRef := rFeedVel;                  // 横位置の補正は保持する']),RUN:['rRef    := rFeedVel;','rOffset := LIMIT(-1.0, rEdgeError, 1.0);'],...stSame('CHANGE HOLD',['rRef := 0.0;'])},
+    post:['rKnifeSpeed := rRef * rOverSpeed / 100.0;','M_FollowSpeed(rKnifeSpeed, rOffset);']},
+  FB_PunchSync:{in:[['bStart','BOOL','打抜き開始'],['rFeedPos','REAL','送り位置 mm']],out:[['bRunning','BOOL','打抜き動作中'],['bDone','BOOL','1セル分の打抜き完了']],va:[['nPunch','INT','打抜き回数'],['nPunchSet','INT := 35','1セル分の回数']],
+    me:[['M_CamIn(rFeedPos) : BOOL','送り位置に同期して打ち抜き、1回終わるごとに TRUE を返す']],
+    st:{IDLE:['bRunning := FALSE;','bDone    := FALSE;','nPunch   := 0;'],CHANGE:['bRunning := FALSE;                 // 交換中は刃を上で止める'],PROC:['IF bDone THEN                      // 続けて次のセルへ','  bDone  := FALSE;','  nPunch := 0;','END_IF','bRunning := bStart;','IF bRunning AND M_CamIn(rFeedPos) THEN','  nPunch := nPunch + 1;','END_IF','bDone := (nPunch >= nPunchSet);']}},
+  FB_TensionZone:{in:[['bTensionOn','BOOL','張力制御 ON'],['rDiameter','REAL','巻径 mm（巻出・巻取区間だけ使う）']],out:[['rError','REAL','張力の偏差 N'],['rSpeedTrim','REAL','速度補正 m/min'],['bInBand','BOOL','張力が設定範囲に到達']],va:[['rRatio','REAL','設定値に掛ける割合'],['rRef','REAL','制御の目標張力 N'],['rBand','REAL := 0.05','到達とみなす範囲（比率）']],
+    me:[['M_CalcTrim(rRef, rDiameter) : REAL','目標との差と積分値から速度補正を求める']],
+    st:{...stSame('STOP READY',['rRatio := 0.0;                     // 張力をかけない']),...stSame('TENSION '+MV,['rRatio := 1.0;']),...stSame('CHANGE HOLD',['rRatio := 0.35;                    // たるまない程度に下げて保つ']),...stSame('IDLE PROC DONE',['rRatio := 1.0;'])},
+    post:['rRef   := rSetpoint * rRatio;','rError := rActual - rSetpoint;','IF bTensionOn THEN','  rSpeedTrim := M_CalcTrim(rRef, rDiameter);','ELSE','  rSpeedTrim := 0.0;','END_IF','bInBand := bTensionOn AND ABS(rActual - rRef) <= rSetpoint * rBand;']},
+  FB_EpcGuide:{out:[['rEdgeError','REAL','端部の位置ずれ mm']],va:[['bGuideOn','BOOL','蛇行補正の実行']],
+    me:[['M_Correct(rEdgeError)','ずれを打ち消す向きにガイドを動かす']],
+    pre:['rEdgeError := rActual - rSetpoint;'],
+    st:{...stSame('STOP READY TENSION',['bGuideOn := FALSE;                 // 材料が止まっている間は動かさない']),...stSame(MV,['bGuideOn := TRUE;']),...stSame('CHANGE HOLD',['bGuideOn := FALSE;                 // ガイド位置を保持する'])},
+    post:['IF bGuideOn THEN','  M_Correct(rEdgeError);','END_IF']},
+  FB_DryerZone:{in:[['bHeatOn','BOOL','温調 ON']],out:[['bAtTemp','BOOL','設定温度に到達'],['rTemp','REAL','炉内温度 ℃']],va:[['rFan','REAL','風量 %']],
+    me:[['M_CtrlTemp(bHeatOn, rFan)','ヒータ出力と風量を制御する']],
+    pre:['rTemp := rActual;'],
+    st:{STOP:['rFan := 0.0;'],...stSame('READY TENSION',['rFan := 50.0;                      // 予熱']),...stSame(MV,['rFan := 100.0;']),...stSame('CHANGE HOLD',['rFan := 30.0;                      // 止まった電極の過乾燥を防ぐ'])},
+    post:['M_CtrlTemp(bHeatOn, rFan);','bAtTemp := ABS(rTemp - rSetpoint) <= 2.0;']},
+  FB_CalenderGap:{in:[['bPressOn','BOOL','加圧 ON']],out:[['rGap','REAL','ロール隙間 mm'],['rLoad','REAL','線圧の指令 kN/mm']],va:[['rLoadIdle','REAL := 0.4','待機時の線圧 kN/mm'],['rLoadSet','REAL := 1.5','加工時の線圧 kN/mm']],
+    me:[['M_CtrlGap(rLoad) : REAL','線圧が指令値になるように圧下し、ロール隙間を返す']],
+    st:{...stSame('STOP READY TENSION',['rLoad := rLoadIdle;']),...stSame(MV,['rLoad := SEL(bPressOn, rLoadIdle, rLoadSet);']),...stSame('CHANGE HOLD',['rLoad := rLoadIdle;                // 止まった電極をつぶさない'])},
+    post:['rGap := M_CtrlGap(rLoad);']},
+  FB_SlotDie:{in:[['rLineVel','REAL','基準速度 m/min'],['rCoatMeas','REAL','塗工量計の測定値 mg/cm²']],out:[['rPumpRatio','REAL','送液ポンプの出力 %'],['rCoatWeight','REAL','塗工量 mg/cm²']],va:[['bDieFwd','BOOL','ダイを塗工位置へ前進'],['rLineVelMax','REAL := '+P.V.toFixed(1),'定格速度 m/min']],
+    me:[['M_CtrlFlow(rPumpRatio, bDieFwd)','送液量とダイの前後、左右のギャップを制御する']],
+    st:{...stSame('STOP READY TENSION',['bDieFwd    := FALSE;','rPumpRatio := 0.0;']),...stSame(MV,['bDieFwd    := bRun;','rPumpRatio := rLineVel / rLineVelMax * 100.0;']),...stSame('CHANGE HOLD',['bDieFwd    := FALSE;               // ダイを退避して液だれを防ぐ','rPumpRatio := 0.0;'])},
+    post:['M_CtrlFlow(rPumpRatio, bDieFwd);','rCoatWeight := rCoatMeas;']},
+  FB_StackTable:{in:[['bLayerPlaced','BOOL','1枚置いた信号']],out:[['nLayer','INT','積層枚数'],['rZ','REAL','テーブル高さ mm']],va:[['nLayerSet','INT := 35','1セルの枚数'],['rPitch','REAL := 0.257','1枚分の厚み mm'],['fbPlaced','R_TRIG','']],
+    me:[['M_IndexDown(rZ)','テーブルを rZ の高さまで下げる']],
+    pre:['fbPlaced(CLK := bLayerPlaced);'],
+    st:{IDLE:['nLayer := 0;'],PROC:['IF bDone THEN                      // 続けて次のセルへ','  bDone  := FALSE;','  nLayer := 0;','END_IF','IF bRun AND fbPlaced.Q THEN','  nLayer := nLayer + 1;','END_IF','bDone := (nLayer >= nLayerSet);'],DONE:[';  // 積み終えた枚数を保持する']},
+    post:['rZ := -INT_TO_REAL(nLayer) * rPitch;','M_IndexDown(rZ);']},
+  FB_UltrasonicWeld:{out:[['rForce','REAL','加圧力の指令 N']],va:[['rForceSet','REAL := 850.0','溶接時の加圧力 N']],
+    me:[['M_Weld(rForce) : BOOL','加圧、発振、保持の順に進め、終わったら TRUE を返す']],
+    st:{IDLE:['rForce := 0.0;                     // ホーンを上げて待つ'],LOAD:['rForce := 0.0;'],PROC:['IF bRun THEN','  rForce := rForceSet;','  bDone  := M_Weld(rForce);','END_IF'],DONE:['rForce := 0.0;                     // 加圧を抜いて排出を待つ']}},
+  FB_HeatSeal:{in:[['rTempMeas','REAL','シールバーの測定温度 ℃']],out:[['rTemp','REAL','封止温度 ℃']],va:[['rTempSet','REAL := 185.0','設定温度 ℃'],['bClose','BOOL','シールバーを閉じる'],['bSealed','BOOL','加圧時間が終了']],
+    me:[['M_Seal(bClose, rTempSet) : BOOL','温度を保ちながら開閉と加圧を行い、加圧時間が終わったら TRUE を返す']],
+    pre:['rTemp := rTempMeas;'],
+    st:{IDLE:['bClose := FALSE;                   // 温度は保ったまま開いて待つ'],LOAD:['bClose := FALSE;'],PROC:['bClose := bRun;'],DONE:['bClose := FALSE;']},
+    post:['bSealed := M_Seal(bClose, rTempSet);','IF bRun AND bSealed THEN','  bDone := TRUE;','END_IF']},
+  FB_VacuumFill:{in:[['rTarget','REAL := 180.0','注液量の目標 g'],['rScale','REAL','秤量値 g']],out:[['rFillWeight','REAL','注液量 g']],va:[['rTare','REAL','注液前の重さ g']],
+    me:[['M_Fill(rTarget, rFillWeight) : BOOL','減圧、注液、含浸の順に進め、終わったら TRUE を返す']],
+    st:{IDLE:[';  // チャンバを開いて待つ'],LOAD:['rTare       := rScale;             // 注液前の重さを量る','rFillWeight := 0.0;'],PROC:['rFillWeight := rScale - rTare;','IF bRun THEN','  bDone := M_Fill(rTarget, rFillWeight);','END_IF'],DONE:[';  // 注液量を保持する']}},
+  FB_FormationCh:{in:[['bOccupied','BOOL','棚にセルがある']],out:[['nActive','INT','使用中なら1（12棚の合計を画面に表示）'],['stCurve','ST_FormCurve','充放電の電圧・電流の履歴']],
+    me:[['M_Charge(stCurve) : BOOL','充電、休止、放電の順に進めて履歴を残し、終わったら TRUE を返す']],
+    pre:['nActive := BOOL_TO_INT(bOccupied);','IF NOT bOccupied THEN                // セルを出したら次に備える','  bDone := FALSE;','END_IF'],
+    st:{IDLE:[';  // 全部の棚が空'],LOAD:[';  // 棚入れ中。まだ通電しない'],PROC:['IF bRun AND bOccupied THEN','  bDone := M_Charge(stCurve);','END_IF'],DONE:[';  // 通電を終えて排出を待つ']}},
+  FB_InspectJudge:{in:[['bMeasured','BOOL','全項目の測定が完了'],['rCap','REAL','容量 Ah'],['rKval','REAL','自己放電 mV/日'],['rIr','REAL','内部抵抗 mΩ'],['rFill','REAL','注液量 g']],out:[['sLastResult','STRING','直近の判定結果'],['bOk','BOOL','合格']],
+    va:[['rCapMin','REAL := '+P.lim.cap.toFixed(1),'容量の下限'],['rKvalMax','REAL := '+P.lim.k.toFixed(1),'自己放電の上限'],['rIrMax','REAL := '+P.lim.ir.toFixed(2),'内部抵抗の上限'],['rFillMin','REAL := '+P.lim.fill[0].toFixed(1),'注液量の下限'],['rFillMax','REAL := '+P.lim.fill[1].toFixed(1),'注液量の上限']],
+    me:[['M_Judge(bOk) : STRING','合否を OK / NG の文字列にし、払出し先を決める']],
+    st:{IDLE:[';  // 前回の結果を保持する'],LOAD:['bOk := FALSE;'],PROC:['IF bRun AND bMeasured THEN','  bOk := (rCap >= rCapMin) AND (rKval <= rKvalMax)','     AND (rIr <= rIrMax)','     AND (rFill >= rFillMin) AND (rFill <= rFillMax);','  sLastResult := M_Judge(bOk);','  bDone := TRUE;','END_IF'],DONE:[';  // 結果を保持して排出を待つ']}},
+  FB_Palletize:{in:[['bPlaced','BOOL','トレイへ置き終えた信号']],out:[['nOnTray','INT','トレイ上のセル数'],['nTrayDone','INT','満杯にしたトレイ数'],['rPosX','REAL','積み位置 X mm'],['rPosY','REAL','積み位置 Y mm']],va:[['nTrayMax','INT := 24','1トレイのセル数']],
+    me:[['M_CalcPos(nOnTray)','積んだ数から次の積み位置 rPosX, rPosY を求める']],
+    st:{IDLE:[';  // セルの到着を待つ'],LOAD:['IF nOnTray >= nTrayMax THEN        // 満杯なら空のトレイに替える','  nOnTray   := 0;','  nTrayDone := nTrayDone + 1;','END_IF','M_CalcPos(nOnTray);'],PROC:['IF bRun AND bPlaced THEN','  nOnTray := nOnTray + 1;','  bDone   := TRUE;','END_IF']}},
+  FB_LineStateMachine:{},FB_PassportIO:{}};
+
+// 状態機械 FB：遷移は状態遷移図のデータ（smModel）から作る。ここには遷移条件の式だけを持つ
+const SMC={
+  web:{'STOP>READY':'bStartCmd','READY>TENSION':'bAllServoOn','TENSION>ACCEL':'bInBand','ACCEL>RUN':'bAtSpeed','RUN>DECEL':'rRemain <= rChangeLen','DECEL>CHANGE':'rLineSpeed <= 0.0','CHANGE>TENSION':'bSpliceDone AND nBuffer < nBufferMax','CHANGE>HOLD':'bSpliceDone AND nBuffer >= nBufferMax','HOLD>TENSION':'nBuffer < nBufferMax'},
+  notch:{'IDLE>PROC':'bMaterialReady AND bDownReady','PROC>IDLE':'bDone AND NOT (bMaterialReady AND bDownReady)','IDLE>CHANGE':'bRollEmpty AND bSpareRoll','CHANGE>IDLE':'bSpliceDone AND NOT bMaterialReady','CHANGE>PROC':'bSpliceDone AND bMaterialReady'},
+  stack:{'IDLE>PROC':'bMaterialReady','PROC>IDLE':'bDone AND bDownReady AND NOT bMaterialReady','PROC>DONE':'bDone AND NOT bDownReady','DONE>PROC':'bDownReady AND bMaterialReady','DONE>IDLE':'bDownReady AND NOT bMaterialReady'},
+  form:{'IDLE>LOAD':'nLoading > 0','LOAD>PROC':'nCharging > 0','PROC>IDLE':'nCharging = 0 AND nLoading = 0 AND NOT bDone','PROC>DONE':'nCharging = 0 AND nLoading = 0 AND bDone','PROC>LOAD':'nCharging = 0 AND nLoading > 0','DONE>IDLE':'nLoading = 0 AND NOT bDone','DONE>LOAD':'nLoading > 0'},
+  pack:{'IDLE>LOAD':'bCellArrived','LOAD>PROC':'bInPosition AND NOT bEntry','PROC>IDLE':'bDone'},
+  unit:{'IDLE>LOAD':'bCellArrived','LOAD>PROC':'bInPosition AND NOT bEntry','PROC>IDLE':'bDone AND bDownReady','PROC>DONE':'bDone AND NOT bDownReady','DONE>IDLE':'bDownReady'}};
+// 状態機械 FB と記録 FB の変数辞書。使うものだけを宣言部に出す
+const SMV={bStartCmd:['BOOL','起動指令'],bAllServoOn:['BOOL','全軸サーボ ON'],bInBand:['BOOL','張力到達'],bAtSpeed:['BOOL','速度到達'],rRemain:['REAL','原反残量 m'],bSpliceDone:['BOOL','継ぎ完了'],nBuffer:['INT','電極ロール置場の本数'],rLineSpeedSet:['REAL := '+P.V.toFixed(1),'設定ライン速度 m/min'],sNextLotId:['STRING','次に使うロット ID'],
+  bMaterialReady:['BOOL','材料あり'],bDownReady:['BOOL','下流に空きあり'],bRollEmpty:['BOOL','供給ロールが空'],bSpareRoll:['BOOL','交換用のロールあり'],bCellArrived:['BOOL','セル到着'],bInPosition:['BOOL','位置決め完了'],bDone:['BOOL','処理完了'],nLoading:['INT','搬入中の棚の数'],nCharging:['INT','充放電中の棚の数'],sNextCellId:['STRING','受け取るセルの ID'],rFeedSpeedSet:['REAL','間欠送りの設定速度 m/min']};
+const SMO={tInState:['TIME','今の状態に入ってからの時間'],rLineSpeed:['REAL','速度指令 m/min'],bTensionOn:['BOOL','張力制御 ON'],bHeatOn:['BOOL','温調 ON'],bPressOn:['BOOL','加圧 ON'],bMove:['BOOL','搬送指令'],bStart:['BOOL','開始指令'],sLotId:['STRING','加工中のロット ID'],sCellId:['STRING','処理中のセル ID']};
+const SMI={rChangeLen:['REAL := '+(P.V/60*P.TC*1.5).toFixed(1),'減速を始める残量 m'],nBufferMax:['INT := 3','置場の上限本数'],rAccel:['REAL := '+(P.V/3/P.TC).toFixed(2),'加減速度 (m/min)/s'],rTs:['REAL := 0.001','制御周期 s'],fbTimer:['TON','']};
+const RCV={rEdgeError:['REAL','蛇行量 mm'],rTemp:['REAL','温度 ℃'],rLoad:['REAL','線圧 kN/mm'],rCoatWeight:['REAL','塗工量 mg/cm²'],nLayer:['INT','積層枚数'],rForce:['REAL','加圧力 N'],rFillWeight:['REAL','注液量 g'],stCurve:['ST_FormCurve','充放電の履歴'],sLastResult:['STRING','合否'],nOnTray:['INT','積み位置'],rDistance:['REAL','走行距離 m'],sLotId:['STRING','ロット ID'],sCellId:['STRING','セル ID']};
+const uniq=a=>[...new Set(a)];
+function smDef(e){const m=smModel(e),{ns,links}=classModel(e),me=ns.find(n=>n.t==='FB_LineStateMachine'),web=isWeb(e),C=SMC[web?'web':e.id]||SMC.unit;
+  const outs=uniq(links.filter(l=>l.f===me).map(l=>l.v)),ins=uniq(links.filter(l=>l.t===me).map(l=>l.v)),has=v=>outs.includes(v),st={};
+  const T=(v,on)=>has(v)?[v+' := '+(on?'TRUE':'FALSE')+';']:[];
+  for(const k in m.nd){const l=[],mv=MV.split(' ').includes(k);
+    if(web){
+      if(k==='TENSION')l.push('IF bEntry THEN','  sLotId := sNextLotId;            // 次のロットを始める','END_IF');
+      l.push(k==='ACCEL'?'rLineSpeed := MIN(rLineSpeedSet, rLineSpeed + rAccel * rTs);':k==='RUN'?'rLineSpeed := rLineSpeedSet;':k==='DECEL'?'rLineSpeed := MAX(0.0, rLineSpeed - rAccel * rTs);':'rLineSpeed := 0.0;');
+      l.push(...T('bTensionOn',k!=='STOP'&&k!=='READY'),...T('bHeatOn',k!=='STOP'),...T('bPressOn',mv));
+    }else{
+      if(k===(m.nd.LOAD?'LOAD':'PROC'))l.push('sCellId := sNextCellId;');
+      if(has('rLineSpeed'))l.push('rLineSpeed := '+(k==='PROC'?'rFeedSpeedSet':'0.0')+';');
+      l.push(...T('bTensionOn',k!=='CHANGE'));
+      if(has('bMove'))l.push(e.id==='form'&&k==='PROC'?'bMove := nLoading > 0;             // 処理中も空いた棚へ入れる':'bMove := '+(k==='LOAD'?'TRUE':'FALSE')+';');
+      l.push(...T('bStart',k==='PROC'));
+    }
+    m.ed.filter(d=>d[0]===k).forEach(([a,b,,t],i)=>l.push((i?'ELSIF ':'IF ')+C[a+'>'+b]+' THEN','  // '+t.replace(/\n/g,''),'  M_ChangeState(E_UnitState.'+b+');'));
+    l.push('END_IF');st[k]=l}
+  const src=Object.values(st).flat().join('\n').replace(/\/\/.*/g,''),used=o=>Object.keys(o).filter(v=>new RegExp('\\b'+v+'\\b').test(src)),row=o=>v=>[v,...o[v]];
+  return{in:uniq(ins.concat(used(SMV))).map(row(SMV)),out:uniq(['tInState',...outs]).map(row(SMO)),va:uniq([...used(SMI),'fbTimer']).map(row(SMI)),
+    me:[['M_ChangeState(eNext)','eState を次の状態へ切り替え、遷移の履歴を残す']],pre:['fbTimer(IN := NOT bEntry, PT := T#24H);','tInState := fbTimer.ET;'],cs:'eState',st}}
+function recDef(e){const {ns,links}=classModel(e),me=ns.find(n=>n.t==='FB_PassportIO'),vs=uniq(links.filter(l=>l.t===me).map(l=>l.v)),web=isWeb(e),id=web?'sLotId':'sCellId';
+  const dist=vs.includes('rDistance'),val=vs.filter(v=>v!==id&&(v!=='rDistance'||!web)).map(v=>`stPassport.${v} := ${v};`);
+  const d={in:[['eUnitState','INT','設備の状態（状態機械 FB の eState）'],...vs.map(v=>[v,...RCV[v]])],io:[['stPassport','ST_Passport','マテリアル・パスポート（材料の記録）']]};
+  if(web)return{...d,out:[['rPosition','REAL','ロット先頭からの位置 m']],va:[['rLotStart','REAL','ロット開始時の走行距離 m'],['rLastPos','REAL','前回記録した位置 m'],['rStep','REAL := 5.0','記録の間隔 m'],['bClosed','BOOL','ロットの記録を締めた']],
+    me:[['M_Record(rPosition)','stPassport の内容を、位置と時刻をつけて保存する']],
+    pre:['IF sLotId <> stPassport.sLotId THEN  // ロットが替わった','  stPassport.sLotId := sLotId;','  rLotStart := rDistance;','  rLastPos  := 0.0;','  bClosed   := FALSE;','END_IF','rPosition := rDistance - rLotStart;'],
+    st:{...stSame('STOP READY TENSION',[';  // 送っていない間は記録しない']),...stSame(MV,['IF rPosition - rLastPos >= rStep THEN',...val.map(v=>'  '+v),'  M_Record(rPosition);','  rLastPos := rLastPos + rStep;','END_IF']),
+      CHANGE:['IF NOT bClosed THEN                // ロットの記録を締める','  M_Record(rPosition);','  bClosed := TRUE;','END_IF'],HOLD:[';  // 記録は締め済み']}};
+  return{...d,va:[['sPrevCell','STRING','前周期のセル ID']],me:[['M_Record(sPrevCell)','stPassport の内容を、セル ID と時刻をつけて保存する']],
+    pre:['IF sCellId <> sPrevCell THEN         // セルが替わった','  M_Record(sPrevCell);               // 前のセルの記録を保存','  stPassport.sCellId := sCellId;','  sPrevCell := sCellId;','END_IF'],
+    st:{IDLE:[';  // 次のセルを待つ'],LOAD:[';  // ID の引継ぎは上の共通処理で済む'],CHANGE:[';  // 交換中は記録しない'],PROC:val.length?val:[';'],DONE:[';  // 処理中の値を保持する']}}}
+const fbDef=(e,t)=>t==='FB_LineStateMachine'?smDef(e):t==='FB_PassportIO'?recDef(e):FBD[t];
+const fbBase=t=>FBASE[t]?FBASE[t].ex:FBT[t][0];
+// 戻り値 decl:宣言部の行  body:[{s:状態 or null, l:行}]
+function stCode(e,t){const d=fbDef(e,t),base=fbBase(t),ch=[];for(let b=base;b;b=fbBase(b))ch.unshift(b);
+  const vb=(kw,k)=>{const own=d[k]||[],inh=ch.flatMap(b=>(FBD[b][k]||[]).map(v=>[b,v])),r=[kw];if(!own.length&&!inh.length)r.push('  // なし');
+    inh.forEach(([b,v])=>r.push(`  // ${v[0]} : ${v[1]};  ${v[2]}（${b} から継承）`));
+    const n=Math.max(0,...own.map(v=>v[0].length)),w=Math.max(0,...own.map(v=>v[1].length));own.forEach(v=>r.push(`  ${v[0].padEnd(n)} : ${(v[1]+';').padEnd(w+1)}${v[2]?'  // '+v[2]:''}`));r.push('END_VAR');return r};
+  const decl=[`FUNCTION_BLOCK ${FBASE[t]?'ABSTRACT ':''}${t}${base?' EXTENDS '+base:''}`,...vb('VAR_INPUT','in'),...vb('VAR_OUTPUT','out'),...vb('VAR_IN_OUT','io')];
+  // 基底の内部変数は、この FB の本体で使うものだけを示す
+  const own=[...(d.pre||[]),...Object.values(d.st||{}).flat(),...(d.post||[])].join('\n').replace(/\/\/.*/g,''),vars=vb('VAR','va').filter(l=>!l.includes('から継承）')||new RegExp('\\b'+l.match(/\w+/)[0]+'\\b').test(own));if(vars.length>2&&vars[1]!=='  // なし')decl.push(...vars);
+  const ks=Object.keys(smModel(e).nd).sort((a,b)=>STN[a]-STN[b]),body=[],add=(s,l)=>body.push({s,l});
+  add(null,['// 仮置きのプロトタイプ用コード（実機では未検証）',...(base?['SUPER^( );                           // 基底 FB の共通処理']:[]),...(FBASE[t]?[]:['IF NOT bEnable OR bError THEN','  M_Reset( );','  RETURN;','END_IF']),...(d.pre||[])]);
+  if(d.st){const S=isWeb(e)?LS:SS;add(null,['',`CASE ${d.cs||'eUnitState'} OF`]);ks.forEach(k=>add(k,[`  E_UnitState.${k}:  // ${S[k]}`,...d.st[k].map(l=>'    '+l)]));add(null,['END_CASE'])}
+  if(d.post)add(null,['',...d.post]);
+  const me=(d.me||[]).map(m=>[...m,'']).concat(ch.slice().reverse().flatMap(b=>(FBD[b].me||[]).map(m=>[...m,b])));
+  return{decl,body,me,ks:d.st?ks:[],typ:['TYPE E_UnitState : (',...ks.map((k,i)=>`  ${k.padEnd(7)} := ${STN[k]}${i<ks.length-1?',':''}  // ${(isWeb(e)?LS:SS)[k]}`),') INT; END_TYPE']}}
+const STK=/(\/\/.*$)|('[^']*')|\b(FUNCTION_BLOCK|ABSTRACT|EXTENDS|VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR|END_VAR|TYPE|END_TYPE|IF|THEN|ELSIF|ELSE|END_IF|CASE|OF|END_CASE|AND|OR|NOT|RETURN|TRUE|FALSE|SUPER|BOOL|INT|REAL|TIME|STRING)\b|(\bT#\w+|\b\d+(?:\.\d+)?\b)/g;
+const stLine=l=>{let r='',i=0;l.replace(STK,(m,c,s,k,n,o)=>{r+=esc(l.slice(i,o))+`<span class="${c?'c':s?'s':k?'k':'n'}">${esc(m)}</span>`;i=o+m.length});return`<span class="cl">${r+esc(l.slice(i))}</span>`};
+const stRows=a=>a.map(stLine).join('');
+let stOpen=null,stBack=0,stFollow=true,stDecl=true;/* stOpen：ST を表示中の FB（fbs の番号、または基底 FB の型名） */
+function stHtml(e){const f=fbs(e)[stOpen],t=f?f.t:stOpen,c=stCode(e,t),S=isWeb(e)?LS:SS;
+  return`<div class="sth"><button class="btn" data-stback="1">← クラス図へ戻る</button><div><code>${t}</code><small>${f?esc(f.i)+'　'+f.role:'抽象の基底 FB。派生 FB から呼ばれる共通処理'}</small></div></div>
+  <p class="cap"><b>仮置きのプロトタイプ用コード</b>です。状態は、この設備で使うものだけを示します。</p>
+  <details class="std"${stDecl?' open':''}><summary>宣言部</summary><pre class="stc" data-stdecl tabindex="0" aria-label="宣言部">${stRows(c.decl)}</pre></details>
+  <div class="stt"><h4>本体 ST</h4>${c.ks.length?`<label><input type="checkbox" data-stfollow${stFollow?' checked':''}> 実行中の状態まで自動でスクロール</label>`:''}</div>
+  ${c.ks.length?`<div class="stk">${c.ks.map(k=>`<button data-st="${k}" data-jump="${k}" title="このコードへ移動">${S[k]}</button>`).join('')}</div>`:'<p class="cap">この FB の本体は状態で分岐しません。どの状態でも毎周期すべて実行します。</p>'}
+  <pre class="stc stb" data-stbody tabindex="0" aria-label="本体 ST">${c.body.map(b=>`<span class="cb"${b.s?` data-st="${b.s}"`:''}>${stRows(b.l)}</span>`).join('')}</pre>
+  <h4 class="sth4">メソッド一覧</h4><table class="kv stm"><tr><th>メソッド</th><th>働き</th></tr>${c.me.map(m=>`<tr><td><code>${esc(m[0])}</code></td><td>${m[1]}${m[2]?`<small>（${m[2]} から継承）</small>`:''}</td></tr>`).join('')}</table>
+  ${c.ks.length?`<h4 class="sth4">状態の定義（この設備の分）</h4><pre class="stc">${stRows(c.typ)}</pre>`:''}`}
+function stScroll(k){const box=panel.querySelector('[data-stbody]'),b=box&&box.querySelector(`[data-st="${k}"]`);if(!b)return;const y=b.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop;
+  if(y<box.scrollTop||y+b.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=y-Math.max(0,Math.min(40,box.clientHeight-b.offsetHeight-4))}
+// smFollow から、状態遷移図と同じ状態を受け取ってコードを光らせる
+function stMark(k){panel.querySelectorAll('[data-st]').forEach(b=>{const on=b.dataset.st===k;b.classList.toggle('on',on);on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});if(stFollow)stScroll(k)}
+function openSt(k){stBack=panel.scrollTop;stOpen=k;render();const s=panel.querySelector('[data-stsec]');panel.scrollTop+=s.getBoundingClientRect().top-panel.getBoundingClientRect().top;s.querySelector('[data-stback]').focus({preventScroll:true})}
+function closeSt(){const k=stOpen;stOpen=null;render();panel.scrollTop=stBack;const g=panel.querySelector(`[data-fb="${k}"]`);if(g)g.focus({preventScroll:true})}
+panel.addEventListener('click',ev=>{const g=ev.target.closest('[data-fb]'),b=ev.target.closest('button');if(g)openSt(g.dataset.fb);else if(b&&b.dataset.stback)closeSt();else if(b&&b.dataset.jump)stScroll(b.dataset.jump)});
+panel.addEventListener('keydown',ev=>{const g=ev.target.closest('[data-fb]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openSt(g.dataset.fb)}});
+panel.addEventListener('change',ev=>{if('stfollow'in ev.target.dataset){stFollow=ev.target.checked;smSig='';smFollow()}});
+panel.addEventListener('toggle',ev=>{if(ev.target.classList.contains('std'))stDecl=ev.target.open},true);
+
 function render(){binds=[];plots=[];hiPart=null;let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、材料ロール、セルも 3D 画面でクリックできます。</p>
     <section><h3>正極ライン</h3>${eqBtns('C')}</section><section><h3>負極ライン</h3>${eqBtns('A')}</section><section><h3>組立</h3>${eqBtns('S')}</section><section><h3>後工程</h3>${eqBtns('F')}</section>
@@ -1835,7 +2030,7 @@ function render(){binds=[];plots=[];hiPart=null;let h='';const close='<button cl
     <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。</p></section>`}
   else if(sel.type==='eq'){const e=EQM[sel.id],l=LINES[e.line];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
-    <section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section><section><h3>FB クラス図</h3>${classSvg(e)}</section>
+    <section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section>${stOpen!=null?`<section data-stsec><h3>FB の ST コード</h3>${stHtml(e)}</section>`:`<section><h3>FB クラス図</h3><p class="cap">FB をクリックすると、宣言部と本体の ST を表示します。</p>${classSvg(e)}</section>`}
     <section><h3>現在値</h3>${l?kv([['状態',()=>eqState(e).jp],['ライン速度',()=>f1(l.v)+' m/min'],[ZN[e.zone]+'張力',()=>f1(l.T[e.zone])+' N（設定 '+f1(l.tset(e.zone),0)+'）'],['加工中ロット',()=>l.lot.id],[e.kind==='rew'?'巻取長':'原反残量',()=>f1(e.kind==='rew'?l.lot.m:l.rem,0)+' m']])+`<p class="cap" style="margin-top:8px">${ZN[e.zone]}張力の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,l.hist[e.zone],120,l.tset(e.zone),null,'N'))
       :kv([['状態',()=>eqState(e).jp],['処理したセル',()=>(e.id==='notch'||e.id==='stack'?stack.count:stn[e.id].count)+' 個']].concat(e.id==='insp'?[['合格／不合格',()=>SIM.ok+' / '+SIM.ng]]:e.id==='form'?[['使用中の棚',()=>stn.form.slots.filter(Boolean).length+' / 12']]:[]))}</section>`;
     if(layer.soft)h+=`<section><h3>状態の一覧と遷移履歴</h3>${smHtml(e)}<div class="log">${B(()=>(logs[l?e.line:e.id]||[]).join('\n'))}</div></section><section><h3>FB ごとの現在値</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
@@ -1865,7 +2060,7 @@ function setDrawer(on){if(on===drawerOpen)return;drawerOpen=on;document.body.cla
 function moveOffset(dt){const k=calm?1:1-Math.exp(-9*dt);for(const a of['x','y']){off[a]+=(off['t'+a]-off[a])*k;if(Math.abs(off['t'+a]-off[a])<.3)off[a]=off['t'+a]}
   if(off.x||off.y)camera.setViewOffset(VW,VH,off.x,off.y,VW,VH);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
 dtab.onclick=()=>{setDrawer(true);document.getElementById('dclose').focus()};document.getElementById('dclose').onclick=()=>{setDrawer(false);dtab.focus()};
-function select(s,fly){sel=s;if(s){setDrawer(true);keepVisible()}EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
+function select(s,fly){stOpen=null;sel=s;if(s){setDrawer(true);keepVisible()}EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
 function setLayer(k,on){layer[k]=on;applyLayers();const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 function hiCab(i){const c=cabs[sel.id],m=c.lay[i].mesh;hiPart=i;c.hi.visible=true;c.hi.position.copy(m.position);c.hi.scale.copy(m.scale).multiplyScalar(1.04);panel.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('hi',+b.dataset.part===i))}
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.on)setLayer(b.dataset.on,true);else if(b.dataset.fly)flyEq(sel.id);else if(b.dataset.part)hiCab(+b.dataset.part);else if(b.dataset.go){const[t,id]=b.dataset.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
@@ -1913,7 +2108,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ds=0;
   moveOffset(dt);orbit.update();sync(dt,ds);smFollow();renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;refresh();hud()}requestAnimationFrame(frame)}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.RTOR={trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
+window.RTOR={stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
 
 </script>
 </body>

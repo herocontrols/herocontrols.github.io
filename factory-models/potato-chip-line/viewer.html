@@ -120,6 +120,23 @@ svg.dg text{fill:var(--ink)}svg.dg .mono{font-family:Consolas,monospace}
 .net:hover path{stroke-width:2.6}
 details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:700;margin:8px 0 4px}
 @media(max-width:900px){#drawer{width:100%;height:58%;align-self:end;border-left:0;border-top:1px solid var(--line)}#drawer.shut{transform:translateY(102%)}body.dopen #views{right:6px;max-width:calc(100% - 178px)}}
+/* ST コード表示 */
+.cl[data-fb]{cursor:pointer}.cl[data-fb]:hover rect:first-child{stroke:#E07B00;stroke-width:2.5}.cl[data-fb]:focus-visible,.cl[data-go]:focus-visible{outline:3px solid #F2A900}
+.cl .go{font-size:10px;font-weight:700}svg.dg .cl:not(.unit) .go{fill:var(--ind)}
+#panel .fbn{font-family:Consolas,monospace}#panel p code,.now code{font:600 12px Consolas,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px;font-size:12px;color:var(--sub);align-items:center}
+.chips button,.now button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 7px;font:600 12px Consolas,monospace;color:var(--ind)}
+.now button{font-family:inherit}.chips button:hover,.now button:hover{background:var(--ind-l)}.chips button[aria-current],.now button[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.stk{position:sticky;top:-14px;z-index:3;background:#fff;padding:8px 0;border-bottom:1px solid var(--line)}
+#panel .stk .now{display:flex;justify-content:space-between;align-items:center;margin:0 0 5px}.stk svg.dg{max-height:220px}
+.stk~section{border-top:0!important}#sDecl,#sBody{scroll-margin-top:280px}
+.code{border:1px solid var(--line);border-radius:6px;background:#FAFBFD;overflow-x:auto;font:12px/1.55 Consolas,"BIZ UDGothic","MS Gothic",monospace;counter-reset:ln;padding:5px 0}
+.ci{display:inline-block;min-width:100%}
+.ln{white-space:pre;padding-right:8px;counter-increment:ln}.ln::before{content:counter(ln);display:inline-block;width:25px;margin-right:6px;padding-right:4px;text-align:right;color:#66748B;border-right:1px solid var(--line);user-select:none}
+.ln i{font-style:normal}.ln .k{color:#1D4FA8;font-weight:700}.ln .c{color:#3F6B47}.ln .s{color:#A1370F}.ln .n{color:#8A3A8F}.ln .t{color:#0B6470}
+.cb{box-shadow:inset 3px 0 0 transparent}.cb.on{background:#D3E3FC;box-shadow:inset 4px 0 0 var(--ind)}.cb.on .ln::before{color:var(--ind-d);font-weight:700}
+.ce.fire{background:#FFD9A8;box-shadow:inset 4px 0 0 #E07B00}
+@media(max-width:900px),(max-height:700px){.stk{position:static}}
 </style>
 </head>
 <body>
@@ -1326,7 +1343,8 @@ const smOf=e=>SS[e.id]||SS.flow;
 const logs={},ST={},TR={},ENT={}; // TR:遷移を最後に通った時刻（画面用） ENT:今の状態に入った時刻
 for(const e of EQ)ST[e.id]={s:Object.keys(smOf(e))[e.id==='hop'?3:0],t:0};
 function setS(id,s){const o=ST[id];if(o.s===s)return;const m=smOf(EQM[id]);const l=logs[id]=logs[id]||[];l.unshift(clock(SIM.t)+'  '+m[o.s][0]+' → '+m[s][0]);if(l.length>5)l.pop();TR[id+':'+o.s+'>'+s]=performance.now();ENT[id]=SIM.t;o.s=s;o.t=0}
-const eqState=e=>{const s=ST[e.id].s;return{key:s,jp:smOf(e)[s][0],run:!['IDLE','WAIT','GAP','CHANGE','BLADE','FLUSH','HEATUP'].includes(s)}};
+const NORUN=['IDLE','WAIT','GAP','CHANGE','BLADE','FLUSH','HEATUP']; // 運転中に数えない状態
+const eqState=e=>{const s=ST[e.id].s;return{key:s,jp:smOf(e)[s][0],run:!NORUN.includes(s)}};
 const events=[]; // 情報レイヤー用のイベント
 
 class Order{constructor(n){this.n=n;this.id='WO-'+pad(n,4);this.r=RCP[(n-1)%RCP.length];this.plan=P.PLAN;this.slugs=Math.ceil(P.PLAN*P.PER*this.r.g*1.08/(489*(1+this.r.s)));this.rel=0;this.ok=0;this.ng=0;this.bagOk=0;this.bagNg=0;this.fed=false;this.t=SIM.t}}
@@ -1804,7 +1822,7 @@ const EV={
  pal:()=>[['積んだケース',()=>PL.cases.length+' / '+P.PAL],['完了パレット',()=>SIM.pallets],['積付け中の味',()=>PL.cases[0]?PL.cases[0].r.name:'―']]};
 function fbs(e){const r=[],F=(t,i,role,io)=>r.push({t,i,role,io}),id=e.id,run=['bRunning',()=>TF(isRun(id))];
   F('FB_UnitStateMachine','fb'+id[0].toUpperCase()+id.slice(1)+'Seq','設備の待ち・運転・切替を順に進める',[['eState',()=>ST[id].s],...(ST[id].t!=null&&['hop','slice','season','weigh','pack','pal'].includes(id)?[['tInState',()=>f1(ST[id].t)+' s']]:[])]);
-  const inv=(n,role,hz)=>F('FB_InverterDrive',n,role,[['bRun',()=>TF(isRun(id))],['rFreqRef',()=>f1(isRun(id)?hz:0)+' Hz']]);
+  const inv=(n,role,hz)=>{F('FB_InverterDrive',n,role,[['bRun',()=>TF(isRun(id))],['rFreqRef',()=>f1(isRun(id)?hz:0)+' Hz']]);r[r.length-1].hz=hz};
   switch(id){
    case'hop':F('FB_HopperFeed','fbFeed','質量の減り方を見て切出し量を一定に保つ',[['rWeight',()=>f1(HOP.kg)+' kg'],['rFeedSet',f1(P.RAW)+' kg/区画'],['bRefillReq',()=>TF(ST.hop.s==='REFILL')]]);break;
    case'wash':inv('fbBrush','ブラシの回転',35);F('FB_LevelCtrl','fbLevel','水槽の水位を保つ',[['rSet','82 %'],['rActual',()=>pct(82+2*Math.sin(SIM.t*.1))]]);break;
@@ -1894,16 +1912,16 @@ const nodeName=(e,k)=>k==='MES'?'上位システム（MES）':EQM[k]?UNIT[k]:k==
 function clSvg(e){const parts=clParts(e),nets=NET[e.id],X=138,PW=164,BW=112,TX=311,LX=384,PP=14;
   const ext=[...new Set(nets.flatMap(n=>[n[0],...n[2]]))].filter(k=>k==='MES'||EQM[k]);
   const box={},ports={};nets.forEach((n,i)=>{(ports[n[0]]=ports[n[0]]||[]).push({n:i,out:1});n[2].forEach(k=>(ports[k]=ports[k]||[]).push({n:i}))});
-  const cl=(c,x,y,w,h,t,i,m,go)=>{const hh=i?31:18;return`<g class="cl ${c}"${go?` data-go="${go}" role="button" tabindex="0"`:''}><rect x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="hd" x="${x}" y="${y}" width="${w}" height="${hh}"/><text class="t${/^FB_/.test(t)?' mono':''}" x="${x+6}" y="${y+13}">${t}</text>${i?`<text class="${c===''?'i mono':'j'}" x="${x+6}" y="${y+26}">${i}</text>`:''}${m.map((s,j)=>`<text class="m mono" x="${x+6}" y="${y+hh+13+j*13}">${s}</text>`).join('')}</g>`};
+  const cl=(c,x,y,w,h,t,i,m,go,fb)=>{const hh=i?31:18;return`<g class="cl ${c}"${go?` data-go="${go}" role="button" tabindex="0"`:fb?` data-fb="${fb}" role="button" tabindex="0" aria-label="${t} の ST を見る"`:''}><rect x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="hd" x="${x}" y="${y}" width="${w}" height="${hh}"/><text class="t${/^FB_/.test(t)?' mono':''}" x="${x+6}" y="${y+13}">${t}</text>${i?`<text class="${c===''?'i mono':'j'}" x="${x+6}" y="${y+26}">${i}</text>`:''}${fb?`<text class="go" x="${x+w-5}" y="${y+26}" text-anchor="end">ST</text>`:''}${m.map((s,j)=>`<text class="m mono" x="${x+6}" y="${y+hh+13+j*13}">${s}</text>`).join('')}</g>`};
   let out='',inh='',y=8;const BH=b=>31+BASES[b][1].length*13+7;
   const tri=(yb)=>`<path class="tri" d="M${BW} ${yb}l9 -5v10z"/>`;
   // 装置 FB
-  const uh=BH('FB_UnitBase'),uy=y;out+=cl('base',0,y,BW,uh,'FB_UnitBase',BASES.FB_UnitBase[0],BASES.FB_UnitBase[1]);
-  const frameY=y;let body=cl('unit',X-7,y,PW+14,31,UNIT[e.id],e.name,[]);inh+=`<path class="inh" d="M${X-7} ${y+16}H${BW+9}"/>`+tri(y+16);
+  const uh=BH('FB_UnitBase'),uy=y;out+=cl('base',0,y,BW,uh,'FB_UnitBase',BASES.FB_UnitBase[0],BASES.FB_UnitBase[1],'','FB_UnitBase');
+  const frameY=y;let body=cl('unit',X-7,y,PW+14,31,UNIT[e.id],e.name,[],'','U');inh+=`<path class="inh" d="M${X-7} ${y+16}H${BW+9}"/>`+tri(y+16);
   y+=uh+12;
   for(let i=0;i<parts.length;){const b=parts[i].base,g0=y,c=[];
-    while(i<parts.length&&parts[i].base===b){const p=parts[i++],h=Math.max(31+p.m.length*13+7,(ports[p.key]||[]).length*PP+8);box[p.key]={y,h};out+=cl('',X,y,PW,h,p.t,p.i,p.m);c.push(y+16);y+=h+12}
-    const bh=BH(b);out+=cl('base',0,g0,BW,bh,b,BASES[b][0],BASES[b][1]);const by=g0+16;
+    while(i<parts.length&&parts[i].base===b){const p=parts[i++],h=Math.max(31+p.m.length*13+7,(ports[p.key]||[]).length*PP+8);box[p.key]={y,h};out+=cl('',X,y,PW,h,p.t,p.i,p.m,'',p.key);c.push(y+16);y+=h+12}
+    const bh=BH(b);out+=cl('base',0,g0,BW,bh,b,BASES[b][0],BASES[b][1],'',b);const by=g0+16;
     inh+=c.map(v=>`<path class="inh" d="M${X} ${v}H${v===by?BW+9:BW+15}"/>`).join('')+(c.length>1?`<path class="inh" d="M${BW+15} ${by}V${c[c.length-1]}"/>`:'')+tri(by);
     y=Math.max(y,g0+bh+12)}
   const frameH=y-frameY-4;y+=22;const extY=y;
@@ -1919,10 +1937,174 @@ function clSvg(e){const parts=clParts(e),nets=NET[e.id],X=138,PW=164,BW=112,TX=3
     return`<g class="net" data-net="${i}"><title>${nodeName(e,n[0])} → ${n[2].map(k=>nodeName(e,k)).join('、')}：${n[1]}（${SIG[n[1]]}）</title><path d="${d}"/><circle cx="${RX+2}" cy="${p.src}" r="2.6"/>${ys.map(v=>`<path class="ah" d="M${RX+1} ${v}l8 -4v8z"/>`).join('')}${[p.src,...ys].map(v=>`<text class="mono" x="${TX}" y="${v-2}">${n[1]}</text>`).join('')}</g>`}).join('');
   return`<svg class="dg cld" data-cld="${e.id}" data-lanes="${used.length}" viewBox="-2 0 452 ${H}" role="img" aria-label="${e.name}のFBクラス図"><rect x="${X-7}" y="${frameY}" width="${PW+14}" height="${frameH}" fill="#EEF3FB" stroke="#224B8F"/><text x="${X-7}" y="${extY-7}" font-size="11" font-weight="700">つながる相手（クリックで移動）</text>${inh}${body}${out}${ns}</svg>`}
 const sigHtml=e=>`<details class="sg"><summary>受渡し信号の一覧（${NET[e.id].length}）</summary><table class="kv"><tr><th>信号</th><th style="text-align:right">出す側 → 受ける側</th></tr>${NET[e.id].map(n=>`<tr><td><code>${n[1]}</code><br><small>${SIG[n[1]]}</small></td><td>${nodeName(e,n[0])}<br>→ ${n[2].map(k=>nodeName(e,k)).join('、')}</td></tr>`).join('')}</table></details>`;
-// 現在状態のハイライト。描画のたびに呼ぶ。短い状態も見えるよう、通った遷移の線を 0.7 秒光らせる
+/* =====================================================================
+   7b. ST コード表示（説明用の仮コード）
+   宣言部は fbs()・NET、遷移は SMD と同じ名前で組み立てる。状態ごとの処理は step〜 の動きに合わせてある
+   ===================================================================== */
+// 図では省略した補助信号。形は NET と同じ
+const XNET={hop:[['fbFeed','bSlugCut',['S','T']]],peel:[['T','sId',['fbLoss']]],slice:[['T','bSlugEnd',['fbSlicer']]],season:[['fbRecipe','rRatioSet',['fbSeason']]],
+ weigh:[['T','bOrderEnd',['S']],['S','bRecipeChg',['pack']]],pack:[['weigh','bRecipeChg',['fbPackager']],['fbPackager','bFilmChange',['S']]],case:[['fbCase','bPartial',['S']]]};
+const XSIG={bSlugCut:'1区画の切出し完了',sId:'区画の番号',bSlugEnd:'区画の切れ目',rRatioSet:'付着率の設定 %',bOrderEnd:'指示分を使い切った',bRecipeChg:'味替えの合図',bFilmChange:'フィルム交換の要求',bPartial:'味替えで12袋に満たない'};
+const netsOf=e=>[...NET[e.id],...(XNET[e.id]||[])];
+const uName=e=>UNIT[e.id].slice(3,-4),enOf=e=>'E_'+(SS[e.id]?uName(e):'Flow')+'State',stOf=e=>'ST_'+(SS[e.id]?uName(e):'Flow')+'Status';
+const isExt=k=>k==='MES'||!!EQM[k];
+// 装置 FB は 'U'。装置の外との受渡しは装置 FB の入出力になる
+const portsOf=(e,k)=>{const i=[],o=[],add=(a,s)=>a.includes(s)||a.push(s);for(const[a,s,b]of netsOf(e)){if(k==='U'?isExt(a):b.includes(k))add(i,s);if(k==='U'?b.some(isExt):a===k)add(o,s)}return{i,o}};
+const pName=(e,k,s,out)=>{const p=portsOf(e,k);return p.i.includes(s)&&p.o.includes(s)?s+(out?'Out':'In'):s};
+const tyOf=(e,n)=>/^st[A-Z]/.test(n)?'ST_'+n.slice(2).replace(/(In|Out)$/,''):/^ar[A-Z]/.test(n)?'ARRAY[1..10] OF REAL':n[0]==='e'?enOf(e):VT[n[0]];
+// 項目は '名前:型 := 初期値~説明'。型を省くと名前の頭文字で決める
+const item=(e,s)=>{const[a,c]=s.split('~'),j=a.indexOf(':'),n=(j<0?a:a.slice(0,j)).trim();return{n,t:j<0?tyOf(e,n):a.slice(j+1).trim(),c:c||''}};
+const L=s=>s?s.split('|'):[];
+// 基底 FB。メソッドの中身もここで見せる
+const BDEF={
+ FB_UnitBase:{i:'sUnitId~設備の番号',o:'bRunning~運転中',m:[['M_Start','運転中にする','bRunning := TRUE;'],['M_Stop','停止にする','bRunning := FALSE;']]},
+ FB_SequenceBase:{o:'eState:INT~現在の状態（列挙型の値）|tInState~この状態の経過時間',v:'tEnter~状態に入った時刻',m:[['M_Step','次の状態へ移り、経過時間を 0 に戻す','eState := eNext;|tEnter := TIME();|tInState := T#0S;','eNext:INT~次の状態']]},
+ FB_ControlBase:{i:'rSet~設定値|rPv~センサの入力値|rKp:REAL := 0.22~比例ゲイン（仮）|rKi:REAL := 0.03~積分ゲイン（仮）|rDt:REAL := 0.01~実行周期 秒（仮）',o:'rActual~実測値|rOutput~操作量 0〜1',v:'rErr~偏差|rRaw~制限前の操作量|rInt~積分値',m:[['M_Regulate','PI 制御を1回計算する','rActual := rPv;|rErr := rSet - rActual;|rRaw := rKp * rErr + rInt;|rOutput := LIMIT(0.0, rRaw, 1.0);|// 出力が上下限のときは積分を止める|IF rRaw = rOutput THEN|  rInt := rInt + rErr * rKi * rDt;|END_IF']]},
+ FB_DriveBase:{i:'bRun~運転指令',o:'bOn~駆動機器への出力',m:[['M_Drive','運転指令を駆動機器へ出す','bOn := bRun;']]},
+ FB_MeasureBase:{i:'rPv~センサの入力値',o:'rValue~補正後の計測値',v:'rOffset~ゼロ点の補正量',m:[['M_Evaluate','入力値を補正して計測値にする','rValue := rPv - rOffset;']]},
+ FB_RecordBase:{i:'sId~対象の番号',v:'sLast~前回記録した番号|nLog~記録の位置|asLog:ARRAY[0..99] OF STRING~番号の記録',m:[['M_Record','番号が変わったら記録を1件増やす',"IF sId <> '' AND sId <> sLast THEN|  asLog[nLog] := sId;|  nLog := (nLog + 1) MOD 100;|  sLast := sId;|END_IF"]]}};
+// 状態機械の遷移条件（上から順に判定）。元と先の組は SMD と同じ
+const FLOW={IDLE:[['RUN','bMaterial']],RUN:[['IDLE','NOT bMaterial']]};
+const SX={flow:FLOW,
+ hop:{FEED:[['GAP','nSlug >= stOrder.nSlugs'],['REFILL','bLowLevel']],REFILL:[['FEED','tInState >= T#4S']],GAP:[['FEED','tInState >= T#16S']],WAIT:[['FEED','bOilReady']]},
+ slice:{IDLE:FLOW.IDLE,RUN:[['BLADE','NOT bMaterial AND bBladeWorn'],['IDLE','NOT bMaterial']],BLADE:[['IDLE','tInState >= T#6S']]},
+ fry:{HEATUP:[['IDLE','bTempOk']],...FLOW},
+ season:{IDLE:FLOW.IDLE,RUN:[['CHANGE','NOT bMaterial AND bChanging']],CHANGE:[['IDLE','tInState >= T#5S']]},
+ weigh:{IDLE:[['DUMP','bComboOk AND bPackReady'],['FLUSH','bOrderEnd AND bPackReady'],['WEIGH','bMaterial']],WEIGH:[['DUMP','bComboOk AND bPackReady'],['FLUSH','bOrderEnd AND bPackReady'],['IDLE','NOT bMaterial']],DUMP:[['WEIGH','tInState >= T#250MS AND bMaterial'],['IDLE','tInState >= T#250MS']],FLUSH:[['IDLE','tInState >= T#2S']]},
+ pack:{IDLE:[['CHANGE','bFilmChange'],['FILL','bDump']],FILL:[['SEAL','bStepDone']],SEAL:[['FEED','bStepDone']],FEED:[['IDLE','bStepDone']],CHANGE:[['IDLE','tInState >= T#5S']]},
+ insp:{IDLE:[['MEAS','bBagIn']],MEAS:[['REJECT','bEject'],['IDLE','NOT bBagIn']],REJECT:[['MEAS','tInState >= T#500MS AND bBagIn'],['IDLE','tInState >= T#500MS']]},
+ case:{IDLE:[['COLLECT','bBagIn OR nBags > 0']],COLLECT:[['PACK','nBags >= 12 OR bPartial']],PACK:[['CHECK','tInState >= T#2S500MS']],CHECK:[['COLLECT','bCheckDone AND (bBagIn OR nBags > 0)'],['IDLE','bCheckDone']]},
+ pal:{IDLE:[['CHANGE','bPalletFull'],['PLACE','bCaseIn']],PLACE:[['IDLE','tInState >= T#1S600MS']],CHANGE:[['IDLE','tInState >= T#4S']]}};
+// 状態機械が状態ごとに出す信号と、内部変数
+const SO={hop:{v:'nSlug~切り出した区画の数',FEED:'IF bSlugCut THEN|  nSlug := nSlug + 1;|END_IF',GAP:'nSlug := 0;'},
+ fry:{HEATUP:'bOilReady := FALSE;',IDLE:'bOilReady := TRUE;',RUN:'bOilReady := TRUE;'},
+ weigh:{IDLE:'bDump := FALSE;|bRecipeChg := FALSE;',WEIGH:'bDump := FALSE;|bRecipeChg := FALSE;',DUMP:'bDump := TRUE;',FLUSH:'bDump := FALSE;|bRecipeChg := TRUE;'},
+ pack:{IDLE:'bPackReady := NOT bFilmChange;',FILL:'bPackReady := FALSE;',SEAL:'bPackReady := FALSE;',FEED:'bPackReady := FALSE;',CHANGE:'bPackReady := FALSE;'}};
+const LVL='IF rLevel < 97.0 THEN|  bMakeupValve := TRUE;|ELSIF rLevel >= 100.0 THEN|  bMakeupValve := FALSE;|END_IF';
+const CELL='M_Evaluate();|tonStable(IN := rValue > 0.5, PT := T#350MS);|bStable := tonStable.Q;|IF bStable THEN|  nStable := nStable + 1;|END_IF';
+// 装置に内蔵する FB。i:入力 o:出力 io:入出力 v:内部変数 pre/post:CASE の前後 s:状態ごとの処理 mb:独自メソッド
+const FDEF={
+ FB_HopperFeed:{i:'rWeight~ホッパー質量 kg|rFlow~切出しの流量 kg/秒|rFeedSet:REAL := 1.85~1区画の切出し量 kg',o:'bRefillReq~原料投入の要求|rSpeedCmd~切出しコンベヤの速度 0〜1',v:'rStartKg~区画の始まりの質量',
+  pre:'bLowLevel := rWeight < 2.0 * rFeedSet;|bSlugCut := FALSE;',
+  s:{FEED:'bRefillReq := FALSE;|// 流量が一定になるよう速度を決める|rSet := rFeedSet / 9.0;|rPv := rFlow;|M_Regulate();|rSpeedCmd := rOutput;|// 質量が減った分を切出し量とする|rFeedKg := rStartKg - rWeight;|IF rFeedKg >= rFeedSet THEN|  bSlugCut := TRUE;|  rStartKg := rWeight;|END_IF',
+   REFILL:'rSpeedCmd := 0.0;|bRefillReq := TRUE;|rStartKg := rWeight;',GAP:'// 味が混ざらないよう間隔をあける|rSpeedCmd := 0.0;|rStartKg := rWeight;',WAIT:'rSpeedCmd := 0.0;|bRefillReq := FALSE;|rStartKg := rWeight;'}},
+ FB_InverterDrive:{i:e=>`rFreqSet~運転時の周波数 Hz`+(e.id==='peel'?'|rSpeedFb~ロール回転数の入力 rpm':''),o:'rFreqRef~周波数指令 Hz',s:{IDLE:'rFreqRef := 0.0;',RUN:'rFreqRef := rFreqSet;'},post:e=>'M_Drive();'+(e.id==='peel'?'|rSpeedAct := rSpeedFb;':'')},
+ FB_LevelCtrl:{o:'rFillCmd~給水弁の開度 0〜1',pre:'M_Regulate();',s:{IDLE:'// 待機中は不足したときだけ足す|IF rActual < rSet - 5.0 THEN|  rFillCmd := 0.3;|ELSE|  rFillCmd := 0.0;|END_IF',RUN:'rFillCmd := rOutput;'}},
+ FB_PeelLoss:{i:'rKgIn~皮むき前の質量 kg|rKgOut~皮むき後の質量 kg',s:{IDLE:'// 材料がない間は前回の値を残す|;',RUN:'IF rSpeedAct > 0.0 AND rKgIn > 0.0 THEN|  rLoss := (rKgIn - rKgOut) / rKgIn * 100.0;|END_IF|M_Record();'}},
+ FB_VisionReject:{i:'bTrig~カメラの判定完了|bCameraNg~カメラの判定が不良',o:'bPaddle~排出パドル',v:'rtTrig:R_TRIG~判定の立上がり|nTotal:DINT~見た数|nReject:DINT~除いた数',pre:'rtTrig(CLK := bTrig);',s:{IDLE:'bPaddle := FALSE;',RUN:'IF rtTrig.Q THEN|  nTotal := nTotal + 1;|  bPaddle := bCameraNg;|  IF bCameraNg THEN|    nReject := nReject + 1;|  END_IF|  rRejectRate := DINT_TO_REAL(nReject)|    / DINT_TO_REAL(nTotal) * 100.0;|END_IF'}},
+ FB_Slicer:{i:'rThickSet:REAL := 1.35~厚みの目標 mm|rThickPv~厚みの計測値 mm',o:'rSpeed~カッターの回転数 rpm|nBladeUse~刃を使った区画数|bBladeChange~刃の交換中',v:'rGapCmd~刃のすき間の補正 mm',
+  s:{IDLE:'rSpeed := 0.0;|// 交換が終わったら使用量を 0 に戻す|IF bBladeChange THEN|  nBladeUse := 0;|  bBladeWorn := FALSE;|  bBladeChange := FALSE;|END_IF',RUN:'rSpeed := 260.0;|rThickAct := rThickPv;|rGapCmd := rThickSet - rThickAct;|IF bSlugEnd THEN|  nBladeUse := nBladeUse + 1;|END_IF|bBladeWorn := nBladeUse >= 40;',BLADE:'// カッターを止めて刃を交換する|rSpeed := 0.0;|bBladeChange := TRUE;'},post:'M_Drive();'},
+ FB_FlowCtrl:{o:'rFlow~給水流量 L/min|rValveCmd~給水弁の開度 0〜1',s:{IDLE:'// 待機中は流量を絞る|rSet := 15.0;',RUN:'rSet := 42.0;'},post:'M_Regulate();|rFlow := rActual;|rValveCmd := rOutput;'},
+ FB_HeatZone:{o:'rHeaterCmd~ヒータ出力 0〜1',pre:'M_Regulate();',s:{IDLE:'// 待機中は保温だけなので上限を下げる|rHeaterCmd := MIN(rOutput, 0.6);',RUN:'rHeaterCmd := rOutput;'}},
+ FB_FryerTemp:{o:'bSsrOn~ヒータ（SSR）の入切',v:'rPhase~1秒周期の時間 秒',
+  s:{HEATUP:'// 設定 ±4 ℃ に入るまで加熱する|M_Regulate();|bTempOk := ABS(rSet - rActual) < 4.0;',IDLE:'// 油温を保って材料を待つ|M_Regulate();|bTempOk := TRUE;',RUN:'// 水分の蒸発で下がる分を PI 制御で補う|M_Regulate();|bTempOk := TRUE;'},
+  post:'// 操作量を SSR の入切の時間比に変える|rPhase := rPhase + rDt;|IF rPhase >= 1.0 THEN|  rPhase := 0.0;|END_IF|bSsrOn := rPhase < rOutput;'},
+ FB_OilLevel:{i:'rLevel~油面レベル %',o:'bMakeupValve~補給弁',s:{HEATUP:'// 昇温中は補給しない|bMakeupValve := FALSE;',IDLE:LVL,RUN:'// チップスに吸われた分を足す|'+LVL}},
+ FB_OilFilter:{i:'rDiffPress~ろ過差圧 kPa',o:'bBackwash~逆洗弁|rPumpCmd~循環ポンプの出力 0〜1',s:{HEATUP:'rPumpCmd := 0.6;',IDLE:'rPumpCmd := 0.6;',RUN:'rPumpCmd := 1.0;'},post:'// 差圧が上がったら逆洗する（状態によらない）|IF rDiffPress > 45.0 THEN|  bBackwash := TRUE;|ELSIF rDiffPress <= 12.0 THEN|  bBackwash := FALSE;|END_IF'},
+ FB_Seasoning:{i:'rChipFlow~チップスの通過量 g/秒|rPowderFlow~粉が減る速さ g/秒',o:'rFeederCmd~粉フィーダの指令 g/秒',s:{IDLE:'rFeederCmd := 0.0;',RUN:'// 通過量に比例して粉を出す|rFeederCmd := rChipFlow * rRatioSet / 100.0;|IF rChipFlow > 0.0 THEN|  rRatioAct := rPowderFlow / rChipFlow * 100.0;|END_IF',CHANGE:'// 清掃中は粉を止める|rFeederCmd := 0.0;'}},
+ FB_RecipeChange:{o:'bCleanAir~清掃エア',s:{IDLE:'bCleanAir := FALSE;|bChanging := FALSE;|sFlavor := stRecipe.sName;|rRatioSet := stRecipe.rRatio;',RUN:'// 次の区画の味が違えば味替えを求める|IF stRecipe.sName <> sFlavor THEN|  bChanging := TRUE;|END_IF',CHANGE:'bCleanAir := TRUE;'}},
+ FB_Weigher:{i:'nStable~安定したヘッドの数',o:'wSelected~選んだヘッド（ビット）|bReady~安定したヘッドあり|wGate~開くホッパー（ビット）',
+  pre:'bReady := nStable > 0;',s:{IDLE:'wGate := 0;|bComboOk := M_Combine();',WEIGH:'wGate := 0;|bComboOk := M_Combine();',DUMP:'// 選んだヘッドだけ開く|wGate := wSelected;|bComboOk := FALSE;',FLUSH:'// 残りを全ヘッドから払い出す|wGate := 16#03FF;|bComboOk := FALSE;'},
+  mb:[['M_Combine','目標以上でいちばん軽い組を選ぶ','rBest := 1.0E9;|FOR nSet := 1 TO 1023 DO|  rTotal := 0.0;|  bValid := TRUE;|  FOR i := 1 TO 10 DO|    IF (SHR(INT_TO_WORD(nSet), i - 1) AND 1) = 1 THEN|      rTotal := rTotal + arWeight[i];|      bValid := bValid AND arWeight[i] > 0.0;|    END_IF|  END_FOR|  IF bValid AND rTotal >= rTarget|      AND rTotal < rBest THEN|    rBest := rTotal;|    nBest := nSet;|  END_IF|END_FOR|M_Combine := rBest <= rTarget + 3.0;|IF M_Combine THEN|  rSum := rBest;|  wSelected := INT_TO_WORD(nBest);|END_IF','','nSet~調べる組|nBest~選んだ組|i:INT~ヘッド番号|rTotal~組の合計 g|rBest~いちばん軽い合計 g|bValid~空のヘッドを含まない']]},
+ FB_LoadCell:{io:'nStable~安定したヘッドの数（全ヘッド共通）',o:'bStable~質量が安定',v:'tonStable:TON~安定待ち',pre:'// 装置 FB が rValue を arWeight[1..10] にまとめる',
+  s:{IDLE:CELL,WEIGH:CELL,DUMP:'// 開閉の振動があるので判定を止める|tonStable(IN := FALSE);|bStable := FALSE;',FLUSH:'bStable := FALSE;|tonStable(IN := FALSE);|// 空になったところでゼロ点を取り直す|IF stUnit.tInState >= T#1S500MS THEN|  rOffset := rPv;|END_IF'}},
+ FB_Packager:{i:'rBagLength:REAL := 240.0~1袋の長さ mm',o:'eStep~現在の工程|rFilmRemain:REAL := 120.0~フィルム残り m|bN2Valve~窒素弁|bJawClose~横シールジョーを閉じる|bFilmFeed~フィルム送り',v:'bChgLatch~味替えの記憶',
+  pre:'eStep := stUnit.eState;|bStepDone := FALSE;|IF bRecipeChg THEN|  bChgLatch := TRUE;|END_IF',
+  s:{IDLE:'bFilmFeed := FALSE;|bFilmChange := bChgLatch OR rFilmRemain < 1.0;',FILL:'// 窒素と一緒にチップスを入れる|bN2Valve := TRUE;|bStepDone := stUnit.tInState >= T#350MS;',SEAL:'// 上下を熱で封じて切り離す|bN2Valve := FALSE;|bJawClose := bTempOk;|bStepDone := bJawClose|  AND stUnit.tInState >= T#300MS;',FEED:'bJawClose := FALSE;|bFilmFeed := TRUE;|bStepDone := stUnit.tInState >= T#150MS;|IF bStepDone THEN|  rFilmRemain := rFilmRemain|    - rBagLength / 1000.0;|END_IF',CHANGE:'bChgLatch := FALSE;|bFilmChange := FALSE;|rFilmRemain := 120.0;'},post:'M_Drive();'},
+ FB_HeatSeal:{o:'rHeaterCmd~シールヒータの出力 0〜1',pre:'M_Regulate();|bTempOk := ABS(rSet - rActual) < 5.0;',s:{IDLE:'rHeaterCmd := rOutput;',FILL:'rHeaterCmd := rOutput;',SEAL:'// フィルムに奪われる熱を先に足す|rHeaterCmd := MIN(rOutput + 0.1, 1.0);',FEED:'rHeaterCmd := rOutput;',CHANGE:'// 交換中は保温だけにする|rHeaterCmd := MIN(rOutput, 0.3);'}},
+ FB_MetalDetector:{i:'rThreshold:REAL := 1.0~検出のしきい値（仮）',o:'nDetected~検出した数',s:{IDLE:'bDetect := FALSE;',MEAS:'M_Evaluate();|IF rValue > rThreshold AND NOT bDetect THEN|  bDetect := TRUE;|  nDetected := nDetected + 1;|END_IF',REJECT:'// 払出しに入ったら次の袋に備える|bDetect := FALSE;'}},
+ FB_CheckWeigher:{i:'rLimitLow~下限 g（目標 - 1）|rLimitHigh~上限 g（目標 + 4）|bOnScale~袋が計量台の上にある',s:{IDLE:'bOutOfRange := FALSE;',MEAS:'IF bOnScale THEN|  M_Evaluate();|  rActual := rValue;|  bOutOfRange := rActual < rLimitLow|    OR rActual > rLimitHigh;|END_IF',REJECT:'bOutOfRange := FALSE;'}},
+ FB_Rejector:{i:'bAtGate~袋が払出し位置にある',v:'bPending~払出しの予約',s:{IDLE:'bPending := FALSE;|bEject := FALSE;',MEAS:'// 不良を予約し、払出し位置で合図を出す|IF bDetect OR bOutOfRange THEN|  bPending := TRUE;|END_IF|bEject := bPending AND bAtGate;',REJECT:'// エアで払い出す|bPending := FALSE;|bEject := TRUE;'},post:'bRun := stUnit.eState = E_InspectState.REJECT;|M_Drive();'},
+ FB_CasePacker:{i:'bBagSensor~袋カウントのセンサ|bOtherFlavor~次の袋の味が違う',o:'eStep~現在の工程|nInCase~ケースへ入れる袋数',v:'rtBag:R_TRIG~袋の立上がり|bTaken~袋を取り出した',
+  pre:'eStep := stUnit.eState;|// 箱詰め中も次の袋を並べる|rtBag(CLK := bBagSensor);|IF rtBag.Q AND nBags < 12 THEN|  nBags := nBags + 1;|END_IF',s:{IDLE:'bPacked := FALSE;',COLLECT:'bPacked := FALSE;|bPartial := bOtherFlavor AND nBags > 0;',PACK:'// 並んだ袋をまとめてケースへ移す|IF NOT bTaken THEN|  nInCase := nBags;|  nBags := 0;|  bPartial := FALSE;|  bTaken := TRUE;|END_IF',CHECK:'bPacked := TRUE;|bTaken := FALSE;'},post:'M_Drive();'},
+ FB_CaseCheck:{i:'nInside~ケースの中の袋数|rMassMin:REAL := 1000.0~ケース質量の下限 g（仮）|bExitFree~下流に空きがある',o:"sLastResult~直近の判定",v:'bJudged~判定ずみ',s:{IDLE:'bJudged := FALSE;|bCheckDone := FALSE;',COLLECT:'bJudged := FALSE;|bCheckDone := FALSE;',PACK:'bJudged := FALSE;|bCheckDone := FALSE;',CHECK:"IF bPacked AND NOT bJudged|    AND stUnit.tInState >= T#900MS THEN|  M_Evaluate();|  bOk := nInside = 12 AND rValue >= rMassMin;|  sLastResult := SEL(bOk, 'NG', 'OK');|  bJudged := TRUE;|END_IF|bCheckDone := bJudged AND bExitFree;"}},
+ FB_Palletizer:{i:'bOtherFlavor~次のケースの味が違う',o:'nLayer:INT := 1~積んでいる段|nPos~段の中の位置 0〜3|bPalletOut~パレットの送り出し',v:'bPlacing~積付け中',s:{IDLE:'IF bPlacing THEN|  nOnPallet := nOnPallet + 1;|  bPlacing := FALSE;|END_IF|IF bPalletOut THEN|  nOnPallet := 0;|  bPalletOut := FALSE;|END_IF|bPalletFull := nOnPallet >= 12|  OR (bOtherFlavor AND nOnPallet > 0);',PLACE:'// 1段に4個ずつ、3段まで積む|nLayer := nOnPallet / 4 + 1;|nPos := nOnPallet MOD 4;|bPlacing := TRUE;',CHANGE:'bPalletOut := TRUE;|nLayer := 1;'},post:'M_Drive();'}};
+// ロット追跡。前処理から味付けまでは共通の形
+const TDEF={
+ hop:{v:'nSerial:DINT~区画の通し番号|nLot~原料ロットの通し番号|bLotDone~ロット番号をつけた',s:{FEED:"bLotDone := FALSE;|IF bSlugCut THEN|  nSerial := nSerial + 1;|  sId := CONCAT('SG-', DINT_TO_STRING(nSerial));|  stSlug.sId := sId;|  stSlug.nLot := nLot;|  stSlug.rFeedKg := rFeedKg;|  stSlug.bPresent := TRUE;|  M_Record();|END_IF",REFILL:'// 投入のたびに原料ロットを進める|IF NOT bLotDone THEN|  nLot := nLot + 1;|  bLotDone := TRUE;|END_IF',GAP:'stSlug.bPresent := FALSE;',WAIT:'stSlug.bPresent := FALSE;'}},
+ weigh:{v:'nSerial:DINT~袋の通し番号|bBagMade~袋番号をつけた',pre:'bMaterial := stSlug.bPresent;|bOrderEnd := stSlug.bLast AND NOT stSlug.bPresent;',s:{IDLE:'bBagMade := FALSE;|stBag.bPresent := FALSE;',WEIGH:'bBagMade := FALSE;|sId := stSlug.sId;|M_Record();',DUMP:"// 袋に番号をつけ、中身の区画とひも付ける|IF NOT bBagMade THEN|  nSerial := nSerial + 1;|  stBag.sId := CONCAT('BG-', DINT_TO_STRING(nSerial));|  stBag.sSlugId := sId;|  stBag.rSum := rSum;|  stBag.bPresent := TRUE;|  bBagMade := TRUE;|END_IF",FLUSH:"sId := '';|stBag.bPresent := FALSE;"}},
+ pack:{v:'nFilm:INT := 1~フィルムのロット番号|bFilmDone~ロット番号を進めた',s:{IDLE:'stBagOut.bPresent := FALSE;|bFilmDone := FALSE;',FILL:'sId := stBagIn.sId;|stBagOut := stBagIn;|stBagOut.nFilm := nFilm;|stBagOut.bPresent := FALSE;',SEAL:'stBagOut.rSealTemp := rActual;',FEED:'stBagOut.bPresent := TRUE;|M_Record();',CHANGE:'IF NOT bFilmDone THEN|  nFilm := nFilm + 1;|  bFilmDone := TRUE;|END_IF'}},
+ insp:{pre:'bBagIn := stBagIn.bPresent;',s:{IDLE:"sId := '';|stBagOut.bPresent := FALSE;",MEAS:'sId := stBagIn.sId;|stBagOut := stBagIn;|stBagOut.rWeight := rActual;|stResult.sId := sId;|stResult.bOk := TRUE;|M_Record();',REJECT:'// 不良袋は下流へ渡さない|stBagOut.bPresent := FALSE;|stResult.bOk := FALSE;'}},
+ case:{v:'nSerial:DINT~ケースの通し番号|nBag~記録した袋数|sLastBag~最後に記録した袋|bNumbered~ケース番号をつけた',pre:'bBagIn := stBag.bPresent;',s:{IDLE:'stCase.bPresent := FALSE;',COLLECT:'stCase.bPresent := FALSE;|IF stBag.sId <> sLastBag AND nBag < 12 THEN|  nBag := nBag + 1;|  stCase.asBag[nBag] := stBag.sId;|  sLastBag := stBag.sId;|END_IF',PACK:"IF NOT bNumbered THEN|  nSerial := nSerial + 1;|  sId := CONCAT('CS-', DINT_TO_STRING(nSerial));|  stCase.sId := sId;|  stCase.nBags := nBag;|  nBag := 0;|  bNumbered := TRUE;|END_IF",CHECK:'bNumbered := FALSE;|stCase.bPresent := bOk;|stResult.sId := sId;|stResult.bOk := bOk;|M_Record();'}},
+ pal:{pre:'bCaseIn := stCase.bPresent;',s:{IDLE:'stPallet.bDone := FALSE;',PLACE:'sId := stCase.sId;|stPallet.asCase[nOnPallet + 1] := sId;|M_Record();',CHANGE:'stPallet.nOnPallet := nOnPallet;|stPallet.bDone := TRUE;'}}};
+function traceDef(e){if(TDEF[e.id])return TDEF[e.id];
+  const p=portsOf(e,'T'),end=p.o.includes('bSlugEnd'),stop=(end?'bSlugEnd := FALSE;|':'')+"sId := '';|stSlugOut.bPresent := FALSE;",s={};
+  for(const k in smOf(e))s[k]=k==='RUN'?(end?"bSlugEnd := sId <> '' AND stSlugIn.sId <> sId;|":'')+'sId := stSlugIn.sId;|stSlugOut := stSlugIn;|'+p.i.filter(n=>n!=='stSlug').map(n=>`stSlugOut.${n} := ${n};|`).join('')+'M_Record();':stop;
+  return{pre:'bMaterial := stSlugIn.bPresent;',s}}
+const runKey=k=>!NORUN.includes(k);
+function seqDef(e){const x=SX[e.id]||SX.flow,o=SO[e.id]||{},en=enOf(e),s={},m=Object.keys(smOf(e)),first=e.id==='hop'?'WAIT':m[0];
+  for(const k of m)s[k]=[...(portsOf(e,'S').o.includes('bRun')?[`bRun := ${runKey(k)?'TRUE':'FALSE'};`]:[]),...L(o[k]),...x[k].flatMap(([to,c],i)=>[{x:`${i?'ELSIF':'IF'} ${c} THEN`,e:k+'>'+to},{x:`  M_Step(${en}.${to});`,e:k+'>'+to}]),'END_IF'];
+  return{v:'bInit~初期化ずみ'+(o.v?'|'+o.v:''),head:[`// ${en} = (${m.join(', ')})`],on:'eState',pre:`IF NOT bInit THEN|  M_Step(${en}.${first});|  bInit := TRUE;|END_IF|tInState := TIME() - tEnter;`,s,post:'// 内蔵 FB へ今の状態を伝える|stUnit.eState := eState;|stUnit.tInState := tInState;'}}
+const arr=k=>{const m=/^(\w+)\[1\.\.(\d+)\]$/.exec(k);return m?{n:m[1],c:+m[2]}:null};
+const iName=(e,k)=>nodeName(e,k);
+function srcExpr(e,a,s){if(isExt(a))return[pName(e,'U',s,false)];const q=arr(a);if(!q)return[iName(e,a)+'.'+pName(e,a,s,true)];if(s==='arWeight')return['arWeight'];
+  const t=Array.from({length:q.c},(_,i)=>`${q.n}[${i+1}].${s}`);return s[0]==='b'?t.map((v,i)=>(i?'  AND ':'')+v):t.map((v,i)=>(i?'  + ':'(')+v+(i===t.length-1?`) / ${q.c}.0`:''))}
+function unitDef(e){const ps=fbs(e),key=(f,i)=>i===0?'S':i===ps.length-1?'T':f.i,body=[],v=[],nets=netsOf(e),s={},p=portsOf(e,'U');let loop=false;
+  ps.forEach((f,i)=>{const k=key(f,i),q=arr(k),n=q?q.n:f.i,ar=q&&q.n==='fbCell';v.push(`${n}:${q?`ARRAY[1..${q.c}] OF `:''}${f.t}~${f.role}`);
+    if(i===0)body.push('// 1. 状態を決める');if(i===1)body.push('// 2. 内蔵 FB を動かす');if(k==='T')body.push('// 3. ロットをひも付ける');
+    const seen=new Set(),args=nets.filter(x=>x[2].includes(k)&&!seen.has(x[1])&&seen.add(x[1])).map(x=>[pName(e,k,x[1],false),srcExpr(e,x[0],x[1])]);
+    if(k==='fbWeigher')args.push(['nStable',['nStable']]);if(f.hz)args.push(['rFreqSet',[f.hz.toFixed(1)]]);
+    if(ar){args.push(['nStable',['nStable']]);body.push('nStable := 0;')}args.push(['stUnit',['stUnit']]);
+    const pad=q?'  ':'';if(q){loop=true;body.push(`FOR i := 1 TO ${q.c} DO`)}
+    body.push(`${pad}${n}${q?'[i]':''}(`);args.forEach(([a,x],j)=>x.forEach((t,m)=>body.push(`${pad}  ${m?'  '+t:a+' := '+t}${m===x.length-1?(j===args.length-1?');':','):''}`)));
+    if(ar)body.push('  // 安定していないヘッドは 0 g として扱う','  arWeight[i] := SEL(fbCell[i].bStable,','    0.0, fbCell[i].rValue);');if(q)body.push('END_FOR')});
+  for(const k in smOf(e))s[k]=[runKey(k)?'M_Start();':'M_Stop();',`sStatus := '${smOf(e)[k][0]}';`];
+  if(loop)v.push('i:INT~繰返しの番号');if(e.id==='weigh')v.push('arWeight~ヘッドごとの質量 g','nStable~安定したヘッドの数');
+  v.push(`stUnit:${stOf(e)}~内蔵 FB で共有する状態`);
+  const post=p.o.map(n=>{const x=nets.find(q=>q[1]===n&&q[2].some(isExt));return`${pName(e,'U',n,true)} := ${srcExpr(e,x[0],n)[0]};`});
+  return{own:true,o:'sStatus~状態の表示名',v:v.join('|'),pre:body,s,post:[...(post.length?['// 装置の外へ渡す']:[]),...post]}}
+// key: U=装置FB S=状態機械 T=ロット追跡 FB_〜=基底FB その他=内蔵FBのインスタンス名
+function stModel(e,key){
+  if(BDEF[key]){const d=BDEF[key];return{t:key,i:'',role:BASES[key][0],d,isBase:true,vars:{i:L(d.i).map(s=>item(e,s)),o:L(d.o).map(s=>item(e,s)),io:[],v:L(d.v).map(s=>item(e,s))},inh:[],methods:d.m,mb:d.m}}
+  const ps=fbs(e),f=key==='U'?{t:UNIT[e.id],i:'',role:e.name+'の装置 FB'}:key==='S'?ps[0]:key==='T'?ps[ps.length-1]:ps.find(p=>p.i===key);if(!f)return null;
+  const d=key==='U'?unitDef(e):key==='S'?seqDef(e):key==='T'?traceDef(e):FDEF[f.t],base=key==='U'?'FB_UnitBase':BASEOF[f.t],bd=BDEF[base],val=x=>typeof x==='function'?x(e):x;
+  const inhN={i:L(bd.i).map(s=>item(e,s)),o:L(bd.o).map(s=>item(e,s)),io:[]},has=n=>[...inhN.i,...inhN.o].some(x=>x.n===n),vars={i:[],o:[],io:[],v:L(val(d.v)).map(s=>item(e,s))},p=portsOf(e,key);
+  const put=(k,x)=>{if(!has(x.n)&&!['i','o','io'].some(q=>vars[q].some(y=>y.n===x.n)))vars[k].push(x)};
+  const desc=s=>SIG[s]||XSIG[s]||'';
+  if(!d.own)vars.io.push({n:'stUnit',t:stOf(e),c:'装置で共有する状態'});
+  L(val(d.io)).forEach(s=>put('io',item(e,s)));
+  if(key!=='fbCell[1..10]'){p.i.forEach(s=>{const n=pName(e,key,s,false);put('i',{n,t:tyOf(e,n),c:desc(s)})});p.o.forEach(s=>{const n=pName(e,key,s,true);put('o',{n,t:tyOf(e,n),c:desc(s)})})}
+  L(val(d.i)).forEach(s=>put('i',item(e,s)));L(val(d.o)).forEach(s=>put('o',item(e,s)));
+  return{t:f.t,i:f.i,role:f.role,d,base,vars,inh:inhN,methods:[...(d.mb||[]),...bd.m.map(m=>[...m.slice(0,4),,base])],mb:d.mb||[],pre:Array.isArray(d.pre)?d.pre:L(val(d.pre)),post:Array.isArray(d.post)?d.post:L(val(d.post)),on:d.on||'stUnit.eState'}}
+// 行の並びにする。{x:文字, s:状態, e:遷移}
+function stLines(e,key){const m=stModel(e,key);if(!m)return null;const decl=[],body=[],en=enOf(e);
+  // 幅に収まらない行は、注釈を前の行へ出す
+  const wid=x=>[...x].reduce((a,c)=>a+(c.charCodeAt(0)>255?1.82:1),0),w=(a,x,o)=>{const j=x.indexOf('  // ');if(j>0&&wid(x)>58)a.push({x:/^ */.exec(x)[0]+x.slice(j+2),...o},{x:x.slice(0,j),...o});else a.push({x,...o})};
+  const row=(v,ind='  ')=>`${ind}${v.n} : ${v.t};${v.c?'  // '+v.c:''}`;
+  w(decl,`FUNCTION_BLOCK ${m.isBase?'ABSTRACT ':''}${m.t}${m.base?' EXTENDS '+m.base:''}`);(m.d.head||[]).forEach(x=>w(decl,x));
+  for(const[k,n]of[['i','VAR_INPUT'],['o','VAR_OUTPUT'],['io','VAR_IN_OUT'],['v','VAR']]){const h=m.inh[k]||[],a=m.vars[k];if(k==='v'&&!a.length)continue;w(decl,n);a.forEach(v=>w(decl,row(v)));h.forEach(v=>w(decl,`  // 継承 ${v.n} : ${v.t}　${v.c}`));if(!a.length&&!h.length)w(decl,'  // なし');w(decl,'END_VAR')}
+  w(decl,'');w(decl,'// メソッド一覧');m.methods.forEach(q=>{const a=L(q[3]).map(s=>item(e,s));w(decl,`METHOD ${q[0]}${q[0]==='M_Combine'?' : BOOL':''}${a.length?`  // 引数 ${a.map(v=>v.n+' : '+v.t).join(', ')}`:''}`);w(decl,`  // ${q[1]}${q[5]?'（継承）':''}`)});
+  if(!m.isBase){m.pre.forEach(x=>w(body,x));if(m.pre.length)w(body,'');w(body,`CASE ${m.on} OF`);const sm=smOf(e);
+    for(const k in sm){w(body,`  ${en}.${k}:  // ${sm[k][0]}`,{s:k});const b=m.d.s[k];(Array.isArray(b)?b:L(b)).forEach(x=>typeof x==='string'?w(body,'    '+x,{s:k}):w(body,'    '+x.x,{s:k,e:x.e}))}
+    w(body,'END_CASE');if(m.post.length){w(body,'');m.post.forEach(x=>w(body,x))}}
+  const meth=[];m.mb.forEach((q,i)=>{if(i)w(meth,'');w(meth,`METHOD ${q[0]}${q[0]==='M_Combine'?' : BOOL':''}`);if(q[3]){w(meth,'VAR_INPUT');L(q[3]).forEach(s=>w(meth,row(item(e,s))));w(meth,'END_VAR')}if(q[4]){w(meth,'VAR');L(q[4]).forEach(s=>w(meth,row(item(e,s))));w(meth,'END_VAR')}L(q[2]).forEach(x=>w(meth,x))});
+  return{m,decl,body,meth}}
+const escH=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW=/^(FUNCTION_BLOCK|ABSTRACT|EXTENDS|VAR|VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|END_VAR|METHOD|CASE|OF|END_CASE|IF|THEN|ELSIF|ELSE|END_IF|FOR|TO|DO|END_FOR|AND|OR|NOT|MOD|TRUE|FALSE)$/,TYP=/^(BOOL|INT|DINT|REAL|STRING|TIME|WORD|ARRAY|TON|R_TRIG|(FB|ST|E)_\w+)$/;
+const hiLine=x=>x.replace(/(\/\/.*$)|('[^']*')|(T#\w+|16#\w+|\b\d+(?:\.\d+)?(?:E\d+)?\b)|([A-Za-z_]\w*)|([^A-Za-z_'\d\/]+|.)/g,(a,c,s,n,w)=>{const k=c?'c':s?'s':n?'n':w?(KW.test(w)?'k':TYP.test(w)?'t':''):'';return k?`<i class="${k}">${escH(a)}</i>`:escH(a)});
+function codeHtml(ls,label){let h='',cur=null,ed=null;const end=()=>{if(ed!=null){h+='</div>';ed=null}};
+  for(const l of ls){if((l.s||null)!==cur){end();if(cur)h+='</div>';cur=l.s||null;if(cur)h+=`<div class="cb" data-s="${cur}">`}if((l.e||null)!==ed){end();ed=l.e||null;if(ed)h+=`<div class="ce" data-e="${escH(ed)}">`}h+=`<div class="ln">${hiLine(l.x)||' '}</div>`}
+  end();if(cur)h+='</div>';return`<div class="code" tabindex="0" role="region" aria-label="${label}"><div class="ci">${h}</div></div>`}
+let follow=false;
+function stHtml(e,key){const c=stLines(e,key),m=c.m,ps=fbs(e),chip=(k,t)=>`<button data-fb="${k}"${k===key?' aria-current="true"':''}>${t}</button>`;
+  const kids=m.isBase?clParts(e).filter(p=>p.base===key):[];
+  return`<div class="ttl"><h2 class="fbn">${m.t}</h2><button class="btn" data-back="1">← クラス図へ</button></div><p>${e.name}${m.i?'　<code>'+m.i+'</code>':''}　${m.role}</p>
+    <div class="chips" aria-label="この設備の FB">${chip('U',UNIT[e.id])}${ps.map((f,i)=>chip(i===0?'S':i===ps.length-1?'T':f.i,f.i)).join('')}</div>
+    <div class="stk"><p class="now"><span>現在：<b>${B(()=>eqState(e).jp)}</b> <code>${B(()=>ST[e.id].s)}</code></span>${m.isBase?'':`<button data-follow="1" aria-pressed="${follow}">実行中の行を追う</button>`}</p>${smSvg(e)}</div>
+    <section id="sDecl"><h3>宣言部</h3>${codeHtml(c.decl,'宣言部')}${m.base?`<div class="chips">継承元 ${chip(m.base,m.base)}</div>`:''}</section>
+    <section id="sBody"><h3>本体 ST</h3>${m.isBase?`<p>共通部だけの FB なので、状態ごとの処理はありません。処理は、これを継承する FB にあります。</p><div class="chips">${key==='FB_UnitBase'?chip('U',UNIT[e.id]):kids.map(p=>chip(p.key,p.i)).join('')}</div>`:codeHtml(c.body,'本体 ST')+'<p class="cap" style="margin-top:5px">青：現在の状態で実行している部分（状態遷移図と連動）　橙：いま成立した遷移</p>'}</section>
+    ${c.meth.length?`<section id="sMeth"><h3>メソッドの処理</h3>${codeHtml(c.meth,'メソッドの処理')}</section>`:''}
+    <p class="cap">仮置きのプロトタイプ用コードです。設備の役割とこの画面の状態機械から作った説明用で、実際の PLC プログラムではなく、コンパイルもしていません。センサ入力と設定値の割付けは省いています。</p>`}
+function openFb(k){const y=sel.fb?sel.y0:panel.scrollTop;sel={type:'eq',id:sel.id,fb:k,y0:y};render()}
+function closeFb(){const y=sel.y0||0;sel={type:'eq',id:sel.id};render();panel.scrollTop=y}
+// 「追う」がオンのとき、実行中の部分が見えていなければ見える位置へ送る
+function followTo(){if(!follow||!smv)return;const c=smv.c.find(b=>b.dataset.s===smv.k),k=panel.querySelector('.stk');if(!c)return;const r=c.getBoundingClientRect(),p=panel.getBoundingClientRect(),top=getComputedStyle(k).position==='sticky'?k.getBoundingClientRect().bottom:p.top;
+  if(r.top<top+4||r.bottom>p.bottom-4&&r.top>top+30)panel.scrollTop+=r.top-top-24}
+
+// 現在状態のハイライト。遷移図と ST コードを同じ値で同時に切り替える。描画のたびに呼ぶ。短い状態も見えるよう、通った遷移の線を 0.7 秒光らせる
 let smv=null;
-function bindSm(){const s=panel.querySelector('[data-smd]');smv=s?{id:s.dataset.smd,n:[...s.querySelectorAll('.st')],e:[...s.querySelectorAll('.ed')],k:null}:null}
-function tickSm(now){if(!smv||!drawerOpen)return;const k=ST[smv.id].s;if(k!==smv.k){smv.k=k;smv.n.forEach(g=>g.classList.toggle('on',g.dataset.s===k))}
+function bindSm(){const s=panel.querySelector('[data-smd]');smv=s?{id:s.dataset.smd,n:[...s.querySelectorAll('.st')],e:[...s.querySelectorAll('.ed'),...panel.querySelectorAll('.ce')],c:[...panel.querySelectorAll('.cb')],k:null}:null}
+function tickSm(now){if(!smv||!drawerOpen)return;const k=ST[smv.id].s;if(k!==smv.k){smv.k=k;[...smv.n,...smv.c].forEach(g=>g.classList.toggle('on',g.dataset.s===k));panel.querySelectorAll('.now [data-b]').forEach(s=>s.textContent=binds[s.dataset.b]());followTo()}
   smv.e.forEach(g=>{const t=TR[smv.id+':'+g.dataset.e];g.classList.toggle('fire',t!=null&&now-t<700)})}
 // ドロワーの開閉。3D は常に全幅で描き、開いている間だけ中心を見える範囲へずらす
 const drawer=document.getElementById('drawer'),openB=document.getElementById('openD');let drawerOpen=false,ox=0,oy=0;
@@ -1937,7 +2119,7 @@ const need=(k,t,i)=>`<section${i?` id="${i}"`:''}><h3>${t}</h3><button class="bt
 const eqBtns=a=>`<div class="eqs">${a.map(id=>`<button data-go="eq:${id}">${EQM[id].name}</button>`).join('')}</div>`;
 const SN={PE:'光電／近接',TMP:'温度',LC:'ロードセル',LVL:'レベル・流量・圧力'};
 const wiring=e=>`<table class="kv"><tr><th>動力系（三相200V）</th><th style="text-align:right">駆動／容量</th></tr>${e.motors.map(m=>`<tr><td><i class="sw" style="background:${hex(COL.power)}"></i>${m[0]}</td><td>${DR[m[4]][2]}　${m[1]} kW</td></tr>`).join('')}<tr><th>信号系</th><th style="text-align:right">種別</th></tr>${e.sensors.map(s=>`<tr><td><i class="sw" style="background:${hex(COL[s[0]])}"></i>${s[1]}</td><td>${SN[s[0]]}</td></tr>`).join('')}</table>`;
-const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系はありません。非常停止、アラーム、詰まり、復帰は入れていません。</li><li>不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li></ul>`;
+const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系はありません。非常停止、アラーム、詰まり、復帰は入れていません。</li><li>不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li><li>ST コードも同じデータから作った仮置きのプロトタイプ用コードです。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
 const bagBtn=b=>`<button data-bag="${b.id}">${b.id.slice(3)}　${f1(b.m||b.g)} g</button>`;
 let bagIdx=new Map(),slugIdx=new Map();
 const slugBtns=a=>`<div class="eqs">${a.map(s=>{slugIdx.set(s.id,s);return`<button data-slug="${s.id}">${s.id}</button>`}).join('')}</div>`;
@@ -1946,11 +2128,12 @@ function render(){binds=[];plots=[];hiPart=null;bagIdx=new Map();slugIdx=new Map
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、袋、ケースも 3D 画面でクリックできます。</p>
     <section><h3>前処理</h3>${eqBtns(['hop','wash','peel','sort','slice','rinse','blanch','dew'])}</section><section><h3>フライ・味付け</h3>${eqBtns(['fry','deoil','season'])}</section><section><h3>計量・包装・検査</h3>${eqBtns(['weigh','pack','insp'])}</section><section><h3>箱詰め・出荷</h3>${eqBtns(['case','pal'])}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>この試作の前提と簡略化</h3>${NOTE}</section>`}
+  else if(sel.type==='eq'&&sel.fb)h=stHtml(EQM[sel.id],sel.fb);
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
     <div class="jump">${[['sSm','状態遷移図'],['sCl','クラス図'],['sNow','現在値'],['sSoft','ソフト'],['sElec','電気']].map(x=>`<button data-jump="${x[0]}">${x[1]}</button>`).join('')}</div>
     <section id="sSm"><h3>状態遷移図</h3><p class="now">現在：<b>${B(()=>eqState(e).jp)}</b>（この状態になって ${B(()=>f1(SIM.t-(ENT[e.id]||0)))} 秒）</p>${smSvg(e)}<p class="cap" style="margin-top:5px">青：現在の状態　橙の線：いま通った遷移　●：初期状態</p></section>
-    <section id="sCl"><h3>FB クラス図</h3>${clSvg(e)}<p class="cap" style="margin-top:5px">△の線：基底 FB（左）からの継承　青い枠：装置 FB が内蔵する FB　緑の線：信号の受渡し（●出す側 ▶受ける側）。説明用の仮の構成です。</p>${sigHtml(e)}</section>
+    <section id="sCl"><h3>FB クラス図</h3><p class="now">FB をクリックすると ST コードを表示します。</p>${clSvg(e)}<p class="cap" style="margin-top:5px">△の線：基底 FB（左）からの継承　青い枠：装置 FB が内蔵する FB　緑の線：信号の受渡し（●出す側 ▶受ける側）。説明用の仮の構成で、内蔵 FB で共有する状態 stUnit と一部の補助信号は省いています。</p>${sigHtml(e)}</section>
     <section id="sNow"><h3>現在値</h3>${kv([['状態',()=>eqState(e).jp],...EV[e.id]()])}`;
     if(e.id==='fry')h+=[0,1,2].map(i=>`<p class="cap" style="margin-top:8px">ゾーン${i+1} 油温の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,OIL.hist[i],180,P.oilSet[i],null,'℃'))).join('');
     if(e.id==='weigh')h+=`<p class="cap" style="margin-top:8px">ヘッドごとの質量 g（黄色：直近に選んだ組）</p>`+plot(headplot);
@@ -1976,8 +2159,8 @@ function render(){binds=[];plots=[];hiPart=null;bagIdx=new Map();slugIdx=new Map
 function select(s,fly){sel=s;if(s)setDrawer(true);EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
 function setLayer(k,on){layer[k]=on;applyLayers();const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 function hiCab(i){const c=cabs[sel.id],m=c.lay[i].mesh;hiPart=i;c.hi.visible=true;c.hi.position.copy(m.position);c.hi.scale.copy(m.scale).multiplyScalar(1.04);panel.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('hi',+b.dataset.part===i))}
-panel.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-go]');if(!b)return;const q=b.dataset;if(q.jump)document.getElementById(q.jump).scrollIntoView({behavior:calm?'auto':'smooth'});else if(q.on)setLayer(q.on,true);else if(q.fly)flyEq(sel.id);else if(q.part)hiCab(+q.part);else if(q.bag)select({type:'bag',bag:bagIdx.get(q.bag)});else if(q.slug)select({type:'slug',slug:slugIdx.get(q.slug)});else if(q.go){const[t,id]=q.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
-panel.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('g[data-go]'))ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+panel.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-go],[data-fb]');if(!b)return;const q=b.dataset;if(q.jump)document.getElementById(q.jump).scrollIntoView({behavior:calm?'auto':'smooth'});else if(q.fb)openFb(q.fb);else if(q.back)closeFb();else if(q.follow){follow=!follow;b.setAttribute('aria-pressed',follow);followTo()}else if(q.on)setLayer(q.on,true);else if(q.fly)flyEq(sel.id);else if(q.part)hiCab(+q.part);else if(q.bag)select({type:'bag',bag:bagIdx.get(q.bag)});else if(q.slug)select({type:'slug',slug:slugIdx.get(q.slug)});else if(q.go){const[t,id]=q.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
+panel.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('g[data-go],g[data-fb]'))ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
 
 /* =====================================================================
    8. 操作
@@ -2023,7 +2206,7 @@ function frame(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;l
   shiftView(dt);orbit.update();sync(dt,ds);tickSm(now);renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;if(drawerOpen)refresh();hud()}requestAnimationFrame(frame)}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.CHIP={SIM,P,EQ,EQM,ST,OIL,W,PK,CP,PL,cv,cabs,layer,sub,camera,orbit,bagView,caseView,slugTok,proj,flyView,flyEq,select,setLayer,step,setDrawer,SMD,NET,TR,get drawerOpen(){return drawerOpen},get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
+window.CHIP={SIM,P,EQ,EQM,ST,OIL,W,PK,CP,PL,cv,cabs,layer,sub,camera,orbit,bagView,caseView,slugTok,proj,flyView,flyEq,select,setLayer,step,setDrawer,SMD,NET,TR,SX,smOf,stLines,fbs,clParts,get drawerOpen(){return drawerOpen},get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
 
 </script>
 </body>

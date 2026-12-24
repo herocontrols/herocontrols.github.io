@@ -68,6 +68,20 @@ h1{font-size:16px;margin:0;font-weight:700}
 .std .st rect{fill:#fff;stroke:#7587A3;stroke-width:1.4}.std .st text{text-anchor:middle;font-size:14px;font-weight:700}.std .st .cd{font:600 12px Consolas,monospace;fill:var(--sub)}
 .std .st.on rect{fill:var(--ind);stroke:var(--ind-d);stroke-width:3}.std .st.on text{fill:#fff}
 #panel p.now{color:var(--ink);margin:7px 0 2px;font-variant-numeric:tabular-nums}
+/* FB の ST コード */
+.cb{cursor:pointer}.cb:hover rect:first-child{stroke:#C45A00;stroke-width:2.4}.cb:focus{outline:none}.cb:focus-visible rect:first-child{stroke:#F2A900;stroke-width:3.5;stroke-dasharray:none}
+#panel p.hint{color:var(--ind-d);font-weight:600}
+#panel h2 code{font:700 18px Consolas,monospace}
+.eqs button[aria-current=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.code{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#FAFBFD;padding:6px 0;font:12.5px/1.55 Consolas,"BIZ UDGothic","MS Gothic",monospace;color:var(--ink)}
+.ln{display:block;white-space:pre;padding-right:10px;width:max-content;min-width:100%}
+.ln::before{content:attr(data-n);display:inline-block;width:30px;margin-right:10px;text-align:right;color:#7C8AA0}
+.code i{font-style:normal}.code .k{color:#1F4FA8;font-weight:700}.code .y{color:#0A6F6F}.code .c{color:#3F7048}.code .s{color:#A34A00}.code .n{color:#8A3A8F}
+.arm{width:max-content;min-width:100%;box-shadow:inset 4px 0 0 transparent}
+.arm.on{background:#D3E1FA;box-shadow:inset 4px 0 0 var(--ind)}.arm.on .ln:first-child{background:var(--ind);color:#fff}
+.arm.on .ln:first-child::before,.arm.on .ln:first-child i{color:#fff}.arm.on .ln:first-child::after{content:"◀ 実行中";font-weight:700;margin-left:14px}
+.stbar{position:sticky;top:-14px;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mt td:last-child{text-align:left;font-weight:400;white-space:nowrap;color:var(--sub)}.mt code{font:600 12px Consolas,monospace;color:var(--ind-d);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#drawer,.dopen #drawer{transition:none}}
 #panel .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
 #panel .ttl h2{font-size:18px;color:var(--ink);margin:0}
@@ -1839,7 +1853,7 @@ function fbNodes(e){const out=[];for(const f of fbs(e)){const m=/^(\w+)\[(\d+)\]
 function classSvg(e){const W=570,XM=172,WM=178,XB=432,WB=114,WU=126,GAP=38,cs=fbNodes(e),fl=FB_FLOW[e.id].f;let s='',lines='',nums='',y=6;
   const line=(p,c)=>lines+=`<polyline class="${c}" points="${p.map(q=>q.join(',')).join(' ')}"/>`;
   const boxH=(o)=>36+(o.vars.length+(o.fn||[]).length)*15+6+(o.vars.length&&(o.fn||[]).length?6:0);
-  const draw=(o,c)=>{const cx=o.x+o.w/2;s+=`<g class="cb ${c}" data-fb="${o.t}"><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4"/><rect class="hd" x="${o.x+1}" y="${o.y+1}" width="${o.w-2}" height="33" rx="3"/><text class="nm" x="${cx}" y="${o.y+(o.abs?28:15)}">${o.t}</text><text class="in" x="${cx}" y="${o.y+(o.abs?13:29)}">${o.abs?'«abstract»':o.i}</text>`;
+  const draw=(o,c)=>{const cx=o.x+o.w/2;s+=`<g class="cb ${c}" data-fb="${o.t}" data-k="${o.t}|${o.i||''}" role="button" tabindex="0" aria-label="${o.t} の ST コードを表示"><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4"/><rect class="hd" x="${o.x+1}" y="${o.y+1}" width="${o.w-2}" height="33" rx="3"/><text class="nm" x="${cx}" y="${o.y+(o.abs?28:15)}">${o.t}</text><text class="in" x="${cx}" y="${o.y+(o.abs?13:29)}">${o.abs?'«abstract»':o.i}</text>`;
     let ty=o.y+50;for(const v of o.vars){s+=`<text x="${o.x+8}" y="${ty}">${v}</text>`;ty+=15}
     if(o.fn&&o.fn.length){if(o.vars.length){s+=`<path d="M${o.x},${ty-9}h${o.w}"/>`;ty+=6}for(const v of o.fn){s+=`<text x="${o.x+8}" y="${ty}">${v}</text>`;ty+=15}}s+='</g>'};
   for(const c of cs){Object.assign(c,{x:XM,w:WM,y,h:boxH(c),port:0});y+=c.h+GAP}let H=y-GAP;
@@ -1859,8 +1873,8 @@ function classSvg(e){const W=570,XM=172,WM=178,XB=432,WB=114,WU=126,GAP=38,cs=fb
   lane.forEach(([k,a,b],i)=>{const A=cs[a],Bx=cs[b],x=364+i*17,pa=A.y+32+A.port++*13,pb=Bx.y+32+Bx.port++*13;line([[XM+WM,pa],[x,pa],[x,pb],[XM+WM,pb]],'flw');num(x,(pa+pb)/2+(i-(lane.length-1)/2)*20,k)});
   us.forEach(u=>draw(u,'add'));cs.forEach(c=>draw(c,''));[root,...bs].forEach(b=>draw(b,'add'));H+=6;
   const mk=(id,w,h,d,c)=>`<marker id="${id}" viewBox="0 0 ${w} ${h}" refX="${id==='mCmp'?0:w-.5}" refY="${h/2}" markerWidth="${w}" markerHeight="${h}" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="${d}"/></marker>`;
-  return `<div class="dg"><svg class="cls" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e.name}の FB クラス図"><defs>${mk('mInh',12,12,'M1,1L11,6L1,11Z','ti')}${mk('mCmp',14,10,'M0,5L7,1L14,5L7,9Z','tc')}${mk('mFlw',9,10,'M1,1L8,5L1,9','tf')}</defs>${lines}${s}<g class="nu">${nums}</g></svg></div>`}
-const classHtml=e=>{const q=FB_FLOW[e.id],nm=Object.fromEntries(fbNodes(e).map(c=>[c.key,c.i]));return `<section><h3>FB クラス図</h3><p class="dk"><span><svg width="30" height="12"><path d="M0,6H18" stroke="#55637A"/><path d="M18,1L28,6L18,11Z" fill="#fff" stroke="#55637A"/></svg>継承（派生 → 基底）</span><span><svg width="30" height="12"><path d="M12,6H30" stroke="#224B8F"/><path d="M0,6L6,2L12,6L6,10Z" fill="#224B8F"/></svg>内部に持つ</span><span><svg width="30" height="12"><path d="M0,6H28M22,2L28,6L22,10" fill="none" stroke="#0A7F7F" stroke-width="1.6"/></svg>受渡し</span></p>${classSvg(e)}
+  return `<div class="dg"><svg class="cls" viewBox="0 0 ${W} ${H}" role="group" aria-label="${e.name}の FB クラス図"><defs>${mk('mInh',12,12,'M1,1L11,6L1,11Z','ti')}${mk('mCmp',14,10,'M0,5L7,1L14,5L7,9Z','tc')}${mk('mFlw',9,10,'M1,1L8,5L1,9','tf')}</defs>${lines}${s}<g class="nu">${nums}</g></svg></div>`}
+const classHtml=e=>{const q=FB_FLOW[e.id],nm=Object.fromEntries(fbNodes(e).map(c=>[c.key,c.i]));return `<section><h3>FB クラス図</h3><p class="cap hint">FB の箱をクリックすると、宣言部と ST コードを表示します。</p><p class="dk"><span><svg width="30" height="12"><path d="M0,6H18" stroke="#55637A"/><path d="M18,1L28,6L18,11Z" fill="#fff" stroke="#55637A"/></svg>継承（派生 → 基底）</span><span><svg width="30" height="12"><path d="M12,6H30" stroke="#224B8F"/><path d="M0,6L6,2L12,6L6,10Z" fill="#224B8F"/></svg>内部に持つ</span><span><svg width="30" height="12"><path d="M0,6H28M22,2L28,6L22,10" fill="none" stroke="#0A7F7F" stroke-width="1.6"/></svg>受渡し</span></p>${classSvg(e)}
   <ol class="fl">${q.f.map(f=>`<li><b>${nm[f[0]]} → ${nm[f[1]]}</b>　<code>${f[2]}</code>　${f[3]}</li>`).join('')}</ol><p class="cap">設備の外との受渡し</p><ul class="pl">${q.x.map(t=>`<li>${t}</li>`).join('')}</ul><p class="cap">破線の箱（設備 FB と基底 FB）と受渡しは、全体像を示すための設計例です。</p></section>`};
 
 /* ---- 状態遷移図 ---- 遷移：[元, 先, 折れ線, 条件（行ごと）, x, y, 文字揃え] */
@@ -1890,13 +1904,200 @@ function smSvg(e){const d=(SMD[e.id]||SMD.sync)(e),[ix,iy]=d.pos[d.init],mk=(id,
 const stateHtml=e=>`<section><h3>状態遷移図</h3>${smSvg(e)}<p class="now">現在：<b>${B(()=>eqState(e).jp+'（'+eqState(e).key+'）')}</b>　経過 ${B(()=>f1(SIM.t-(ST[e.id].at||0))+' 秒')}${RANGE[e.id]?'　ライン：'+B(()=>LJ[SIM.line]):''}</p><p class="cap">青い箱が現在の状態、橙の矢印が直前の遷移です。${RANGE[e.id]?'この設備はラインに同期するため、通常の再生では運転状態が続きます。':e.id==='util'?'この試作では常に供給中です。':''}</p></section>`;
 // 現在状態の反映。速い再生でも取りこぼさないよう毎フレーム呼び、変化した時だけ書き換える
 function syncSmd(){const v=panel.querySelector('[data-smd]');if(!v)return;const o=ST[v.dataset.smd],k=(o.from||'')+'>'+o.s;if(v.dataset.cur===k)return;v.dataset.cur=k;
-  v.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.st===o.s));v.querySelectorAll('.tr').forEach(g=>g.classList.toggle('on',g.dataset.tr===k));refresh()}
+  v.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.st===o.s));v.querySelectorAll('.tr').forEach(g=>g.classList.toggle('on',g.dataset.tr===k));panel.querySelectorAll('[data-arm]').forEach(g=>g.classList.toggle('on',g.dataset.arm===o.s));refresh()}
+
+/* =====================================================================
+   7c. FB の ST コード（クラス図の FB をクリックすると表示）
+   仮置きのプロトタイプ用コード。FB 名と変数は fbs() と FB_BASES、状態は SMS と SMD に合わせる
+   ===================================================================== */
+// 書式：in／out／io／v は「名前:型:説明」を1行ずつ。h=CASE の前、c=状態ごとの処理、t=CASE の後、m=メソッド
+const pc=(v,n=1)=>f1(v,n);
+const STB={ // 基底 FB：状態を持たないものは b にメソッドの中身を書く
+  FB_DeviceBase:{r:'すべての FB に共通の運転許可と異常の扱い',in:'bEnable:BOOL:動作の許可',out:'bReady:BOOL:運転できる\nbError:BOOL:異常あり',v:'rCycle:REAL := 0.01:制御周期 s',m:[['Execute','','運転できるかを毎周期まとめる'],['Reset','','異常を解除する']],
+    b:'METHOD Execute\nbReady := bEnable AND NOT bError;\nEND_METHOD\n\nMETHOD Reset\nbError := FALSE;\nEND_METHOD'},
+  FB_PidLoop:{r:'設定値と現在値の差から出力を決める（PI 制御）',in:'rSetpoint:REAL:設定値\nrActual:REAL:現在値\nrKp:REAL := 0.05:比例ゲイン\nrKi:REAL := 0.01:積分ゲイン',out:'rOut:REAL:出力 0.0〜1.0',v:'rErr:REAL:偏差\nrIntegral:REAL:積分値',m:[['CalcPid','','PI 演算を1周期ぶん行う']],
+    b:'METHOD CalcPid\nrErr := rSetpoint - rActual;\nrOut := LIMIT(0.0, rIntegral + rKp * rErr, 1.0);\n// 出力が上下限にある間は積分を止める\nIF rOut > 0.0 AND rOut < 1.0 THEN\n  rIntegral := rIntegral + rKi * rErr * rCycle;\nEND_IF\nEND_METHOD'},
+  FB_AxisBase:{r:'モータ軸に共通の速度と同期の扱い',in:'rTargetSpeed:REAL:目標速度',out:'bInSync:BOOL:目標速度に追従中\nrSpeed:REAL:現在速度',m:[['Move','','軸を1周期ぶん動かす。派生 FB で上書きする']],
+    b:'METHOD Move\nrSpeed := rTargetSpeed;\nbInSync := bReady AND rSpeed > 0.0;\nEND_METHOD'},
+  FB_SequenceBase:{r:'順序動作に共通の工程番号の扱い',out:'nStep:INT:工程番号（0 は待機）',m:[['RunStep','','工程番号を1つ進める']],
+    b:'METHOD RunStep\nIF bReady THEN\n  nStep := nStep + 1;\nEND_IF\nEND_METHOD'},
+  FB_ValveBase:{r:'弁に共通の開閉',out:'bOpen:BOOL:開指令',m:[['Open','','運転できる時だけ開く'],['Close','','閉じる']],
+    b:'METHOD Open\nbOpen := bReady;\nEND_METHOD\n\nMETHOD Close\nbOpen := FALSE;\nEND_METHOD'},
+  FB_SupplyBase:{r:'エアや蒸気の供給機に共通の起動と停止',out:'rOut:REAL:出力 %',v:'bOn:BOOL:起動中',m:[['Start','','運転できる時だけ起動する'],['Stop','','停止して出力を 0 にする']],
+    b:'METHOD Start\nbOn := bReady;\nEND_METHOD\n\nMETHOD Stop\nbOn := FALSE;\nrOut := 0.0;\nEND_METHOD'},
+  FB_JudgeBase:{r:'良否判定に共通の結果の扱い',out:'bOk:BOOL:判定結果',m:[['Judge','BOOL','判定する。派生 FB で上書きする']],
+    b:'METHOD Judge : BOOL\nbOk := bReady;   // 判定の中身は派生 FB で書く\nJudge := bOk;\nEND_METHOD'},
+  FB_TrackBase:{r:'並んだ製品を1つずつ送る処理に共通の個数の扱い',out:'nItem:INT:扱っている個数',m:[['Shift','','並びを1つ送る。派生 FB で上書きする']],
+    b:'METHOD Shift\nIF nItem > 0 THEN\n  nItem := nItem - 1;\nEND_IF\nEND_METHOD'},
+  FB_UnitBase:{r:'すべての設備 FB に共通の入口と報告',out:'eState:INT:現在の状態（値は設備ごとの列挙型）\neLamp:E_Lamp:表示灯の色\nsMessage:STRING:上位システムへ送る状態名',v:'bResetReq:BOOL:リセット要求',m:[['Execute','','設備に共通の処理'],['Reset','','内部 FB の異常をまとめて解除する']],
+    b:"METHOD Execute\nIF bResetReq THEN\n  Reset();\n  bResetReq := FALSE;\nEND_IF\nEND_METHOD\n\nMETHOD Reset\nsMessage := '';\nEND_METHOD"},
+  FB_SyncUnitBase:{x:'FB_UnitBase',r:'ラインに同期する設備 FB に共通の処理',in:'eLineState:E_LineState:ライン全体の状態',out:'bRunning:BOOL:運転中\nbHolding:BOOL:停止要因の解除待ち',m:[['Execute','','下の本体を実行する。FB_UnitBase の Execute を上書き']],
+    h:'SUPER^.Execute();   // 設備に共通の処理',
+    c:{PREP:'bRunning := FALSE;\nbHolding := FALSE;',WAIT:'bRunning := FALSE;   // 動いているが、ボトルはまだない\nbHolding := FALSE;',RUN:'bRunning := eLineState = E_LineState.RUN;   // 加減速中は除く\nbHolding := FALSE;',HOLD:'bRunning := FALSE;\nbHolding := TRUE;'}}};
+const ST_S='eState:E_SyncState:設備の状態',ST_T='eState:E_TankState:設備の状態',ST_U='eState:E_SupplyState:設備の状態',ST_H='eState:E_HandlingState:設備の状態';
+const L_=P.lim;
+const STF={
+  /* ---- 液・ユーティリティ ---- */
+  FB_TankLevel:{in:ST_T+'\nbMonitorOnly:BOOL:TRUE で監視だけ（調合タンク用）',out:'rPumpOut:REAL:移送ポンプの速度 %\nbLowLimit:BOOL:充填停止の下限を下回った\nbEmpty:BOOL:空になった',v:`rLowLimit:REAL := ${pc(P.LLOW)}:充填停止の下限 %\nrEmptyLimit:REAL := ${pc(.5/P.T1*100,2)}:空とみなす液面 %`,
+    c:{WATER:'rPumpOut := 0.0;   // 調合中は移送しない',SYRUP:'rPumpOut := 0.0;',MIX:'rPumpOut := 0.0;',READY:'rPumpOut := 0.0;   // 飲料タンクの要求を待つ',
+      TRANSFER:'IF bMonitorOnly THEN\n  rPumpOut := 0.0;\nELSE\n  CalcPid();   // 液面が下がるほどポンプを速くする\n  rPumpOut := rOut * 100.0;\nEND_IF'},
+    t:'bLowLimit := rActual < rLowLimit;\nbEmpty := rActual < rEmptyLimit;'},
+  FB_BatchBlend:{in:ST_T+'\nsRecipe:STRING:レシピ名\nrActual:REAL:調合タンクの液面 %',out:'sBatchId:STRING:調合バッチ番号\nbValveWater:BOOL:給水弁\nbValveSyrup:BOOL:原液弁\nbAgitator:BOOL:撹拌機\nbWaterDone:BOOL:水量に到達\nbSyrupDone:BOOL:投入量に到達',v:'ePrev:E_TankState:前の周期の状態\nnBatch:INT := 1:バッチの通し番号',m:[['NextBatch','','通し番号を進め、sBatchId を作る']],
+    h:'bValveWater := FALSE;\nbValveSyrup := FALSE;\nbAgitator := FALSE;',
+    c:{WATER:'IF ePrev <> eState THEN\n  NextBatch();   // 給水の始めに新しい番号を付ける\nEND_IF\nbValveWater := TRUE;\nbWaterDone := rActual >= 86.0;',SYRUP:'bValveSyrup := TRUE;\nbAgitator := TRUE;   // 混ぜながら原液を入れる\nbSyrupDone := rActual >= 96.0;',MIX:'bAgitator := TRUE;',READY:'bWaterDone := FALSE;   // 次のバッチに備える\nbSyrupDone := FALSE;',TRANSFER:';   // 弁と撹拌機は止めたまま'},
+    t:'ePrev := eState;'},
+  FB_PumpControl:{in:ST_U+'\nbBlendRequest:BOOL:調合タンクからの給水要求',out:'rPumpOut:REAL:給水ポンプの速度 %\nbValveBlend:BOOL:調合タンク行きの給水弁',
+    c:{STOP:'rPumpOut := 0.0;\nbValveBlend := FALSE;',RUN:'CalcPid();   // 給水圧力を保つ\nrPumpOut := rOut * 100.0;\nbValveBlend := bBlendRequest;'}},
+  FB_Compressor:{in:ST_U+'\nrSetpoint:REAL := 3.5:設定圧力 MPa\nrPressure:REAL:現在の圧力 MPa',out:'bPressureOk:BOOL:圧力が確立した',v:'rGain:REAL := 20.0:出力の補正係数',
+    c:{STOP:'Stop();',RUN:'Start();\nIF bOn THEN\n  rOut := LIMIT(0.0,\n    rOut + rGain * (rSetpoint - rPressure) * rCycle, 100.0);\nEND_IF'},t:'bPressureOk := rPressure >= rSetpoint * 0.95;'},
+  FB_Boiler:{in:ST_U+'\nrTunnelDemand:REAL:トンネル2ゾーンの平均要求 %',out:'rTunnelValve:REAL:トンネル行きの蒸気弁 %',
+    c:{STOP:'Stop();\nrTunnelValve := 0.0;',RUN:'Start();\nrTunnelValve := LIMIT(0.0, rTunnelDemand, 100.0);\nrOut := rTunnelValve;   // 使う量に合わせて燃やす'}},
+  /* ---- 軸・温度・トラッキング（複数の設備で共用） ---- */
+  FB_WheelAxis:{in:ST_S+'\nrMasterPos:LREAL:ライン主軸の位置\nrMasterVel:LREAL:ライン主軸の速度\nnPocket:INT:ホイールのポケット数',out:'rAngle:LREAL:ホイールの角度 °',v:`rPitch:LREAL := ${P.PITCH}:ボトル間隔\nrCirc:LREAL:1回転ぶんの長さ`,m:[['Move','','主軸の位置から角度と回転数を求める。上書き']],
+    h:'rCirc := rPitch * nPocket;',
+    c:{PREP:'bInSync := FALSE;   // 主軸につながず待つ\nrSpeed := 0.0;',WAIT:'Move();   // 空のまま主軸に同期して回る',RUN:'Move();   // 主軸に同期して回る',HOLD:'Move();   // 主軸の減速に合わせて止まる'},
+    t:'// Move の中身\n//   rAngle  := LMOD(rMasterPos, rCirc) / rCirc * 360.0\n//   rSpeed  := rMasterVel / rCirc * 60.0   (rpm)\n//   bInSync := rMasterVel > 0.0'},
+  FB_ChainAxis:{in:ST_S+'\nrMasterPos:LREAL:ライン主軸の位置\nrMasterVel:LREAL:ライン主軸の速度',out:'rPosition:LREAL:チェーンの位置\nbRotate:BOOL:プリフォームの自転',m:[['Move','','主軸の位置と速度に追従する。上書き']],
+    c:{PREP:'bRotate := FALSE;\nbInSync := FALSE;\nrSpeed := 0.0;',WAIT:'Move();   // 空のまま送る\nbRotate := TRUE;',RUN:'Move();\nbRotate := TRUE;   // 自転させてむらなく温める',HOLD:'Move();   // 主軸の減速に合わせて止まる\nbRotate := TRUE;   // 片側だけ熱くならないよう自転は続ける'},
+    t:'rPosition := rMasterPos;'},
+  FB_HeatZone:{in:ST_S+'\nrTolerance:REAL := 5.0:許容差 ℃',out:'rHeaterOut:REAL:ヒータ出力 %（加熱で使う）\nrSteamValve:REAL:蒸気弁 %（ラベラーで使う）\nbInRange:BOOL:許容差に入った',
+    c:{PREP:'CalcPid();   // 設定温度まで温める',WAIT:'CalcPid();   // 温度を保って待つ',RUN:'CalcPid();   // 通過する製品が奪う熱を補う',HOLD:'CalcPid();   // すぐ再開できるよう温度を保つ'},
+    t:'rHeaterOut := rOut * 100.0;\nrSteamValve := rOut * 100.0;\nbInRange := ABS(rSetpoint - rActual) < rTolerance;'},
+  FB_ProductTrack:{in:ST_S+'\nbEntry:BOOL:入口センサ\nbShift:BOOL:1ピッチ進んだ\nstData:ST_ProcessData:この工程の結果（ロット、充填量など）',out:'sBottleId:STRING:先頭のボトル番号\nnInMachine:INT:設備内の本数\nbPresent:BOOL:設備内にボトルがある',io:'aBottle:ARRAY[1..32] OF ST_Bottle:設備内のボトルのデータ（1 が先頭）',m:[['Shift','','データを1つ送り、入口センサ ON なら最後尾に加える。上書き']],
+    c:{PREP:';   // データは動かさない',WAIT:'IF bShift THEN\n  Shift();   // 最初のボトルを受け入れる\nEND_IF',RUN:'aBottle[1].stData := stData;   // 工程の結果を記録する\nIF bShift THEN\n  Shift();   // 位置とデータを一緒に送る\nEND_IF',HOLD:';   // 止まっている間はデータも止める'},
+    t:'nInMachine := nItem;\nbPresent := nItem > 0;\nsBottleId := aBottle[1].sId;'},
+  /* ---- ボトル成形・洗浄・充填 ---- */
+  FB_PreformFeed:{in:ST_S+'\nrMasterPos:LREAL:ライン主軸の位置',out:'nFed:DINT:切り出した本数\nsPreformLot:STRING:プリフォームのロット\nbGate:BOOL:切出し指令',v:`rPitch:LREAL := ${P.PITCH}:ボトル間隔\nrLastPos:LREAL:前に切り出した位置`,m:[['MakeLot','STRING','本数からロット番号を作る（400本ごと）']],
+    h:'bGate := FALSE;',
+    c:{PREP:'rLastPos := rMasterPos;   // 切出し位置の基準を取る',WAIT:'rLastPos := rMasterPos;',RUN:'IF rMasterPos - rLastPos >= rPitch THEN\n  bGate := TRUE;   // 1ピッチに1本\n  rLastPos := rLastPos + rPitch;\n  nFed := nFed + 1;\n  sPreformLot := MakeLot(nFed);\nEND_IF',HOLD:';   // 切出しを止める。位置の基準は残す'}},
+  FB_BlowMold:{in:ST_S+'\nrAngle:LREAL:この金型の角度 °（入口 0〜出口 180）\nbPresent:BOOL:プリフォームあり\nrPressure:REAL:高圧エアの圧力 MPa',out:'bClamp:BOOL:型締め\nbStretch:BOOL:延伸ロッド\nbBlow:BOOL:ブロー弁\nbExhaust:BOOL:排気弁',io:'nMoldClosed:INT:閉じている金型の数（全金型で共用）\nnBlowing:INT:ブロー中の金型の数（全金型で共用）',v:'rMinPressure:REAL := 3.0:ブローできる最低圧力 MPa',
+    c:{PREP:'bClamp := FALSE;   // 型を開いて待つ\nbStretch := FALSE;\nbBlow := FALSE;\nbExhaust := FALSE;\nnStep := 0;',WAIT:'bClamp := FALSE;   // プリフォームが来るまで型を開けておく\nbExhaust := FALSE;\nnStep := 0;',
+      RUN:'bClamp := bPresent AND rAngle >= 9.0 AND rAngle < 162.0;\nbStretch := bClamp AND rAngle >= 20.0 AND rAngle < 126.0;\nbBlow := bClamp AND rPressure >= rMinPressure\n         AND rAngle >= 32.0 AND rAngle < 126.0;\nbExhaust := bClamp AND rAngle >= 126.0;\nIF bExhaust THEN nStep := 4;\nELSIF bBlow THEN nStep := 3;\nELSIF bStretch THEN nStep := 2;\nELSIF bClamp THEN nStep := 1;\nELSE nStep := 0;\nEND_IF',HOLD:';   // 型とエアは今の状態を保つ'},
+    t:'IF bClamp THEN nMoldClosed := nMoldClosed + 1; END_IF\nIF bBlow THEN nBlowing := nBlowing + 1; END_IF'},
+  FB_RinseValve:{in:ST_S+'\nrAngle:LREAL:このノズルの角度 °（入口 0〜出口 180）\nbPresent:BOOL:ボトルあり',io:'nOpen:INT:開いているノズルの数（全ノズルで共用）',
+    c:{PREP:'Close();',WAIT:'Close();   // ボトルがない間は水を出さない',RUN:'// ボトルが逆さになっている区間だけ開く\nIF bPresent AND rAngle >= 43.0 AND rAngle < 112.0 THEN\n  Open();\nELSE\n  Close();\nEND_IF',HOLD:'Close();   // 止まっている間は水を止める'},
+    t:'IF bOpen THEN nOpen := nOpen + 1; END_IF'},
+  FB_Filler:{in:ST_S+`\nrAngle:LREAL:ホイールの角度 °\nrTankLevel:REAL:飲料タンクの液面 %\nrTarget:REAL := ${pc(P.FILL)}:充填量の目標 mL\nrVolume:REAL:出口のバルブの積算流量 mL\naOpen:ARRAY[1..20] OF BOOL:各バルブの開状態\naFlow:ARRAY[1..20] OF REAL:各バルブの流量 mL/s`,out:'bTankOk:BOOL:液面による運転許可\naEnable:ARRAY[1..20] OF BOOL:各バルブの充填許可\nnValveOpen:INT:開いているバルブの数\nrTotalFlow:REAL:合計流量 L/s\nrLastVolume:REAL:直近の充填量 mL',v:`rLowLimit:REAL := ${pc(P.LLOW)}:充填停止の下限 %\nrPocket:LREAL:バルブの角度 °\ni:INT:繰返し用`,
+    h:'bTankOk := rTankLevel >= rLowLimit;',
+    c:{PREP:'FOR i := 1 TO 20 DO\n  aEnable[i] := FALSE;\nEND_FOR',WAIT:'FOR i := 1 TO 20 DO\n  aEnable[i] := FALSE;   // ボトルが来るまで開けない\nEND_FOR',RUN:'FOR i := 1 TO 20 DO\n  rPocket := LMOD(rAngle + (i - 1) * 18.0, 360.0);\n  aEnable[i] := rPocket >= 22.0 AND rPocket < 158.0;\nEND_FOR\nrLastVolume := rVolume;',HOLD:';   // 許可は変えない。開いているバルブは目標量まで入れる'},
+    t:'nValveOpen := 0;\nrTotalFlow := 0.0;\nFOR i := 1 TO 20 DO\n  IF aOpen[i] THEN\n    nValveOpen := nValveOpen + 1;\n    rTotalFlow := rTotalFlow + aFlow[i] / 1000.0;\n  END_IF\nEND_FOR'},
+  FB_FillValve:{in:ST_S+'\nbPresent:BOOL:ボトルあり\nrTarget:REAL:充填量の目標 mL\nrFlow:REAL:流量 mL/s',out:'rVolume:REAL:積算流量 mL',v:'bEnableOld:BOOL:前の周期の許可',
+    h:'IF bEnable AND NOT bEnableOld THEN\n  rVolume := 0.0;   // 充填区間に入ったら積算をやり直す\nEND_IF\nbEnableOld := bEnable;',
+    c:{PREP:'Close();',WAIT:'Close();',RUN:'IF bEnable AND bPresent AND rVolume < rTarget THEN\n  Open();\nELSE\n  Close();   // 目標量に達したら閉じる\nEND_IF',HOLD:'IF rVolume >= rTarget THEN\n  Close();   // 途中のボトルは目標量まで入れて閉じる\nEND_IF'},
+    t:'IF bOpen THEN\n  rVolume := rVolume + rFlow * rCycle;\nEND_IF'},
+  FB_Capper:{in:ST_S+'\nrAngle:LREAL:ホイールの角度 °\nbChuteFull:BOOL:シュートにキャップあり\nrTorqueSet:REAL := 1.70:締付トルクの設定 N·m\nrTorqueActual:REAL:出口ヘッドの締付トルク N·m',out:'aHeadDown:ARRAY[1..10] OF BOOL:各ヘッドの下降指令\nnHeadDown:INT:下降中のヘッド数\nrTorqueLimit:REAL:ヘッドに渡すトルク制限 N·m\nrTorqueLast:REAL:直近の締付トルク N·m',v:'rPocket:LREAL:ヘッドの角度 °\ni:INT:繰返し用',
+    h:'nHeadDown := 0;',
+    c:{PREP:'FOR i := 1 TO 10 DO\n  aHeadDown[i] := FALSE;   // 全ヘッドを上げる\nEND_FOR',WAIT:'FOR i := 1 TO 10 DO\n  aHeadDown[i] := FALSE;\nEND_FOR',RUN:'rTorqueLimit := rTorqueSet;\nFOR i := 1 TO 10 DO\n  rPocket := LMOD(rAngle + (i - 1) * 36.0, 360.0);\n  aHeadDown[i] := bChuteFull AND rPocket >= 72.0 AND rPocket < 153.0;\n  IF aHeadDown[i] AND rPocket >= 150.0 THEN\n    rTorqueLast := rTorqueActual;   // 締め終わりの値を残す\n  END_IF\nEND_FOR',HOLD:';   // ヘッドの位置とトルク制限を保つ'},
+    t:'FOR i := 1 TO 10 DO\n  IF aHeadDown[i] THEN nHeadDown := nHeadDown + 1; END_IF\nEND_FOR'},
+  FB_CapFeed:{in:ST_S+'\nbLevelHigh:BOOL:シュート上部のセンサ\nnUsed:DINT:使ったキャップの数',out:'bChuteFull:BOOL:シュート満杯\nbFeedOn:BOOL:キャップ供給モータ\nsCapLot:STRING:キャップのロット',m:[['MakeLot','STRING','使用数からロット番号を作る（600個ごと）']],
+    h:'bChuteFull := bLevelHigh;',
+    c:{PREP:'bFeedOn := NOT bChuteFull;   // 運転前に満杯にする',WAIT:'bFeedOn := NOT bChuteFull;',RUN:'bFeedOn := NOT bChuteFull;   // 減ったぶんだけ補給する\nsCapLot := MakeLot(nUsed);',HOLD:'bFeedOn := FALSE;'}},
+  /* ---- 仕上げ・梱包 ---- */
+  FB_Labeler:{in:ST_S+'\nbBottleAt:BOOL:貼付位置にボトルあり\nbMark:BOOL:ラベルマークのセンサ',out:'bLabelFeed:BOOL:ラベル送り\nbCut:BOOL:カッター\nnApplied:DINT:貼った枚数\nsLabelLot:STRING:ラベルのロット',v:'bAtOld:BOOL:前の周期の bBottleAt',m:[['MakeLot','STRING','枚数からロット番号を作る（500枚ごと）']],
+    h:'bCut := FALSE;',
+    c:{PREP:'bLabelFeed := NOT bMark;   // ラベルの先頭をマークに合わせる',WAIT:'bLabelFeed := FALSE;',RUN:'bLabelFeed := NOT bMark;   // 次の1枚を送っておく\nIF bBottleAt AND NOT bAtOld THEN\n  bCut := TRUE;   // 切ってかぶせる\n  bLabelFeed := TRUE;\n  nApplied := nApplied + 1;\n  sLabelLot := MakeLot(nApplied);\nEND_IF',HOLD:'bLabelFeed := FALSE;   // ラベルを切らずに止める'},
+    t:'bAtOld := bBottleAt;'},
+  FB_InspectJudge:{in:ST_S+'\nbTrigger:BOOL:検査位置に来た（1周期だけ ON）\nsBottleId:STRING:検査するボトル',out:'sLastId:STRING:直近のボトル番号\nbLastOk:BOOL:直近の判定\nsReason:STRING:不良理由',io:'stBottle:ST_Bottle:検査するボトルのデータ',m:[['Judge','BOOL','3項目がすべて合格なら TRUE。上書き']],
+    c:{PREP:';   // カメラと秤の準備を待つ',WAIT:';   // ボトルを待つ',RUN:`IF bTrigger THEN\n  sReason := '';\n  IF stBottle.rVolume < ${pc(L_.fill[0])} OR stBottle.rVolume > ${pc(L_.fill[1])} THEN\n    sReason := CONCAT(sReason, '充填量外れ ');\n  END_IF\n  IF stBottle.rTorque < ${pc(L_.torque[0])} OR stBottle.rTorque > ${pc(L_.torque[1])} THEN\n    sReason := CONCAT(sReason, 'キャップ締付不良 ');\n  END_IF\n  IF ABS(stBottle.rLabelPos) > ${pc(L_.label)} THEN\n    sReason := CONCAT(sReason, 'ラベル位置ずれ ');\n  END_IF\n  bLastOk := Judge();\n  sLastId := sBottleId;\n  stBottle.bOk := bLastOk;   // ボトルのデータに残す\nEND_IF`,HOLD:';   // 直近の結果を保つ'}},
+  FB_Selector:{in:ST_S+'\nbShift:BOOL:1ピッチ進んだ（1周期だけ ON）\nbLastOk:BOOL:検査位置のボトルの判定',out:'bPush:BOOL:プッシャの押出し指令\nnInShift:INT:選別位置へ送っている本数\nnReject:INT:押出し待ちの本数\nnRejected:DINT:押し出した本数',io:'aShift:ARRAY[1..4] OF INT:選別までの列（0 空、1 良品、2 不良）',v:'i:INT:繰返し用',m:[['Shift','','aShift を1つずつ後ろへ送る。上書き']],
+    h:'bPush := FALSE;',
+    c:{PREP:';   // プッシャは戻したまま',WAIT:';   // 送るボトルがない',RUN:'IF bShift THEN\n  bPush := aShift[4] = 2;   // 不良だけを押し出す\n  IF bPush THEN\n    nRejected := nRejected + 1;\n  END_IF\n  Shift();\n  aShift[1] := SEL(bLastOk, 2, 1);\nEND_IF',HOLD:';   // 列を保つので、再開しても結果がずれない'},
+    t:'nInShift := 0;\nnReject := 0;\nFOR i := 1 TO 4 DO\n  IF aShift[i] > 0 THEN nInShift := nInShift + 1; END_IF\n  IF aShift[i] = 2 THEN nReject := nReject + 1; END_IF\nEND_FOR'},
+  FB_CaseGroup:{in:ST_H+'\nbBottleIn:BOOL:良品が1本届いた（1周期だけ ON）\nbGrip:BOOL:ヘッドが把持中',out:'nCount:INT:そろえている本数\nbGroupReady:BOOL:12本の組ができた',m:[['Collect','','届いた良品を数え、12本で1組にする']],
+    c:{WAIT:'Collect();   // 12本そろうのを待つ',PICK:'Collect();\nIF bGrip THEN\n  bGroupReady := FALSE;   // つかんだので整列場所を空ける\nEND_IF',MOVE:'Collect();   // 移載中も次の組をそろえる',PLACE:'Collect();',FULL:'Collect();   // 下流が詰まっても12本まではためる',RETURN:'Collect();'},
+    t:`// Collect の中身\n//   届いたら nCount を 1 増やす\n//   nCount = ${P.CASE} かつ bGroupReady = FALSE なら\n//   bGroupReady := TRUE、nCount := 0`},
+  FB_PickPlace:{in:ST_H+'\naTargetPos:ARRAY[1..3] OF LREAL:置く位置 X, Y, Z\nstTime:ST_HandlingTime:動作ごとの時間',out:'bGrip:BOOL:把持\nbDone:BOOL:今の動作が完了\nrProgress:REAL:動作の進み 0.0〜1.0',v:'ePrev:E_HandlingState:前の周期の状態\naPickPos:ARRAY[1..3] OF LREAL:つかむ位置\naHomePos:ARRAY[1..3] OF LREAL:原位置',m:[['MoveTo','','指定した位置へ指定時間で動かし、rProgress と bDone を更新する']],
+    h:'IF eState <> ePrev THEN\n  rProgress := 0.0;   // 状態が変わったら新しい動作を始める\n  bDone := FALSE;\n  ePrev := eState;\nEND_IF',
+    c:{WAIT:'rSpeed := 0.0;   // 原位置で待つ',PICK:'MoveTo(aPickPos, stTime.tPick);   // 下降して戻る\nIF rProgress >= 0.5 THEN\n  bGrip := TRUE;   // 下降端でつかむ\nEND_IF',MOVE:'MoveTo(aTargetPos, stTime.tMove);',PLACE:'MoveTo(aTargetPos, stTime.tPlace);   // 下降して戻る\nIF rProgress >= 0.5 THEN\n  bGrip := FALSE;   // 下降端で放す\nEND_IF',FULL:'rSpeed := 0.0;   // ケース詰めだけで使う。下流の空きを待つ',RETURN:'MoveTo(aHomePos, stTime.tReturn);',CHANGE:'rSpeed := 0.0;   // パレット積みだけで使う。交換を待つ'}},
+  FB_CaseCheck:{in:ST_H+'\nbTrigger:BOOL:秤にケースが載った（1周期だけ ON）\nrWeight:REAL:ケースの重量 kg\nsCaseId:STRING:秤の上のケース番号',out:'sLastCase:STRING:直近のケース番号\nnBottle:INT:重量から求めた本数\nbPending:BOOL:重量検査を待つケースがある',v:'rBox:REAL := 0.32:空ケースの重量 kg\nrBottle:REAL := 0.526:ボトル1本の重量 kg',m:[['Judge','BOOL',`本数が ${P.CASE} なら TRUE。上書き`]],
+    c:{WAIT:';   // 秤の判定だけを続ける',PICK:';',MOVE:';',PLACE:';',FULL:';   // 搬送が詰まっていても判定は続ける',RETURN:'bPending := TRUE;   // 送り出したケースの検査を待つ'},
+    t:'// 秤はヘッドの動きと関係なく働く\nIF bTrigger THEN\n  nBottle := REAL_TO_INT((rWeight - rBox) / rBottle);\n  bOk := Judge();\n  sLastCase := sCaseId;\n  bPending := FALSE;\nEND_IF'},
+  FB_Palletize:{in:ST_H+'\nbGrip:BOOL:ヘッドが把持中',out:'sPalletId:STRING:パレット番号\nnOnPallet:INT:積んだケース数\nnPalletDone:DINT:払い出したパレット数\naTargetPos:ARRAY[1..3] OF LREAL:積む位置 X, Y, Z\nbPalletOut:BOOL:パレットの払い出し指令',v:'aPitch:ARRAY[1..3] OF LREAL:ケースの間隔 X, Y, Z\nbGripOld:BOOL:前の周期の把持',m:[['MakeId','STRING','払い出し数からパレット番号を作る']],
+    c:{WAIT:'bPalletOut := FALSE;',PICK:'// 1段6個（3列 x 2行）を2段。次に積む位置を計算する\naTargetPos[1] := (nOnPallet MOD 3) * aPitch[1];\naTargetPos[2] := (nOnPallet / 6) * aPitch[2];\naTargetPos[3] := ((nOnPallet / 3) MOD 2) * aPitch[3];',MOVE:';   // 積む位置を変えない',PLACE:'IF bGripOld AND NOT bGrip THEN\n  nOnPallet := nOnPallet + 1;   // 放した時に数える\nEND_IF',RETURN:';   // 満載かどうかは状態機械が判断する',CHANGE:'IF NOT bPalletOut THEN\n  bPalletOut := TRUE;   // 払い出しは1回だけ\n  nPalletDone := nPalletDone + 1;\n  nOnPallet := 0;\n  sPalletId := MakeId(nPalletDone + 1);\nEND_IF'},
+    t:'bGripOld := bGrip;'}};
+/* ---- 状態機械 FB ---- 遷移は状態遷移図（SMD）と同じ。設備ごとに条件の変数が違う */
+const PREP_IN={pre:['bHopperOk','ホッパに残量あり'],heat:['bAllInRange','全ゾーンが設定温度'],blow:['bAirOk','エア圧力が確立'],rinse:['bWaterOk','洗浄水圧が確立'],fill:['bTankOk','飲料タンク液面が下限以上'],cap:['bCapOk','キャップあり'],label:['bAllInRange','トンネルが設定温度'],insp:['bSensorOk','カメラと秤が準備完了']};
+const enumOf=id=>RANGE[id]?'E_SyncState':id==='tank'?'E_TankState':id==='util'?'E_SupplyState':'E_HandlingState';
+const goTo=(id,c,s,i='')=>`${i}IF ${c} THEN\n${i}  SetState(${enumOf(id)}.${s});\n${i}END_IF`;
+const goTo2=(id,c1,s1,c2,s2,i='')=>`${i}IF ${c1} THEN\n${i}  SetState(${enumOf(id)}.${s1});\n${i}ELSIF ${c2} THEN\n${i}  SetState(${enumOf(id)}.${s2});\n${i}END_IF`;
+const goEl=(id,c,d,s1,s2)=>`IF ${c} THEN\n  IF ${d} THEN\n    SetState(${enumOf(id)}.${s1});\n  ELSE\n    SetState(${enumOf(id)}.${s2});\n  END_IF\nEND_IF`;
+function smDef(id){const init=(SMD[id]||SMD.sync)(EQM[id]).init,d={in:'',v:'tInState:TIME:今の状態の経過時間\ntCycle:TIME := T#10MS:制御周期',out:`eState:${enumOf(id)} := ${enumOf(id)}.${init}:現在の状態`,m:[['Execute','','上位から呼ぶ入口。本体を1回実行する'],['Reset','',`最初の状態（${SMS[id][init][0]}）に戻す`],['SetState','','状態を切り替え、経過時間を 0 に戻す']],h:'tInState := tInState + tCycle;'};
+  if(RANGE[id]){const [n,j]=PREP_IN[id];d.in=`eLineState:E_LineState:ライン全体の状態\n${n}:BOOL:${j}\nbPresent:BOOL:設備内にボトルがある`;d.v+='\nbStop:BOOL:停止要因あり';
+    d.h+=`\nbStop := eLineState = E_LineState.DECEL OR eLineState = E_LineState.HOLD${id==='fill'?'\n         OR NOT bTankOk':''};`;
+    d.c={PREP:goTo(id,n,'WAIT'),WAIT:goTo2(id,'bStop','HOLD','bPresent','RUN'),RUN:goTo2(id,'bStop','HOLD','NOT bPresent','WAIT'),HOLD:goEl(id,'NOT bStop','bPresent','RUN','WAIT')}}
+  else if(id==='tank'){d.in='bWaterDone:BOOL:水量に到達\nbSyrupDone:BOOL:投入量に到達\nbRequest:BOOL:飲料タンクが要求\nbEmpty:BOOL:調合タンクが空';
+    d.c={WATER:goTo(id,'bWaterDone','SYRUP'),SYRUP:goTo(id,'bSyrupDone','MIX'),MIX:goTo(id,'tInState > T#8S','READY'),READY:goTo(id,'tInState > T#600MS AND bRequest','TRANSFER'),TRANSFER:goTo(id,'bEmpty','WATER')}}
+  else if(id==='util'){d.in='bStartCmd:BOOL:起動指令\nbStopCmd:BOOL:停止指令';d.c={STOP:goTo(id,'bStartCmd AND NOT bStopCmd','RUN'),RUN:goTo(id,'bStopCmd','STOP')}}
+  else if(id==='case'){d.in='bGroupReady:BOOL:12本の組ができた\nbBoxReady:BOOL:空ケースが位置に着いた\nbDone:BOOL:ヘッドの動作が完了\nbConvFree:BOOL:ケース搬送に空きあり';
+    d.c={WAIT:goTo(id,'bGroupReady AND bBoxReady','PICK'),PICK:goTo(id,'bDone','MOVE'),MOVE:goTo(id,'bDone','PLACE'),PLACE:goEl(id,'bDone','bConvFree','RETURN','FULL'),FULL:goTo(id,'bConvFree','RETURN'),RETURN:goTo(id,'bDone','WAIT')}}
+  else{d.in='bCaseArrived:BOOL:合格ケースが到着\nbDone:BOOL:ヘッドの動作が完了\nnOnPallet:INT:積んだケース数\nbNewPallet:BOOL:空パレットが到着';
+    d.c={WAIT:goTo(id,'bCaseArrived','PICK'),PICK:goTo(id,'bDone','MOVE'),MOVE:goTo(id,'bDone','PLACE'),PLACE:goTo(id,'bDone','RETURN'),RETURN:goEl(id,'bDone',`nOnPallet >= ${P.PAL}`,'CHANGE','WAIT'),CHANGE:goTo(id,'bNewPallet','WAIT')}}
+  return d}
+/* ---- 設備 FB ---- 内部 FB の呼び出し。受渡しは FB_FLOW と同じ。センサ入力などの引数は省く */
+const each=(n,s)=>`FOR i := 1 TO ${n} DO\n${s.split('\n').map(l=>'  '+l).join('\n')}\nEND_FOR`;
+const allIn=(n,f)=>'bAllInRange := TRUE;\n'+each(n,`bAllInRange := bAllInRange AND ${f}[i].bInRange;`);
+const syncCall=(n,a)=>`fb${n}State(eLineState := eLineState, bPresent := fbTrack.bPresent${a?',\n  '+a:''});\neState := fb${n}State.eState;`,EN='bEnable := TRUE, eState := eState';
+const trk=`fbTrack(${EN},\n  stData := stData, aBottle := aBottle);`,angle=n=>`rAngle := LMOD(fbWheel.rAngle + (i - 1) * 360.0 / ${n}, 360.0)`;
+const UNITW={
+  tank:`fbTankState(bWaterDone := fbBlend.bWaterDone,\n  bSyrupDone := fbBlend.bSyrupDone,\n  bRequest := fbBeverageLevel.rActual < ${pc(P.LSET+5)},\n  bEmpty := fbBlendLevel.bEmpty);\neState := fbTankState.eState;\nfbBeverageLevel(${EN},\n  bMonitorOnly := FALSE, rSetpoint := ${pc(P.LSET)});\nfbBlendLevel(${EN}, bMonitorOnly := TRUE);\nfbBlend(${EN},\n  rActual := fbBlendLevel.rActual);`,
+  util:`fbUtilState();\neState := fbUtilState.eState;\nfbWaterPump(${EN}, rSetpoint := 0.40);\nfbAir(${EN}, rSetpoint := 3.5);\nfbSteam(${EN});`,
+  pre:`${syncCall('Pre')}\nfbFeed(${EN});\nstData.sPreformLot := fbFeed.sPreformLot;\n${trk}`,
+  heat:`${allIn(4,'fbZone')}\n${syncCall('Heat','bAllInRange := bAllInRange')}\n${each(4,`fbZone[i](${EN});`)}\nfbChain(${EN});\nstData.rPosition := fbChain.rPosition;\n${trk}`,
+  blow:`${syncCall('Blow')}\nfbWheel(${EN}, nPocket := 14);\nnMoldClosed := 0;\nnBlowing := 0;\n${each(14,`fbMold[i](${EN},\n  ${angle(14)},\n  bPresent := fbTrack.bPresent,\n  nMoldClosed := nMoldClosed, nBlowing := nBlowing);`)}\n${trk}`,
+  rinse:`${syncCall('Rinse')}\nfbWheel(${EN}, nPocket := 14);\nnOpen := 0;\n${each(14,`fbNozzle[i](${EN},\n  ${angle(14)},\n  bPresent := fbTrack.bPresent, nOpen := nOpen);`)}\n${trk}`,
+  fill:`${syncCall('Fill','bTankOk := fbFiller.bTankOk')}\nfbWheel(${EN}, nPocket := 20);\nfbFiller(${EN}, rAngle := fbWheel.rAngle,\n  rVolume := fbValve[nOut].rVolume);\n${each(20,`fbValve[i](bEnable := fbFiller.aEnable[i], eState := eState,\n  bPresent := fbTrack.bPresent, rTarget := fbFiller.rTarget);`)}\nstData.rVolume := fbValve[nOut].rVolume;\n${trk}`,
+  cap:`${syncCall('Cap','bCapOk := fbCapFeed.bChuteFull')}\nfbWheel(${EN}, nPocket := 10);\nfbCapFeed(${EN});\nfbCapper(${EN}, rAngle := fbWheel.rAngle,\n  bChuteFull := fbCapFeed.bChuteFull);\nstData.rTorque := fbCapper.rTorqueLast;\nstData.sCapLot := fbCapFeed.sCapLot;\n${trk}`,
+  label:`${allIn(2,'fbTunnel')}\n${syncCall('Label','bAllInRange := bAllInRange')}\nfbLabeler(${EN});\n${each(2,`fbTunnel[i](${EN});`)}\nstData.sLabelLot := fbLabeler.sLabelLot;\n${trk}`,
+  insp:`${syncCall('Insp')}\nfbJudge(${EN},\n  sBottleId := fbTrack.sBottleId, stBottle := aBottle[1]);\nfbSelector(${EN},\n  bLastOk := fbJudge.bLastOk, aShift := aShift);\nstData.sReason := fbJudge.sReason;\n${trk}`,
+  case:`fbCaseState(bGroupReady := fbGroup.bGroupReady, bDone := fbHead.bDone);\neState := fbCaseState.eState;\nfbHead(${EN});\nfbGroup(${EN}, bGrip := fbHead.bGrip);\nfbWeight(${EN});`,
+  pallet:`fbPalletState(bDone := fbGantry.bDone,\n  nOnPallet := fbPallet.nOnPallet);\neState := fbPalletState.eState;\nfbPallet(${EN}, bGrip := fbGantry.bGrip);\nfbGantry(${EN},\n  aTargetPos := fbPallet.aTargetPos);`};
+const UNITV={stData:'ST_ProcessData:この工程の結果',aBottle:'ARRAY[1..32] OF ST_Bottle:設備内のボトルのデータ',aShift:'ARRAY[1..4] OF INT:選別待ちの列',nMoldClosed:'INT:閉じている金型の数',nBlowing:'INT:ブロー中の金型の数',nOpen:'INT:開いているノズルの数',nOut:'INT := 1:出口に来たバルブの番号',bAllInRange:'BOOL:全ゾーンの温度到達',i:'INT:繰返し用'};
+function unitDef(e){const w=UNITW[e.id],v=fbNodes(e).map(n=>{const m=/\[(1\.\.\d+)\]/.exec(n.i);return`${n.i.replace(/\[.*/,'')}:${m?`ARRAY[${m[1]}] OF `:''}${n.t}:`});
+  for(const k in UNITV)if(new RegExp('(^|[^.\\w])'+k+'\\b','m').test(w))v.push(k+':'+UNITV[k]);
+  const c={};for(const k in SMS[e.id]){const run=!['STOP','PREP','WAIT','HOLD','FULL','CHANGE'].includes(k);c[k]=`eLamp := E_Lamp.${run?'GREEN':'YELLOW'};\nsMessage := '${SMS[e.id][k][0]}';`}
+  return{v:v.join('\n'),h:'// 内部の FB を順に呼ぶ（センサ入力などの引数は省略）\n'+w+'\n// 状態を表示灯と上位システムへ知らせる',c,m:[['Execute','','上位から呼ぶ入口。本体を1回実行する。上書き']]}}
+// クラス図の箱1つぶんの定義をまとめる。k は箱の番号代わりの「型|実体名」
+function stDef(e,k){const [t,i]=k.split('|'),n=fbNodes(e).find(o=>o.t===t&&o.i===i),u='FB_'+UNIT[e.id]+'Unit';
+  if(t==='FB_StateMachine')return{t,i,d:smDef(e.id),x:null,r:fbs(e)[0].role};
+  if(n){const f=fbs(e).find(f=>f.t===t&&(f.i===i||f.i.split('[')[0]===i.split('[')[0]));return{t,i,d:STF[t],x:FB_EXT[t],r:f.role}}
+  if(t===u)return{t,i:e.name,d:unitDef(e),x:RANGE[e.id]?'FB_SyncUnitBase':'FB_UnitBase',r:`${e.name}の内部 FB をまとめて動かす`,unit:1};
+  const d=STB[t];return d?{t,i:'',d,x:d.x||(FB_BASES[t]||[])[0]||null,r:d.r,abs:1}:null}
+const baseChain=x=>{const a=[];while(x){a.push(x);x=STB[x].x||(FB_BASES[x]||[])[0]}return a};
+const row=s=>{const a=s.split(':');return[a[0],a.slice(1,-1).join(':'),a[a.length-1]]};
+function declText(o){const sec=(h,s)=>s?`${h}\n${s.split('\n').map(l=>{const [n,ty,c]=row(l);return`  ${n} : ${ty};${c?'   // '+c:''}`}).join('\n')}\nEND_VAR\n`:'';
+  const inh=baseChain(o.x).map(b=>{const d=STB[b],a=[['VAR_INPUT',d.in],['VAR_OUTPUT',d.out]].filter(q=>q[1]).map(q=>`${q[0]} ${q[1].split('\n').map(l=>row(l)[0]).join(', ')}`);return`//   ${b}：${a.join('、')}`});
+  return`FUNCTION_BLOCK ${o.abs?'ABSTRACT ':''}${o.t}${o.x?' EXTENDS '+o.x:''}\n${sec('VAR_INPUT',o.d.in)}${sec('VAR_OUTPUT',o.d.out)}${sec('VAR_IN_OUT',o.d.io)}${sec('VAR',o.d.v)}${inh.length?'// 基底から引き継ぐ変数\n'+inh.join('\n'):''}`.trimEnd()}
+// 簡易な色分け：コメント、文字列、キーワード、数値
+const ST_KW=/(\/\/.*)|('[^']*')|\b(FUNCTION_BLOCK|ABSTRACT|EXTENDS|END_VAR|VAR_INPUT|VAR_OUTPUT|VAR_IN_OUT|VAR|METHOD|END_METHOD|IF|THEN|ELSIF|ELSE|END_IF|CASE|OF|END_CASE|FOR|TO|DO|END_FOR|AND|OR|NOT|MOD|TRUE|FALSE|SUPER|ARRAY)\b|\b(BOOL|INT|DINT|REAL|LREAL|STRING|TIME)\b|(\bT#\w+|\b\d+(?:\.\d+)?\b)/g;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hiSt(s){let o='',p=0;for(const m of s.matchAll(ST_KW)){o+=esc(s.slice(p,m.index))+`<i class="${m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'y':'n'}">${esc(m[0])}</i>`;p=m.index+m[0].length}return o+esc(s.slice(p))}
+const stLines=(s,n,ind='')=>s.split('\n').map((l,j)=>`<span class="ln" data-n="${n+j}">${hiSt(l&&ind+l)||' '}</span>`).join('');
+function bodyHtml(e,o){const d=o.d;if(d.b)return`<div class="code">${stLines(d.b,1)}</div>`;
+  let n=1,h='';const put=(s,ind)=>{h+=stLines(s,n,ind);n+=s.split('\n').length};
+  if(o.unit)put('SUPER^.Execute();   // 基底の共通処理');else if(o.x&&!o.abs)put('Execute();   // 基底の共通処理');if(d.h)put(d.h);put('');put('CASE eState OF');
+  const en=o.abs?'E_SyncState':enumOf(e.id),nm=k=>(SMS[e.id][k]||SMS[k==='CHANGE'?'pallet':'case'][k])[0];
+  for(const k in d.c){h+=`<div class="arm" data-arm="${k}">`;put(`${en}.${k}:   // ${nm(k)}`,'  ');put(d.c[k],'    ');h+='</div>'}
+  put('END_CASE');if(d.t){put('');put(d.t)}return`<div class="code" id="stbody">${h}</div>`}
+function methodHtml(o){const own=o.d.m||[],seen=new Set(own.map(m=>m[0])),a=own.map(m=>[...m,'']);for(const b of baseChain(o.x))for(const m of STB[b].m)if(!seen.has(m[0])){seen.add(m[0]);a.push([m[0],m[1],m[2].replace(/。派生 FB で上書きする$/,''),b])}
+  return`<table class="kv mt"><tr><th>メソッド</th><th>内容</th><th>定義元</th></tr>${a.map(m=>`<tr><td><code>${m[0]}()${m[1]?' : '+m[1]:''}</code></td><td>${m[2]}</td><td>${m[3]||'この FB'}</td></tr>`).join('')}</table>`}
+function stView(e){const o=stDef(e,sel.fb),u=`FB_${UNIT[e.id]}Unit|${e.name}`,ks=[...fbNodes(e).map(n=>[n.t+'|'+n.i,n.i]),[u,'設備 FB']];
+  return`<div class="ttl"><h2><code>${o.t}</code></h2><button class="btn" data-fb-back="1">← ${e.name}へ戻る</button></div><p>${o.i?`<b>${o.i}</b>　`:''}${o.r}</p>
+    <div class="eqs" role="group" aria-label="${e.name}の FB">${ks.map(([k,t])=>`<button data-fb-go="${k}"${k===sel.fb?' aria-current="true"':''}>${t}</button>`).join('')}</div>
+    <div style="height:12px"></div>${stateHtml(e)}
+    <section><h3>${o.d.b?'本体 ST（メソッドの中身）':'本体 ST'}</h3>${o.d.b?'<p class="cap">この基底 FB は設備の状態を扱わないため、CASE 文とハイライトはありません。状態ごとの処理は派生 FB にあります。</p>'
+      :`<div class="stbar"><span>実行中：<b>${B(()=>eqState(e).jp+'（'+eqState(e).key+'）')}</b></span><span><button class="btn" data-fb-now="1">実行中の行へ</button> <button class="btn" data-fb-decl="1">宣言部へ</button></span></div><p class="cap">青い部分が現在の状態の処理で、状態遷移図と一緒に動きます。CASE の外は毎周期実行します。${o.t==='FB_StateMachine'?'状態と条件は設備ごとに違うため、この設備ぶんを示しています。':''}</p>`}${bodyHtml(e,o)}</section>
+    <section data-decl><h3>宣言部</h3><div class="code">${stLines(declText(o),1)}</div></section><section><h3>メソッド一覧</h3>${methodHtml(o)}</section>
+    <p class="cap">仮置きのプロトタイプ用コードです。実際の PLC プログラムではなく、コンパイルもしていません。</p>`}
+// 表示の切替。戻る時は、クラス図の元の位置へ戻す
+function openFb(k){if(!stDef(EQM[sel.id],k))return;if(!sel.fb)sel.y=panel.scrollTop;sel.fb=k;render();panel.querySelector('[data-fb-back]').focus({preventScroll:true})}
+function closeFb(){const k=sel.fb;sel.fb=null;render();panel.scrollTop=sel.y||0;const g=[...panel.querySelectorAll('[data-k]')].find(g=>g.dataset.k===k);if(g)g.focus({preventScroll:true})}
 
 function render(){binds=[];plots=[];let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、ボトル、ケースも 3D 画面でクリックできます。</p>
     <section><h3>液・ユーティリティ</h3>${eqBtns('U')}</section><section><h3>ボトル成形</h3>${eqBtns('M')}</section><section><h3>洗浄・充填</h3>${eqBtns('F')}</section><section><h3>仕上げ・梱包</h3>${eqBtns('P')}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績収集</button></div></section>
     <section><h3>この試作の前提と簡略化</h3><ul class="pl"><li>速度、温度、容量、不良率、判定基準はすべて仮置きです。</li><li>時間圧縮：タンクを小さくし、調合や加熱を実際より短い時間で見せています。再生開始時は稼働途中の状態です。</li><li>異常系なし：非常停止、アラーム、復帰操作、品種切替は扱いません。</li><li>設備形状、配管、配線、制御盤の配置は模式図です。縮尺も実物と異なります。</li><li>FB 名と入出力は例です。実際の PLC とはつながっていません。</li></ul></section>`}
+  else if(sel.type==='eq'&&sel.fb)h=stView(EQM[sel.id]);
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
     <div style="height:12px"></div>${stateHtml(e)}${classHtml(e)}<section><h3>現在値</h3>${nowHtml(e)}</section>`;
@@ -1930,7 +2131,10 @@ function uncover(s){if(tw||!(s.type==='eq'||s.type==='cab'||s.type==='mes'))retu
 dtab.onclick=()=>setDrawer(true);document.getElementById('dclose').onclick=ev=>{setDrawer(false);if(!ev.detail)dtab.focus()};
 function setLayer(k,on){layer[k]=on;applyLayers();TKV.l1.visible=TKV.l2.visible=layer.mono;const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 function hiCab(i){const c=cabs[sel.id],m=c.lay[i].mesh;c.hi.visible=true;c.hi.position.copy(m.position);c.hi.scale.copy(m.scale).multiplyScalar(1.04);panel.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('hi',+b.dataset.part===i))}
-panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if(d.on)setLayer(d.on,true);else if(d.fly)flyEq(sel.id);else if(d.part)hiCab(+d.part);else if(d.bt)select({type:'bottle',b:sel.c.bottles[+d.bt]});else if(d.case)select({type:'case',c:sel.b.box});else if(d.go){const[t,id]=d.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
+panel.addEventListener('click',ev=>{const g=ev.target.closest('[data-k]');if(g)return openFb(g.dataset.k);const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if(d.fbBack)return closeFb();if(d.fbGo)return openFb(d.fbGo);if(d.fbNow){const a=panel.querySelector('.arm.on');if(a)a.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});return}if(d.fbDecl){panel.querySelector('[data-decl]').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});return}if(d.on)setLayer(d.on,true);else if(d.fly)flyEq(sel.id);else if(d.part)hiCab(+d.part);else if(d.bt)select({type:'bottle',b:sel.c.bottles[+d.bt]});else if(d.case)select({type:'case',c:sel.b.box});else if(d.go){const[t,id]=d.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
+
+// クラス図の箱はキーボードでも開ける（スペースキーの再生・停止より優先）
+panel.addEventListener('keydown',ev=>{const g=ev.target.closest('[data-k]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();ev.stopPropagation();openFb(g.dataset.k)}});
 
 /* =====================================================================
    8. 操作
@@ -1974,7 +2178,7 @@ function frame(now){const dt=clamp((now-last)/1000,0,.1);last=now;let ds=0;
   stepCover(dt);orbit.update();sync(dt,ds);if(dOpen)syncSmd();renderer.render(scene,camera);drawLabels();frames++;
   if(now-pt>200){pt=now;refresh();hud()}requestAnimationFrame(frame)}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.PETL={fbNodes,FB_FLOW,FB_EXT,SMD,SMS,get drawer(){return dOpen},setDrawer,SIM,P,TK,PK,PL,ST,HZ,EQ,EQM,cabs,logs,camera,orbit,layer,select,setLayer,flyEq,flyView,step,proj,caseV,get sel(){return sel},get frames(){return frames},get info(){return renderer.info.render}}; // 検討・デバッグ用
+window.PETL={stDef,declText,STB,STF,baseChain,enumOf,fbNodes,FB_FLOW,FB_EXT,SMD,SMS,get drawer(){return dOpen},setDrawer,SIM,P,TK,PK,PL,ST,HZ,EQ,EQM,cabs,logs,camera,orbit,layer,select,setLayer,flyEq,flyView,step,proj,caseV,get sel(){return sel},get frames(){return frames},get info(){return renderer.info.render}}; // 検討・デバッグ用
 </script>
 </body>
 </html>
