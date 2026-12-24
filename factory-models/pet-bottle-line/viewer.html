@@ -10,10 +10,10 @@
 font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;font-size:14px;color:var(--ink)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
-body{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 380px;grid-template-areas:"h h" "v p" "b b"}
+body{--dw:min(620px,100vw);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "v" "b"}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
-header{grid-area:h;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
+header{grid-area:h;z-index:6;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
 h1{font-size:16px;margin:0;font-weight:700}
 .note{background:#FFF3CF;color:#523C00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:4px}
 .simp{font-size:13px}
@@ -44,7 +44,31 @@ h1{font-size:16px;margin:0;font-weight:700}
 #views button,.btn{border:1px solid var(--ind);background:#fff;color:var(--ind);font-weight:700;border-radius:6px;padding:5px 10px;font-size:13px}
 #views button:hover,.btn:hover{background:var(--ind-l)}
 #help{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--sub);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:4px}
-#panel{grid-area:p;background:#fff;border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px;min-height:0}
+/* 詳細ドロワー：3D に重ねて開閉する。3D の描画領域は常に画面全幅 */
+#drawer{grid-area:v;justify-self:end;width:var(--dw);min-height:0;z-index:5;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(27,38,56,.16);transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+.dopen #drawer{transform:none;visibility:visible;transition:transform .22s ease}
+#dbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 6px 16px;border-bottom:1px solid var(--line);background:var(--ind-l);font-weight:700;color:var(--ind-d)}
+#panel{overflow-y:auto;padding:14px 16px;min-height:0;flex:1}
+#dtab{position:absolute;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;background:var(--ind);color:#fff;border:1px solid #fff;border-right:0;border-radius:8px 0 0 8px;padding:14px 8px;font-weight:700;letter-spacing:.06em}
+#dtab:hover{background:var(--ind-d)}.dopen #dtab{display:none}
+.dopen #views{right:calc(var(--dw) + 12px);max-width:calc(100% - 270px - var(--dw))}
+.dg{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#FAFBFD;padding:4px 0}
+.dg svg{display:block;width:100%;min-width:540px;height:auto}
+.dg text{font-size:12px;fill:var(--ink)}
+.cls polyline{fill:none;stroke-width:1.3}.cls .inh{stroke:#55637A;marker-end:url(#mInh)}.cls .cmp{stroke:var(--ind);marker-start:url(#mCmp)}.cls .flw{stroke:#0A7F7F;stroke-width:1.7;marker-end:url(#mFlw)}
+.cls .ti{fill:#fff;stroke:#55637A}.cls .tc{fill:var(--ind)}.cls .tf{fill:none;stroke:#0A7F7F;stroke-width:1.6}
+.cb rect{fill:#fff;stroke:var(--ind);stroke-width:1.3}.cb .hd{fill:var(--ind-l);stroke:none}.cb.add rect{stroke:#7587A3;stroke-dasharray:4 3}.cb.add .hd{fill:#EEF1F6;stroke:none}
+.cb path{stroke:var(--line)}.cb text{font-family:Consolas,monospace;fill:var(--sub)}.cb .nm{font-weight:700;text-anchor:middle;fill:var(--ind-d)}.cb .in{text-anchor:middle;fill:var(--ink)}
+.nu circle{fill:#0A7F7F;stroke:#fff}.nu text{fill:#fff;font-weight:700;text-anchor:middle;font-size:11px}
+.dk{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px}.dk span{display:inline-flex;align-items:center;gap:5px}
+.fl{margin:8px 0 10px;padding-left:22px;font-size:13px;line-height:1.7;color:var(--sub)}.fl b{color:var(--ink);font-weight:600}.fl code{font:600 12px Consolas,monospace;color:#086B6B}.fl li::marker{font-weight:700;color:#0A7F7F}
+.std circle{fill:var(--ink)}.std .ini,.std polyline{fill:none;stroke:#7587A3;stroke-width:1.5;marker-end:url(#mTr)}.std .a0{fill:#7587A3}.std .a1{fill:#C45A00}
+.std .tr text{fill:var(--sub);paint-order:stroke;stroke:#FAFBFD;stroke-width:4px;stroke-linejoin:round}
+.std .tr.on polyline{stroke:#C45A00;stroke-width:3;marker-end:url(#mTrOn)}.std .tr.on text{fill:#A34A00;font-weight:700}
+.std .st rect{fill:#fff;stroke:#7587A3;stroke-width:1.4}.std .st text{text-anchor:middle;font-size:14px;font-weight:700}.std .st .cd{font:600 12px Consolas,monospace;fill:var(--sub)}
+.std .st.on rect{fill:var(--ind);stroke:var(--ind-d);stroke-width:3}.std .st.on text{fill:#fff}
+#panel p.now{color:var(--ink);margin:7px 0 2px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#drawer,.dopen #drawer{transition:none}}
 #panel .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
 #panel .ttl h2{font-size:18px;color:var(--ink);margin:0}
 #panel p{margin:4px 0 10px;line-height:1.6;color:var(--sub)}
@@ -66,14 +90,14 @@ h1{font-size:16px;margin:0;font-weight:700}
 .eqs{display:flex;flex-wrap:wrap;gap:5px}
 .eqs button,.res button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 8px;font-size:13px}
 .eqs button:hover,.res button:hover{border-color:var(--ind);color:var(--ind)}
-.cab{position:relative;width:100%;aspect-ratio:2.4/3;background:#DCE2EA;border:3px solid #8793A6;border-radius:4px;margin-bottom:8px}
+.cab{position:relative;width:100%;max-width:348px;aspect-ratio:2.4/3;background:#DCE2EA;border:3px solid #8793A6;border-radius:4px;margin-bottom:8px}
 .cab button{position:absolute;border:1px solid rgba(0,0,0,.4);border-radius:2px;color:#fff;font-size:12px;font-weight:700;padding:0;overflow:hidden;line-height:1.15}
 .cab button.hi{outline:3px solid #F2A900;z-index:2}
 canvas.plot{width:100%;height:78px;display:block;border:1px solid var(--line);border-radius:4px;background:#FAFBFD;margin:3px 0}
 .cap{font-size:12px;color:var(--sub);margin:0 0 8px}
 .judge{display:inline-block;color:#fff;font-weight:700;border-radius:4px;padding:2px 12px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px 16px;flex-wrap:wrap}
+footer{grid-area:b;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px 16px;flex-wrap:wrap}
 #play{background:var(--ind);color:#fff;border:0;border-radius:6px;font-weight:700;padding:9px 0;width:96px;font-size:15px}
 .spd{display:flex;align-items:center;gap:3px;font-size:13px}
 .spd button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:5px 8px;font-size:13px}
@@ -85,8 +109,7 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 .res button{padding:3px 7px;font-size:12px;border-left:5px solid var(--ok);color:var(--ink)}
 .res button.n{border-left-color:var(--ng)}
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:16px;padding:30px;text-align:center}
-@media(max-width:900px){body{grid-template:auto minmax(0,1.3fr) minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "v" "p" "b"}
-#panel{border-left:0;border-top:1px solid var(--line)}#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
+@media(max-width:900px){#drawer{align-self:end;width:100%;height:58%;border-left:0;border-top:1px solid var(--line);transform:translateY(100%)}#dtab{top:auto;bottom:0;right:10px;transform:none;writing-mode:horizontal-tb;padding:7px 12px;border-radius:8px 8px 0 0;border:1px solid #fff;border-bottom:0}#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views,.dopen #views{max-width:calc(100% - 178px);right:6px;top:6px}
 #views button{padding:4px 7px;font-size:12px}header,footer{padding:6px 10px;gap:8px}h1{font-size:14px}.note{font-size:12px}.res{display:none}.kpi{gap:10px;flex-wrap:wrap}}
 </style>
 </head>
@@ -95,9 +118,10 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
-<div id="help">ドラッグ：回転　ホイール：ズーム　右ドラッグ：移動　クリック：選択</div>
+<div id="help">ドラッグ：回転　ホイール：ズーム　右ドラッグ：移動　クリック：選択して詳細を開く　Esc：閉じる</div>
+<button id="dtab" aria-controls="drawer" aria-expanded="false">設備一覧・詳細</button>
 <div id="err">このブラウザでは WebGL を使えないため、3D 表示ができません。</div></main>
-<aside id="panel" aria-label="詳細"></aside>
+<aside id="drawer" aria-label="詳細"><div id="dbar"><span>詳細</span><button id="dclose" class="btn">閉じる ×</button></div><div id="panel"></div></aside>
 <footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div>
 <div class="kpi" id="kpi"></div><div class="res" id="res"></div></footer>
 <script>/**
@@ -1314,7 +1338,7 @@ const SMS={ // 状態機械：キー → [表示名, 次へ進む条件]
   pallet:{WAIT:['ケース待ち','合格ケース到着'],PICK:['把持','上昇完了'],MOVE:['移載','積み位置に到着'],PLACE:['段積み','開放と上昇完了'],RETURN:['戻り','原位置'],CHANGE:['パレット交換','空パレット到着']}};
 const syncSM=(run,prep)=>({PREP:['起動準備',prep],WAIT:['ボトル待ち','入口センサ ON'],RUN:[run,'ライン停止指令、またはボトルなし'],HOLD:['一時停止','停止要因の解除']});
 Object.assign(SMS,{pre:syncSM('供給中','ホッパに残量あり'),heat:syncSM('加熱中','全ゾーンが設定温度'),blow:syncSM('成形中','エア圧力が確立'),rinse:syncSM('洗浄中','洗浄水圧が確立'),fill:syncSM('充填中','飲料タンク液面が下限以上'),cap:syncSM('締付中','キャップあり'),label:syncSM('貼付中','トンネルが設定温度'),insp:syncSM('検査中','カメラと秤が準備完了')});
-function setSt(id,s){const o=ST[id];if(!o){ST[id]={s,t:0};return}if(o.s===s)return;(logs[id]=logs[id]||[]).unshift(clock(SIM.t)+'  '+SMS[id][o.s][0]+' → '+SMS[id][s][0]);if(logs[id].length>5)logs[id].pop();o.s=s;o.t=0}
+function setSt(id,s){const o=ST[id];if(!o){ST[id]={s,t:0};return}if(o.s===s)return;(logs[id]=logs[id]||[]).unshift(clock(SIM.t)+'  '+SMS[id][o.s][0]+' → '+SMS[id][s][0]);if(logs[id].length>5)logs[id].pop();o.from=o.s;o.at=SIM.t;o.s=s;o.t=0}
 
 const SIM={t:0,D:0,v:0,line:'READY',lt:0,why:'',nk:0,main:[],bin:[],bottles:new Set(),good:0,bad:0,ng:{fill:0,cap:0,label:0},drop:0,nCase:0,cases:[],done:[],caseOK:0,caseNG:0,okB:0,pallets:0,fillHist:[],lvHist:[],hT:[[],[],[],[]],ht:0};
 // 温度ゾーン（一次遅れの炉を PI で制御）
@@ -1775,6 +1799,99 @@ function nowHtml(e){const id=e.id,a=[['状態',()=>eqState(e).jp]];let x='';
   if(id==='case')a.push(['合格ケース',()=>SIM.caseOK+' 個（'+SIM.okB+' 本）'],['不合格ケース',()=>SIM.caseNG+' 個'],['つかみ損ね',()=>SIM.drop+' 本']);
   if(id==='pallet')a.push(['積載中',()=>PL.q.length+' / '+P.PAL+' ケース'],['完了パレット',()=>SIM.pallets+' 枚']);
   return kv(a)+x}
+/* =====================================================================
+   7b. ソフトの全体像（FB クラス図・状態遷移図を SVG で生成）
+   基底 FB と設備 FB は、この図のために補った設計例。FB と入出力は fbs() から取る
+   ===================================================================== */
+const FB_BASES={ // 基底 FB：[継承元, 変数, メソッド]
+  FB_DeviceBase:[null,['bEnable','bReady','bError'],['Execute()','Reset()']],
+  FB_PidLoop:['FB_DeviceBase',['rSetpoint','rActual','rOut'],['CalcPid()']],
+  FB_AxisBase:['FB_DeviceBase',['bInSync','rSpeed'],['Move()']],
+  FB_SequenceBase:['FB_DeviceBase',['nStep'],['RunStep()']],
+  FB_ValveBase:['FB_DeviceBase',['bOpen'],['Open()','Close()']],
+  FB_SupplyBase:['FB_DeviceBase',['rOut'],['Start()','Stop()']],
+  FB_JudgeBase:['FB_DeviceBase',['bOk'],['Judge()']],
+  FB_TrackBase:['FB_DeviceBase',['nItem'],['Shift()']]};
+const FB_EXT={FB_TankLevel:'FB_PidLoop',FB_HeatZone:'FB_PidLoop',FB_PumpControl:'FB_PidLoop',FB_WheelAxis:'FB_AxisBase',FB_ChainAxis:'FB_AxisBase',FB_PickPlace:'FB_AxisBase',
+  FB_BatchBlend:'FB_SequenceBase',FB_PreformFeed:'FB_SequenceBase',FB_BlowMold:'FB_SequenceBase',FB_Filler:'FB_SequenceBase',FB_Capper:'FB_SequenceBase',FB_CapFeed:'FB_SequenceBase',FB_Labeler:'FB_SequenceBase',FB_Palletize:'FB_SequenceBase',
+  FB_FillValve:'FB_ValveBase',FB_RinseValve:'FB_ValveBase',FB_Compressor:'FB_SupplyBase',FB_Boiler:'FB_SupplyBase',FB_InspectJudge:'FB_JudgeBase',FB_CaseCheck:'FB_JudgeBase',FB_ProductTrack:'FB_TrackBase',FB_Selector:'FB_TrackBase',FB_CaseGroup:'FB_TrackBase'};
+const FB_MORE={FB_WheelAxis:['rAngle'],FB_ChainAxis:['rPosition'],FB_HeatZone:['bInRange'],FB_ProductTrack:['bPresent'],FB_PickPlace:['bDone'],FB_Palletize:['aTargetPos']}; // 受渡しに使う変数の補足
+// 受渡し：[渡す側, 受ける側, 変数, 内容]。State は設備の状態機械 FB。x は設備の外との受渡し
+const FB_FLOW={
+  tank:{f:[['State','fbBeverageLevel','eState','移送中だけポンプを動かす'],['State','fbBlend','eState','給水・原液投入・撹拌の切替'],['fbBlendLevel','fbBlend','rActual','水量・投入量の到達判定'],['fbBlendLevel','State','bEmpty','移送の終了']],x:['fbBeverageLevel → 充填 fbFiller：液面による運転許可','fbBlend → ユーティリティ fbWaterPump：給水の要求']},
+  util:{f:[['State','fbWaterPump','eState','運転許可'],['State','fbAir','eState','運転許可'],['State','fbSteam','eState','運転許可']],x:['fbWaterPump → 調合タンク、リンサー：給水','fbAir → ブロー成形 fbMold：高圧エア','fbSteam → ラベラー fbTunnel、調合タンク：蒸気／温水']},
+  pre:{f:[['State','fbFeed','eState','運転許可'],['fbFeed','fbTrack','sPreformLot','ボトルのデータにロットを付ける']],x:['fbTrack → 加熱 fbTrack：ボトルのデータ']},
+  heat:{f:[['fbZone','State','bInRange','全ゾーンの温度到達'],['State','fbChain','eState','運転許可'],['fbChain','fbTrack','rPosition','位置とデータの対応づけ']],x:['fbTrack → ブロー成形 fbTrack：ボトルのデータ']},
+  blow:{f:[['State','fbWheel','eState','運転許可'],['fbWheel','fbMold','rAngle','角度に合わせて型締め・延伸・ブローを進める'],['fbTrack','fbMold','bPresent','プリフォームがある金型だけ動かす']],x:['ユーティリティ fbAir → fbMold：高圧エア','fbTrack → リンサー fbTrack：ボトルのデータ']},
+  rinse:{f:[['State','fbWheel','eState','運転許可'],['fbWheel','fbNozzle','rAngle','反転中の角度で洗浄水を出す'],['fbTrack','fbNozzle','bPresent','ボトルがある位置だけ開く']],x:['ユーティリティ fbWaterPump → fbNozzle：洗浄水','fbTrack → 充填 fbTrack：ボトルのデータ']},
+  fill:{f:[['State','fbWheel','eState','運転許可'],['fbWheel','fbFiller','rAngle','充填区間の判定'],['fbFiller','State','bTankOk','液面低下で停止、回復で再開'],['fbFiller','fbValve','rTarget','充填量の目標'],['fbValve','fbFiller','rVolume','積算流量'],['fbValve','fbTrack','rVolume','充填量をボトルのデータに記録']],x:['調合・飲料タンク fbBeverageLevel → fbFiller：液面','fbTrack → キャッパー fbTrack：ボトルのデータ']},
+  cap:{f:[['State','fbWheel','eState','運転許可'],['fbWheel','fbCapper','rAngle','角度に合わせてヘッドを昇降'],['fbCapFeed','fbCapper','bChuteFull','キャップありの確認'],['fbCapper','fbTrack','rTorqueLast','締付トルクを記録'],['fbCapFeed','fbTrack','sCapLot','キャップのロットを記録']],x:['fbTrack → ラベラー fbTrack：ボトルのデータ']},
+  label:{f:[['State','fbLabeler','eState','運転許可'],['fbTunnel','State','bInRange','トンネルの温度到達'],['fbLabeler','fbTrack','sLabelLot','ラベルのロットを記録']],x:['ユーティリティ fbSteam → fbTunnel：蒸気','fbTrack → 検査・選別 fbTrack：ボトルのデータ']},
+  insp:{f:[['State','fbJudge','eState','運転許可'],['fbTrack','fbJudge','sBottleId','検査するボトルの特定'],['fbJudge','fbSelector','bLastOk','良否を選別位置まで送る'],['fbJudge','fbTrack','sReason','不良理由を記録']],x:['fbSelector → ケース詰め fbGroup：良品だけを送る','fbJudge → 上位システム：検査結果']},
+  case:{f:[['fbGroup','State','bGroupReady','把持の開始条件'],['State','fbHead','eState','把持・移載・箱入れの指示'],['fbHead','State','bDone','動作の完了']],x:['検査・選別 fbSelector → fbGroup：良品','fbWeight → パレット積み：合格ケースだけを送る']},
+  pallet:{f:[['State','fbPallet','eState','積み付けと払い出しの指示'],['fbPallet','fbGantry','aTargetPos','積み位置'],['fbPallet','State','nOnPallet','満載の判定'],['fbGantry','State','bDone','動作の完了']],x:['ケース詰め fbWeight → 状態機械：合格ケースの到着','fbPallet → 上位システム：完了パレット数']}};
+const UNIT={tank:'Tank',util:'Utility',pre:'Preform',heat:'Heat',blow:'Blow',rinse:'Rinse',fill:'Fill',cap:'Cap',label:'Label',insp:'Inspect',case:'Case',pallet:'Pallet'};
+// 図に出す FB。同じ型の配列要素（fbZone[1]〜[4] など）は1つの箱にまとめる
+function fbNodes(e){const out=[];for(const f of fbs(e)){const m=/^(\w+)\[(\d+)\]$/.exec(f.i),p=m&&out.find(o=>o.key===m[1]);if(p){p.n=m[2];p.i=`${m[1]}[1..${m[2]}]`;continue}
+    const vars=[...new Set(f.io.map(r=>r[0].split(' ')[0]).filter(v=>/^\w+$/.test(v)).concat(FB_MORE[f.t]||[]))];
+    out.push({t:f.t,i:f.i,key:f.t==='FB_StateMachine'?'State':f.i.replace(/\[.*/,''),vars})}
+  return out}
+function classSvg(e){const W=570,XM=172,WM=178,XB=432,WB=114,WU=126,GAP=38,cs=fbNodes(e),fl=FB_FLOW[e.id].f;let s='',lines='',nums='',y=6;
+  const line=(p,c)=>lines+=`<polyline class="${c}" points="${p.map(q=>q.join(',')).join(' ')}"/>`;
+  const boxH=(o)=>36+(o.vars.length+(o.fn||[]).length)*15+6+(o.vars.length&&(o.fn||[]).length?6:0);
+  const draw=(o,c)=>{const cx=o.x+o.w/2;s+=`<g class="cb ${c}" data-fb="${o.t}"><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4"/><rect class="hd" x="${o.x+1}" y="${o.y+1}" width="${o.w-2}" height="33" rx="3"/><text class="nm" x="${cx}" y="${o.y+(o.abs?28:15)}">${o.t}</text><text class="in" x="${cx}" y="${o.y+(o.abs?13:29)}">${o.abs?'«abstract»':o.i}</text>`;
+    let ty=o.y+50;for(const v of o.vars){s+=`<text x="${o.x+8}" y="${ty}">${v}</text>`;ty+=15}
+    if(o.fn&&o.fn.length){if(o.vars.length){s+=`<path d="M${o.x},${ty-9}h${o.w}"/>`;ty+=6}for(const v of o.fn){s+=`<text x="${o.x+8}" y="${ty}">${v}</text>`;ty+=15}}s+='</g>'};
+  for(const c of cs){Object.assign(c,{x:XM,w:WM,y,h:boxH(c),port:0});y+=c.h+GAP}let H=y-GAP;
+  // 設備 FB（左列）：上が基底、下が派生
+  const us=[{t:'FB_UnitBase',abs:1,vars:['eState'],fn:['Execute()','Reset()']}];if(RANGE[e.id])us.push({t:'FB_SyncUnitBase',abs:1,vars:['eLineState'],fn:['Execute()']});us.push({t:'FB_'+UNIT[e.id]+'Unit',i:e.name,vars:[],fn:['Execute()']});
+  y=6;us.forEach((u,i)=>{Object.assign(u,{x:4,w:WU,y,h:boxH(u)});if(i)line([[67,y],[67,y-GAP]],'inh');y+=u.h+GAP});H=Math.max(H,y-GAP);
+  const un=us[us.length-1],uy=un.y+17,tr=152;cs.forEach(c=>line([[4+WU,uy],[tr,uy],[tr,c.y+17],[XM,c.y+17]],'cmp'));
+  // 基底 FB（右列）：派生側の高さにそろえる
+  const root={t:'FB_DeviceBase',abs:1,vars:FB_BASES.FB_DeviceBase[1],fn:FB_BASES.FB_DeviceBase[2],x:XB,w:WB,y:6};root.h=boxH(root);
+  const bs=[];for(const c of cs){const t=FB_EXT[c.t];if(!t)continue;let b=bs.find(o=>o.t===t);if(!b)bs.push(b={t,abs:1,vars:FB_BASES[t][1],fn:FB_BASES[t][2],x:XB,w:WB,ch:[]});b.ch.push(c)}
+  y=root.y+root.h+14;for(const b of bs){b.h=boxH(b);b.y=Math.max(y,b.ch.reduce((a,c)=>a+c.y,0)/b.ch.length);y=b.y+b.h+14;const by=b.y+17;b.ch.forEach(c=>line([[XM+WM,c.y+17],[412,c.y+17],[412,by],[XB,by]],'inh'));line([[XB+WB,by],[563,by],[563,root.y+17],[XB+WB,root.y+17]],'inh')}
+  H=Math.max(H,y-14);
+  // FB 間の受渡し：隣どうしは箱の間、離れたものは右側の通路を通す
+  const adj={},lane=[];fl.forEach((f,k)=>{const a=cs.findIndex(c=>c.key===f[0]),b=cs.findIndex(c=>c.key===f[1]);if(Math.abs(a-b)===1){const g=Math.min(a,b);(adj[g]=adj[g]||[]).push([k,a,b])}else lane.push([k,a,b])});
+  const num=(x,y,k)=>nums+=`<circle cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y+4}">${k+1}</text>`;
+  for(const g in adj)adj[g].forEach(([k,a,b],i)=>{const n=adj[g].length,x=XM+WM*(i+1)/(n+1),A=cs[a],Bx=cs[b];line(a<b?[[x,A.y+A.h],[x,Bx.y]]:[[x,A.y],[x,Bx.y+Bx.h]],'flw');num(x,(a<b?A.y+A.h+Bx.y:A.y+Bx.y+Bx.h)/2-(a<b?4:-4),k)});
+  lane.forEach(([k,a,b],i)=>{const A=cs[a],Bx=cs[b],x=364+i*17,pa=A.y+32+A.port++*13,pb=Bx.y+32+Bx.port++*13;line([[XM+WM,pa],[x,pa],[x,pb],[XM+WM,pb]],'flw');num(x,(pa+pb)/2+(i-(lane.length-1)/2)*20,k)});
+  us.forEach(u=>draw(u,'add'));cs.forEach(c=>draw(c,''));[root,...bs].forEach(b=>draw(b,'add'));H+=6;
+  const mk=(id,w,h,d,c)=>`<marker id="${id}" viewBox="0 0 ${w} ${h}" refX="${id==='mCmp'?0:w-.5}" refY="${h/2}" markerWidth="${w}" markerHeight="${h}" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="${d}"/></marker>`;
+  return `<div class="dg"><svg class="cls" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e.name}の FB クラス図"><defs>${mk('mInh',12,12,'M1,1L11,6L1,11Z','ti')}${mk('mCmp',14,10,'M0,5L7,1L14,5L7,9Z','tc')}${mk('mFlw',9,10,'M1,1L8,5L1,9','tf')}</defs>${lines}${s}<g class="nu">${nums}</g></svg></div>`}
+const classHtml=e=>{const q=FB_FLOW[e.id],nm=Object.fromEntries(fbNodes(e).map(c=>[c.key,c.i]));return `<section><h3>FB クラス図</h3><p class="dk"><span><svg width="30" height="12"><path d="M0,6H18" stroke="#55637A"/><path d="M18,1L28,6L18,11Z" fill="#fff" stroke="#55637A"/></svg>継承（派生 → 基底）</span><span><svg width="30" height="12"><path d="M12,6H30" stroke="#224B8F"/><path d="M0,6L6,2L12,6L6,10Z" fill="#224B8F"/></svg>内部に持つ</span><span><svg width="30" height="12"><path d="M0,6H28M22,2L28,6L22,10" fill="none" stroke="#0A7F7F" stroke-width="1.6"/></svg>受渡し</span></p>${classSvg(e)}
+  <ol class="fl">${q.f.map(f=>`<li><b>${nm[f[0]]} → ${nm[f[1]]}</b>　<code>${f[2]}</code>　${f[3]}</li>`).join('')}</ol><p class="cap">設備の外との受渡し</p><ul class="pl">${q.x.map(t=>`<li>${t}</li>`).join('')}</ul><p class="cap">破線の箱（設備 FB と基底 FB）と受渡しは、全体像を示すための設計例です。</p></section>`};
+
+/* ---- 状態遷移図 ---- 遷移：[元, 先, 折れ線, 条件（行ごと）, x, y, 文字揃え] */
+const SW=128,SH=44;
+const SMD={
+  sync:e=>({h:262,init:'PREP',pos:{PREP:[8,34],WAIT:[360,34],RUN:[360,206],HOLD:[8,206]},ed:[
+    ['PREP','WAIT',[[136,48],[360,48]],[SMS[e.id].PREP[1]],248,41,'middle'],
+    ['WAIT','RUN',[[402,78],[402,206]],['入口','センサ ON'],396,166,'end'],['RUN','WAIT',[[456,206],[456,78]],['ボトルなし'],463,146,'start'],
+    ['RUN','HOLD',[[360,220],[136,220]],['ライン停止指令'],248,213,'middle'],['HOLD','RUN',[[136,238],[360,238]],['停止要因の解除（ボトルあり）'],248,254,'middle'],
+    ['WAIT','HOLD',[[372,78],[126,206]],['停止指令'],262,154,'start'],['HOLD','WAIT',[[60,206],[360,66]],['停止要因の解除','（ボトルなし）'],166,118,'end']]}),
+  tank:()=>({h:240,init:'WATER',pos:{WATER:[8,34],SYRUP:[218,34],MIX:[428,34],READY:[428,184],TRANSFER:[8,184]},ed:[
+    ['WATER','SYRUP',[[136,56],[218,56]],['水量到達'],177,48,'middle'],['SYRUP','MIX',[[346,56],[428,56]],['投入量到達'],387,48,'middle'],['MIX','READY',[[492,78],[492,184]],['撹拌時間到達'],485,135,'end'],
+    ['READY','TRANSFER',[[428,206],[136,206]],['飲料タンクが要求'],282,198,'middle'],['TRANSFER','WATER',[[72,184],[72,78]],['調合タンクが空'],80,135,'start']]}),
+  util:()=>({h:120,init:'STOP',pos:{STOP:[8,40],RUN:[428,40]},ed:[['STOP','RUN',[[136,54],[428,54]],['起動指令'],282,47,'middle'],['RUN','STOP',[[428,72],[136,72]],['停止指令'],282,89,'middle']]}),
+  case:()=>({h:326,init:'WAIT',pos:{WAIT:[8,34],PICK:[232,34],MOVE:[434,34],PLACE:[434,174],RETURN:[8,174],FULL:[221,270]},ed:[
+    ['WAIT','PICK',[[136,56],[232,56]],['12本そろい、','空ケースあり'],184,33,'middle'],['PICK','MOVE',[[360,56],[434,56]],['上昇完了'],397,48,'middle'],['MOVE','PLACE',[[498,78],[498,174]],['ケース上に到着'],491,130,'end'],
+    ['PLACE','RETURN',[[434,196],[136,196]],['ヘッド上昇完了、搬送に空きあり'],285,188,'middle'],['PLACE','FULL',[[498,218],[498,292],[349,292]],['ヘッド上昇完了、','搬送に空きなし'],491,254,'end'],
+    ['FULL','RETURN',[[221,292],[72,292],[72,218]],['ケース搬送に空き'],80,254,'start'],['RETURN','WAIT',[[72,174],[72,78]],['原位置'],80,130,'start']]}),
+  pallet:()=>({h:240,init:'WAIT',pos:{WAIT:[8,34],PICK:[232,34],MOVE:[434,34],PLACE:[434,184],RETURN:[232,184],CHANGE:[8,184]},ed:[
+    ['WAIT','PICK',[[136,56],[232,56]],['合格ケース','到着'],184,33,'middle'],['PICK','MOVE',[[360,56],[434,56]],['上昇完了'],397,48,'middle'],['MOVE','PLACE',[[498,78],[498,184]],['積み位置に到着'],491,135,'end'],
+    ['PLACE','RETURN',[[434,206],[360,206]],['開放と','上昇完了'],397,183,'middle'],['RETURN','WAIT',[[262,184],[122,78]],['原位置','（積載に空き）'],222,126,'start'],
+    ['RETURN','CHANGE',[[232,206],[136,206]],['原位置','（満載）'],184,183,'middle'],['CHANGE','WAIT',[[50,184],[50,78]],['空パレット','到着'],57,130,'start']]})};
+function smSvg(e){const d=(SMD[e.id]||SMD.sync)(e),[ix,iy]=d.pos[d.init],mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="${c}" d="M0,1L10,5L0,9Z"/></marker>`;
+  return `<div class="dg"><svg class="std" data-smd="${e.id}" viewBox="0 0 570 ${d.h}" role="img" aria-label="${e.name}の状態遷移図"><defs>${mk('mTr','a0')}${mk('mTrOn','a1')}</defs><circle cx="${ix+20}" cy="${iy-26}" r="5"/><path class="ini" d="M${ix+20},${iy-21}V${iy}"/>
+  ${d.ed.map(([a,b,p,t,x,y,an])=>`<g class="tr" data-tr="${a}>${b}"><polyline points="${p.map(q=>q.join(',')).join(' ')}"/><text x="${x}" y="${y}" text-anchor="${an}">${t.map((l,i)=>`<tspan x="${x}" dy="${i?15:0}">${l}</tspan>`).join('')}</text></g>`).join('')}
+  ${Object.entries(d.pos).map(([k,[x,y]])=>`<g class="st" data-st="${k}"><rect x="${x}" y="${y}" width="${SW}" height="${SH}" rx="10"/><text x="${x+SW/2}" y="${y+19}">${SMS[e.id][k][0]}</text><text class="cd" x="${x+SW/2}" y="${y+35}">${k}</text></g>`).join('')}</svg></div>`}
+const stateHtml=e=>`<section><h3>状態遷移図</h3>${smSvg(e)}<p class="now">現在：<b>${B(()=>eqState(e).jp+'（'+eqState(e).key+'）')}</b>　経過 ${B(()=>f1(SIM.t-(ST[e.id].at||0))+' 秒')}${RANGE[e.id]?'　ライン：'+B(()=>LJ[SIM.line]):''}</p><p class="cap">青い箱が現在の状態、橙の矢印が直前の遷移です。${RANGE[e.id]?'この設備はラインに同期するため、通常の再生では運転状態が続きます。':e.id==='util'?'この試作では常に供給中です。':''}</p></section>`;
+// 現在状態の反映。速い再生でも取りこぼさないよう毎フレーム呼び、変化した時だけ書き換える
+function syncSmd(){const v=panel.querySelector('[data-smd]');if(!v)return;const o=ST[v.dataset.smd],k=(o.from||'')+'>'+o.s;if(v.dataset.cur===k)return;v.dataset.cur=k;
+  v.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.st===o.s));v.querySelectorAll('.tr').forEach(g=>g.classList.toggle('on',g.dataset.tr===k));refresh()}
+
 function render(){binds=[];plots=[];let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、ボトル、ケースも 3D 画面でクリックできます。</p>
     <section><h3>液・ユーティリティ</h3>${eqBtns('U')}</section><section><h3>ボトル成形</h3>${eqBtns('M')}</section><section><h3>洗浄・充填</h3>${eqBtns('F')}</section><section><h3>仕上げ・梱包</h3>${eqBtns('P')}</section>
@@ -1782,9 +1899,9 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
     <section><h3>この試作の前提と簡略化</h3><ul class="pl"><li>速度、温度、容量、不良率、判定基準はすべて仮置きです。</li><li>時間圧縮：タンクを小さくし、調合や加熱を実際より短い時間で見せています。再生開始時は稼働途中の状態です。</li><li>異常系なし：非常停止、アラーム、復帰操作、品種切替は扱いません。</li><li>設備形状、配管、配線、制御盤の配置は模式図です。縮尺も実物と異なります。</li><li>FB 名と入出力は例です。実際の PLC とはつながっていません。</li></ul></section>`}
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
-    <section style="margin-top:12px"><h3>現在値</h3>${nowHtml(e)}</section>`;
+    <div style="height:12px"></div>${stateHtml(e)}${classHtml(e)}<section><h3>現在値</h3>${nowHtml(e)}</section>`;
     if(layer.soft)h+=`<section><h3>状態機械</h3>${smHtml(e)}<div class="log">${B(()=>(logs[e.id]||[]).join('\n'))}</div></section><section><h3>FB 構成</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
-    else h+=need('soft','ソフトの内容（FB 構成・状態機械）');
+    else h+=need('soft','ソフトの内容（FB の入出力の現在値・遷移履歴）');
     h+=layer.elec?`<section><h3>電気的なもの</h3>${wiring(e)}</section>`:need('elec','電気的なもの（配線）')}
   else if(sel.type==='cab'){const e=EQM[sel.id],c=cabs[e.id];h=`<div class="ttl"><h2>${e.name} 制御盤</h2>${close}</div>`;
     if(!layer.cab)h+=need('cab','制御盤の中身');else{h+=`<p>機器を選ぶと、3D 画面の同じ機器を枠で示します。</p><div class="cab">${c.lay.map((p,i)=>`<button data-part="${i}" style="left:${p.x/CW*100}%;top:${p.y/CH*100}%;width:${p.w/CW*100}%;height:${p.h/CH*100}%;background:${CK[p.k][2]}">${p.t}</button>`).join('')}</div>
@@ -1798,8 +1915,19 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
   else if(sel.type==='mes'){h=`<div class="ttl"><h2>上位システム（MES）</h2>${close}</div><p>各設備へ生産指示とレシピを送り、検査結果と生産数を集めます。</p><section><h3>生産指示</h3>${kv([['指示番号','WO-0001'],['品種','緑茶 500 mL（仮）'],['計画数','600 ケース'],['実績（合格）',()=>SIM.caseOK+' ケース'],['充填中の飲料ロット',()=>TK.lot],['次の調合バッチ',()=>TK.next]])}</section>
     <section><h3>レシピ</h3>${kv([['充填量',P.FILL+' mL'],['加熱ゾーン',P.heat.join(' / ')+' ℃'],['トンネル',P.tun.join(' / ')+' ℃'],['締付トルク','1.70 N·m'],['入数',P.CASE+' 本']])}</section>
     <section><h3>実績収集</h3>${kv([['検査した本数',()=>SIM.good+SIM.bad],['良品／不良',()=>SIM.good+' / '+SIM.bad],['良品率',()=>f1(SIM.good/Math.max(1,SIM.good+SIM.bad)*100)+' %'],['ケース 合格／不合格',()=>SIM.caseOK+' / '+SIM.caseNG],['完了パレット',()=>SIM.pallets]])}${fillPlot()}</section>${layer.info?'':need('info','情報の流れ')}`}
-  panel.innerHTML=h;panel.scrollTop=0;for(const id in cabs)cabs[id].hi.visible=false;refresh()}
-function select(s,fly){sel=s;EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
+  panel.innerHTML=h;panel.scrollTop=0;for(const id in cabs)cabs[id].hi.visible=false;refresh();syncSmd()}
+function select(s,fly){sel=s;EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render();if(s){setDrawer(true);uncover(s)}}
+/* ---- ドロワーの開閉 ---- 3D の描画サイズは変えず、見えている範囲の中央に視点を寄せる */
+const drawer=document.getElementById('drawer'),dtab=document.getElementById('dtab');let dOpen=false;const cov={x:0,y:0};
+function covGoal(){if(!dOpen)return[0,0];return drawer.offsetWidth<VW?[drawer.offsetWidth,0]:[0,drawer.offsetHeight]}
+function setDrawer(on){if(dOpen===on)return;dOpen=on;document.body.classList.toggle('dopen',on);dtab.setAttribute('aria-expanded',on);if(on)refresh()}
+function applyCover(){if(cov.x||cov.y)camera.setViewOffset(VW,VH,cov.x/2,cov.y/2,VW,VH);else camera.clearViewOffset()}
+function stepCover(dt){const g=covGoal(),k=calm?1:1-Math.exp(-14*dt);let ch=false;['x','y'].forEach((a,i)=>{if(cov[a]===g[i])return;cov[a]+=(g[i]-cov[a])*k;if(Math.abs(g[i]-cov[a])<.5)cov[a]=g[i];ch=true});if(ch)applyCover()}
+const visAspect=()=>{const g=covGoal();return Math.max(.3,(VW-g[0])/(VH-g[1]))};
+// 選んだ設備がドロワーの下や画面の外にある時だけ、向きと距離を保ったまま視点を平行移動する
+function uncover(s){if(tw||!(s.type==='eq'||s.type==='cab'||s.type==='mes'))return;const e=EQM[s.id],p=s.type==='mes'?[MX,2,MZ]:s.type==='cab'?[e.cx,1.75,e.cz]:[e.x,2.2,e.z],g=covGoal(),q=proj(O.position.set(...p)),x=q.x-(g[0]-cov.x)/2,y=q.y-(g[1]-cov.y)/2;
+  if(x>30&&x<VW-g[0]-60&&y>30&&y<VH-g[1]-30)return;const t=orbit.target,c=camera.position,dx=p[0]-t.x,dz=p[2]-t.z;fly([c.x+dx,c.y,c.z+dz],[t.x+dx,t.y,t.z+dz])}
+dtab.onclick=()=>setDrawer(true);document.getElementById('dclose').onclick=ev=>{setDrawer(false);if(!ev.detail)dtab.focus()};
 function setLayer(k,on){layer[k]=on;applyLayers();TKV.l1.visible=TKV.l2.visible=layer.mono;const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 function hiCab(i){const c=cabs[sel.id],m=c.lay[i].mesh;c.hi.visible=true;c.hi.position.copy(m.position);c.hi.scale.copy(m.scale).multiplyScalar(1.04);panel.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('hi',+b.dataset.part===i))}
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if(d.on)setLayer(d.on,true);else if(d.fly)flyEq(sel.id);else if(d.part)hiCab(+d.part);else if(d.bt)select({type:'bottle',b:sel.c.bottles[+d.bt]});else if(d.case)select({type:'case',c:sel.b.box});else if(d.go){const[t,id]=d.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
@@ -1809,17 +1937,17 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
    ===================================================================== */
 let tw=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fly(p,t){tw={p0:camera.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:calm?1:0}}
-const flyCab=id=>{const e=EQM[id],a=Math.max(1,1.15/camera.aspect);fly([e.cx+1.2,2.7,e.cz+6.6*a],[e.cx-.3,1.75,e.cz])};
-const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],9)*1.2*Math.max(1,1.3/camera.aspect);const z=e.z+(WH[id]?WH[id].zc+2:0);fly([e.x+d*.45,d*.7+3,z+d*1.1+2],[e.x,2.2,z])};
+const flyCab=id=>{const e=EQM[id],a=Math.max(1,1.15/visAspect());fly([e.cx+1.2,2.7,e.cz+6.6*a],[e.cx-.3,1.75,e.cz])};
+const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],9)*1.2*Math.max(1,1.3/visAspect());const z=e.z+(WH[id]?WH[id].zc+2:0);fly([e.x+d*.45,d*.7+3,z+d*1.1+2],[e.x,2.2,z])};
 const VIEWS={'全体':[[-15,68,96],[-15.5,0,5.5]],'タンク・供給':[[-17,27,17],[-17,3,-22]],'ボトル成形':[[-34,20,35],[-41,1,2]],'洗浄・充填':[[8,19,33],[4,2,3]],'仕上げ・梱包':[[-14,28,68],[-15,1,26]],'真上':[[-15,120,8.1],[-15,0,8]]};
-function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/camera.aspect);fly(p.map((v,i)=>t[i]+(v-t[i])*m),t)}
+function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/visAspect());fly(p.map((v,i)=>t[i]+(v-t[i])*m),t)}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>flyView(k);document.getElementById('views').append(b)}
 const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
 const LY=[['mono','モノの流れ',sw(COL.bev,'飲料')+sw(COL.water,'給水')+sw(COL.air,'エア')+sw(COL.steam,'蒸気／温水')],['cab','制御盤の中身','制御盤をクリックすると扉が開きます'],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.LV,'レベル')+sw(COL.PH,'光電')+sw(COL.ENC,'エンコーダ')+sw(COL.TMP,'温度')+sw(COL.OTH,'圧力・流量・秤量など')],['soft','ソフトの内容','設備をクリックすると FB 構成と状態を表示'],['info','情報の流れ',sw(COL.pass,'製品と流れるデータ')+sw(COL.order,'生産指示・レシピ')+sw(COL.result,'実績収集')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
 const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.textContent=playing?'❚❚ 停止':'▶ 再生'};playB.onclick=toggle;
 [.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'x';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape')select(null)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
 function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);
   const hs=ray.intersectObjects(pickables,true).filter(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true}).map(h=>{let o=h.object;while(!o.userData.pick)o=o.parent;const p=o.userData.pick;return{o,obj:h.object,...p,b:p.map?p.map[h.instanceId]:o.userData.b,c:o.userData.case}}).filter(h=>!(h.type==='bottle'&&!h.b));
@@ -1837,16 +1965,16 @@ const sigOf=()=>sel.type==='bottle'?sel.b.hist.length+(sel.b.res?.5:0)+(sel.b.bo
 function hud(){const n=SIM.good+SIM.bad;[clock(SIM.t),lineBpm(),SIM.good+' 本',SIM.bad+' 本',n?f1(SIM.good/n*100)+'%':'―',`${SIM.caseOK}（${SIM.okB}本）`,SIM.caseNG,SIM.pallets].forEach((v,i)=>{v=String(v);if(kb[i].textContent!==v)kb[i].textContent=v});
   if(lastRes!==(SIM.done[0]||0)){lastRes=SIM.done[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、完成したケースがここに並びます。';SIM.done.slice(0,8).forEach(c=>{const b=document.createElement('button');b.className=c.res.ok?'':'n';b.textContent=c.id+(c.res.ok?' 合格 ':' 不合格 ')+c.res.n+'本';b.onclick=()=>select({type:'case',c});res.append(b)})}
   if(sel&&(sel.type==='bottle'||sel.type==='case')){const s=sigOf();if(sel.sig!==s){const f=sel.sig!=null;sel.sig=s;if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}}
-function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
+function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();applyCover()}
 new ResizeObserver(resize).observe(view);resize();
 let last=performance.now(),pt=0,frames=0;
 function frame(now){const dt=clamp((now-last)/1000,0,.1);last=now;let ds=0;
   if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  orbit.update();sync(dt,ds);renderer.render(scene,camera);drawLabels();frames++;
+  stepCover(dt);orbit.update();sync(dt,ds);if(dOpen)syncSmd();renderer.render(scene,camera);drawLabels();frames++;
   if(now-pt>200){pt=now;refresh();hud()}requestAnimationFrame(frame)}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.PETL={SIM,P,TK,PK,PL,ST,HZ,EQ,EQM,cabs,logs,camera,orbit,layer,select,setLayer,flyEq,flyView,step,proj,caseV,get sel(){return sel},get frames(){return frames},get info(){return renderer.info.render}}; // 検討・デバッグ用
+window.PETL={fbNodes,FB_FLOW,FB_EXT,SMD,SMS,get drawer(){return dOpen},setDrawer,SIM,P,TK,PK,PL,ST,HZ,EQ,EQM,cabs,logs,camera,orbit,layer,select,setLayer,flyEq,flyView,step,proj,caseV,get sel(){return sel},get frames(){return frames},get info(){return renderer.info.render}}; // 検討・デバッグ用
 </script>
 </body>
 </html>

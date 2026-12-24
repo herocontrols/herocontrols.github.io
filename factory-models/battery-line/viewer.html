@@ -10,7 +10,7 @@
 font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;font-size:14px;color:var(--ink)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
-body{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) 380px;grid-template-areas:"h h" "v p" "b b"}
+body{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "v" "b"}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
 header{grid-area:h;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
@@ -37,11 +37,11 @@ h1{font-size:16px;margin:0;font-weight:700}
 .ly[aria-pressed=true]+.lg{display:block}
 .lg i{display:inline-block;width:16px;height:5px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .lg span{margin-right:10px;white-space:nowrap}
-#views{position:absolute;right:12px;top:12px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 270px)}
+#views{position:absolute;right:calc(12px + var(--dw,0px));top:12px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 270px - var(--dw,0px))}
 #views button,.btn{border:1px solid var(--ind);background:#fff;color:var(--ind);font-weight:700;border-radius:6px;padding:5px 10px;font-size:13px}
 #views button:hover,.btn:hover{background:var(--ind-l)}
 #help{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--sub);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:4px}
-#panel{grid-area:p;background:#fff;border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px;min-height:0}
+#panel{flex:1;overflow-y:auto;padding:14px 16px;min-height:0}
 #panel .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
 #panel .ttl h2{font-size:18px;color:var(--ink);margin:0}
 #panel p{margin:4px 0 10px;line-height:1.6;color:var(--sub)}
@@ -82,8 +82,29 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 .res button{padding:3px 7px;font-size:12px;border-left:5px solid var(--ok);color:var(--ink)}
 .res button.n{border-left-color:var(--ng)}
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:16px;padding:30px;text-align:center}
-@media(max-width:900px){body{grid-template:auto minmax(0,1.3fr) minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "v" "p" "b"}
-#panel{border-left:0;border-top:1px solid var(--line)}#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
+#drawer{grid-area:v;position:relative;z-index:3;justify-self:end;width:min(584px,54vw);min-height:0;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 20px rgba(24,55,104,.18);transform:translateX(102%);visibility:hidden;transition:transform .22s ease-out,visibility 0s .22s}
+.dopen #drawer{transform:none;visibility:visible;transition:transform .22s ease-out}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 6px 16px;background:var(--ind-l);border-bottom:1px solid var(--line);font-weight:700;color:var(--ind-d)}
+#dtab{position:absolute;right:0;top:50%;transform:translateY(-50%);background:var(--ind);color:#fff;border:0;border-radius:8px 0 0 8px;padding:14px 7px;font-weight:700;writing-mode:vertical-rl;letter-spacing:.1em}
+.dopen #dtab{display:none}
+.dg{overflow-x:auto}.dg svg{display:block;width:100%;min-width:490px;height:auto}
+.dg text{font-size:12px;fill:var(--ink)}
+.fbx rect{fill:#fff;stroke:#5B7FB8;stroke-width:1.3}.fbx .hd{fill:var(--ind-l)}.fbx .dv{stroke:#5B7FB8;fill:none}
+.fbx.abs rect{fill:#F6F7FA;stroke:#8793A6;stroke-dasharray:5 3}.fbx.abs .dv{stroke:#B4BECD}.fbx.abs .nm{font-style:italic;fill:#3A4558}
+.dg .nm{font:700 13px Consolas,monospace;fill:var(--ind-d)}.dg .in,.dg .at{font:12px Consolas,"Yu Gothic UI",monospace}.dg .in,.dg .ab{fill:var(--sub)}
+.ih{stroke:#55637A;stroke-width:1.3;fill:none}.ihd{fill:#fff;stroke:#55637A;stroke-width:1.3}
+.lk .wl{stroke:var(--c);stroke-width:1.5;fill:none}.lk .ht{stroke:transparent;stroke-width:8;fill:none}.lk .ar,.lk circle{fill:var(--c)}
+.lk text{fill:var(--c);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.lk tspan{font:12px Consolas,monospace}
+.lk:hover .wl{stroke-width:3.5}
+.st rect{fill:#fff;stroke:#8793A6;stroke-width:1.4}.st text{text-anchor:middle}.st .jp{font-size:13px;font-weight:700}.dg .cd{font:12px Consolas,monospace;fill:var(--sub)}
+.st.on rect{fill:var(--ind);stroke:#F2A900;stroke-width:3}.st.on text,.dg .st.on .cd{fill:#fff}
+.ed .wl,.wl0{stroke:#8793A6;stroke-width:1.5;fill:none}.ed .ar,.ar0,.ini{fill:#6B788C}.ed text{fill:var(--sub);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ed.last .wl{stroke:#D9720A;stroke-width:3}.ed.last .ar{fill:#D9720A}.ed.last text{fill:#A34F00;font-weight:700}
+.now{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px;font-variant-numeric:tabular-nums}.now b{background:var(--ind);color:#fff;border-radius:4px;padding:2px 10px;font-size:14px;min-width:92px;text-align:center}
+.lgd{margin-top:6px;display:flex;flex-wrap:wrap;gap:3px 14px}.lgd i{display:inline-block;width:16px;height:5px;border-radius:2px;margin-right:5px;vertical-align:middle}.lgd svg{vertical-align:-2px;margin-right:4px}
+@media(prefers-reduced-motion:reduce){#drawer,.dopen #drawer{transition:none}}
+@media(max-width:900px){#drawer{width:100%;height:58%;align-self:end;border-left:0;border-top:1px solid var(--line);transform:translateY(102%)}
+#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
 #views button{padding:4px 7px;font-size:12px}header,footer{padding:6px 10px;gap:8px}h1{font-size:14px}.note{font-size:12px}.res{display:none}.kpi{gap:10px;flex-wrap:wrap}}
 </style>
 </head>
@@ -92,9 +113,10 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
+<button id="dtab" aria-controls="drawer" aria-expanded="false">◀ 詳細を開く</button>
 <div id="help">ドラッグ：回転　ホイール：ズーム　右ドラッグ：移動　クリック：選択</div>
 <div id="err">このブラウザでは WebGL を使えないため、3D 表示ができません。</div></main>
-<aside id="panel" aria-label="詳細"></aside>
+<aside id="drawer" aria-label="詳細"><div class="dh"><span>詳細</span><button class="btn" id="dclose">✕ 閉じる</button></div><div id="panel"></div></aside>
 <footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div>
 <div class="kpi" id="kpi"></div><div class="res" id="res"></div></footer>
 <script>/**
@@ -1266,7 +1288,8 @@ const LSC={STOP:'起動指令',READY:'全軸サーボON',TENSION:'張力が設�
 const SS={IDLE:'材料待ち',CHANGE:'ロール交換',LOAD:'搬入',PROC:'処理中',DONE:'排出待ち'};
 const SSC={IDLE:'材料到着',CHANGE:'継ぎ完了',LOAD:'位置決め完了',PROC:'処理時間到達',DONE:'下流に空き'};
 const logs={};
-function logTo(k,from,to,t){(logs[k]=logs[k]||[]).unshift(clock(t)+'  '+from+' → '+to);if(logs[k].length>5)logs[k].pop()}
+const trans={}; // 直近の遷移（状態遷移図の追従用）
+function logTo(k,N,a,b,t){const from=N[a],to=N[b],p=trans[k];trans[k]={from:a,to:b,jf:from,jt:to,t,n:p?p.n+1:1};(logs[k]=logs[k]||[]).unshift(clock(t)+'  '+from+' → '+to);if(logs[k].length>5)logs[k].pop()}
 const events=[]; // 情報レイヤー用のイベント
 class Lot{constructor(side,n){this.side=side;this.id=side+'A-'+pad(n,4);if(side==='A')this.id='AN-'+pad(n,4);this.m=0;this.coat=[];this.ten=[];this.def=[];this.drift=gauss()*.002;this.done=false}
   sample(T){this.drift=this.drift*.93+gauss()*.0022;this.coat.push(P.coat[this.side]*(1+this.drift));this.ten.push(T);
@@ -1279,7 +1302,7 @@ class WebLine{
   constructor(side){this.side=side;this.n=3;this.state='STOP';this.tt=0;this.v=0;this.dist=0;this.lot=new Lot(side,3);this.rem=P.ROLL;
     this.T=[0,0,0,0,0];this.noise=[0,0,0,0,0];this.hist=[[],[],[],[],[]];this.ht=0;this.segs=[];this.nextSeg=0;
     this.supply=Lot.full(side,1);this.sup=P.ROLL;this.buffer=[Lot.full(side,2)];this.edge=0}
-  go(s){logTo(this.side,LS[this.state],LS[s],SIM.t);this.state=s;this.tt=0}
+  go(s){logTo(this.side,LS,this.state,s,SIM.t);this.state=s;this.tt=0}
   tset(i){const s=P.T[this.side][i];return i===4?s*(1-.25*this.lot.m/P.ROLL):s}
   step(dt){this.tt+=dt;const V=P.V;
     switch(this.state){
@@ -1322,14 +1345,14 @@ class Station{constructor(id,inn,out,proc,cap,done){Object.assign(this,{id,inn,o
         else if(o.room()){this.slots[i]=null;c.st=null;c.fin=false;o.put(c);this.count++}}}
     const a=this.slots.filter(Boolean);let s='IDLE';
     if(a.length)s=a.some(c=>c.tt>=P.LOAD&&c.tt<P.LOAD+this.proc)?'PROC':a.some(c=>c.tt<P.LOAD)?'LOAD':'DONE';
-    if(s!==this.state){logTo(this.id,SS[this.state],SS[s],SIM.t);this.state=s}}
+    if(s!==this.state){logTo(this.id,SS,this.state,s,SIM.t);this.state=s}}
 }
 const SIM={t:0,cells:[],finished:[],ok:0,ng:0,pallet:[],pallets:0,bin:[],nCell:0,sep:{n:1,m:900}};
 const LC=new WebLine('C'),LA=new WebLine('A'),LINES={C:LC,A:LA};
 const cv={sw:new Conv([[24,0],[34,0]]),ws:new Conv([[34,0],[43,0]]),sf:new Conv([[43,0],[52,0],[52,26],[42,26]]),ff:new Conv([[42,26],[31.5,26]]),fi:new Conv([[22.5,26],[12,26]]),ok:new Conv([[12,26],[-2,26]]),ng:new Conv([[12,26],[4,26],[4,20]])};
 const stack={id:'stack',state:'IDLE',cell:null,tt:0,chg:0,count:0,dist:0};
 const notch={id:'notch',state:'IDLE'};
-const setS=(o,s)=>{if(o.state!==s){logTo(o.id,SS[o.state],SS[s],SIM.t);o.state=s}};
+const setS=(o,s)=>{if(o.state!==s){logTo(o.id,SS,o.state,s,SIM.t);o.state=s}};
 function range(r,key){const a=r.lot[key];return a.slice(Math.floor(r.from/5),Math.max(Math.floor(r.from/5)+1,Math.ceil(r.to/5)))}
 const majors=r=>r.lot.def.filter(d=>d.major&&d.m>=r.from&&d.m<r.to);
 function stepStack(dt){
@@ -1614,7 +1637,7 @@ const B=f=>{binds.push(f);return`<span data-b="${binds.length-1}"></span>`};
 const plot=f=>{plots.push(f);return`<canvas class="plot" data-p="${plots.length-1}"></canvas>`};
 const kv=a=>`<table class="kv">${a.map(r=>`<tr><td>${r[0]}</td><td>${typeof r[1]==='function'?B(r[1]):r[1]}</td></tr>`).join('')}</table>`;
 const f1=(v,n=1)=>v.toFixed(n);
-function refresh(){panel.querySelectorAll('[data-b]').forEach(s=>{const t=String(binds[s.dataset.b]());if(s.textContent!==t)s.textContent=t});
+function refresh(){if(!drawerOpen)return;panel.querySelectorAll('[data-b]').forEach(s=>{const t=String(binds[s.dataset.b]());if(s.textContent!==t)s.textContent=t});
   panel.querySelectorAll('[data-sm]').forEach(u=>{const k=eqState(EQM[u.dataset.sm]).key;u.querySelectorAll('li').forEach(li=>{const on=li.dataset.s===k;li.classList.toggle('on',on);on?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current')})});
   panel.querySelectorAll('[data-p]').forEach(c=>{const r=Math.min(devicePixelRatio,2),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const q=c.getContext('2d');q.setTransform(r,0,0,r,0,0);q.clearRect(0,0,w,h);plots[c.dataset.p](q,w,h)})}
 function lineplot(q,w,h,d,n,set,rg,unit){const v=d.length?d:[0];let lo=Math.min(...v,set),hi=Math.max(...v,set);const m=Math.max((hi-lo)*.2,set*.03);lo-=m;hi+=m;const L=40,X=i=>L+(w-L-6)*i/Math.max(1,n-1),Y=a=>h-8-(h-16)*(a-lo)/(hi-lo);
@@ -1644,6 +1667,7 @@ function fbs(e){const l=LINES[e.line],r=[],F=(t,i,role,io)=>r.push({t,i,role,io}
     F('FB_PassportIO','fbPassport','材料の位置とロット情報を対応づけて記録',[['sLotId',()=>l.lot.id],['rPosition',()=>f1(l.lot.m,0)+' m']]);
   }else{const o=e.id==='notch'?notch:e.id==='stack'?stack:stn[e.id],cell=()=>e.id==='notch'||e.id==='stack'?(stack.cell||{}).id||'なし':(o.slots.find(Boolean)||{}).id||'なし';
     F('FB_LineStateMachine',e.line==='S'?'fbAssyLine':'fbFinishLine','設備ごとの待ち・処理・排出を順に進める',[['eState',()=>o.state],['sCellId',cell]]);
+    if(stn[e.id])F('FB_PosAxis',{form:'fbCrane',pack:'fbTransfer'}[e.id]||'fbConvey',{form:'クレーンでセルを棚へ出し入れ',pack:'セルをトレイへ移載'}[e.id]||'セルを処理位置へ搬送して位置決め',[['bInPosition',()=>o.slots.some(c=>c&&c.tt<P.LOAD)?'FALSE':'TRUE']]);
     const ph=c=>c?clamp((c.tt-P.LOAD)/o.proc,0,1):0,s0=()=>o.slots[0];
     if(e.id==='notch'){F('FB_RollAxis','fbFeedC / fbFeedA','供給ロールを巻き出して間欠送り',[['残量 正極',()=>f1(LC.sup,0)+' m'],['残量 負極',()=>f1(LA.sup,0)+' m']]);F('FB_TensionZone','fbZone_Supply','供給区間の張力を保つ',[['rSetpoint','60.0 N'],['rActual',()=>f1(notch.state==='PROC'?60+LC.noise[0]*60:58)+' N']]);F('FB_PunchSync','fbPunch','送りと打抜きの同期',[['bRunning',()=>notch.state==='PROC'?'TRUE':'FALSE']])}
     if(e.id==='stack'){F('FB_RollAxis','fbSepUnwind','セパレータの巻出し',[['残量',()=>f1(SIM.sep.m,0)+' m']]);F('FB_TensionZone','fbZone_Sep','セパレータ張力を保つ',[['rSetpoint','8.0 N'],['rActual',()=>f1(8+LA.noise[1]*20,2)+' N']]);F('FB_StackTable','fbTable','積層枚数とテーブル高さを管理',[['nLayer',()=>Math.floor(stack.cell?stack.cell.grow*35:0)+' / 35'],['rZ',()=>f1(-(stack.cell?stack.cell.grow*9:0))+' mm']])}
@@ -1655,8 +1679,148 @@ function fbs(e){const l=LINES[e.line],r=[],F=(t,i,role,io)=>r.push({t,i,role,io}
     if(e.id==='pack')F('FB_Palletize','fbPallet','トレイの積み位置を管理',[['nOnTray',()=>SIM.pallet.length+' / 24'],['nTrayDone',()=>SIM.pallets]]);
     F('FB_PassportIO','fbPassport','セル ID と上流ロットをひも付けて引き継ぐ',[['sCellId',cell]])}
   return r}
-function smHtml(e){const isL=!!LINES[e.line],S=isL?LS:SS,C=isL?LSC:SSC,ks=isL?Object.keys(LS):e.id==='notch'?['IDLE','CHANGE','PROC']:e.id==='stack'?['IDLE','PROC','DONE']:['IDLE','LOAD','PROC','DONE'];
-  return`<ul class="sm" data-sm="${e.id}">${ks.map(k=>`<li data-s="${k}"><span>${S[k]} <code>${k}</code></span><span>→ ${e.id==='notch'&&k==='PROC'?'供給ロールが空':C[k]}</span></li>`).join('')}</ul>`}
+/* =====================================================================
+   7a. ソフト全体像の図（FBクラス図・状態遷移図を SVG で生成）
+   ===================================================================== */
+// FB の型ごとの継承元・属性・メソッド（仮の設計例）。基底は表示用に2段まで
+const FBASE={
+  FB_ModuleBase:{abs:1,at:['bEnable, bError : BOOL'],me:'M_Execute( ), M_Reset( )'},
+  FB_SequenceBase:{ex:'FB_ModuleBase',abs:1,at:['eState : INT']},
+  FB_AxisBase:{ex:'FB_ModuleBase',abs:1,at:['stAxis : AXIS_REF']},
+  FB_LoopBase:{ex:'FB_ModuleBase',abs:1,at:['rSetpoint, rActual : REAL']},
+  FB_ProcessBase:{ex:'FB_ModuleBase',abs:1,at:['bStart, bDone : BOOL']}};
+const FBT={
+  FB_LineStateMachine:['FB_SequenceBase','tInState : TIME','M_ChangeState( )'],
+  FB_RollAxis:['FB_AxisBase','rDiameter, rSpeed : REAL','M_CalcDiameter( )'],
+  FB_PosAxis:['FB_AxisBase','bInPosition : BOOL','M_MoveAbs( )'],
+  FB_SlitterKnife:['FB_AxisBase','rOverSpeed : REAL','M_FollowSpeed( )'],
+  FB_PunchSync:['FB_AxisBase','bRunning : BOOL','M_CamIn( )'],
+  FB_TensionZone:['FB_LoopBase','rError : REAL','M_CalcTrim( )'],
+  FB_EpcGuide:['FB_LoopBase','rEdgeError : REAL','M_Correct( )'],
+  FB_DryerZone:['FB_LoopBase','bAtTemp : BOOL','M_CtrlTemp( )'],
+  FB_CalenderGap:['FB_LoopBase','rGap, rLoad : REAL','M_CtrlGap( )'],
+  FB_SlotDie:['FB_ProcessBase','rPumpRatio : REAL','M_CtrlFlow( )'],
+  FB_StackTable:['FB_ProcessBase','nLayer : INT','M_IndexDown( )'],
+  FB_UltrasonicWeld:['FB_ProcessBase','rForce : REAL','M_Weld( )'],
+  FB_HeatSeal:['FB_ProcessBase','rTemp : REAL','M_Seal( )'],
+  FB_VacuumFill:['FB_ProcessBase','rTarget : REAL','M_Fill( )'],
+  FB_FormationCh:['FB_ProcessBase','nActive : INT','M_Charge( )'],
+  FB_InspectJudge:['FB_ProcessBase','sLastResult : STRING','M_Judge( )'],
+  FB_Palletize:['FB_ProcessBase','nOnTray : INT','M_CalcPos( )'],
+  FB_PassportIO:['FB_ModuleBase','sLotId, sCellId : STRING','M_Record( )']};
+// FB 間の受渡し [送り側, 受け側, 名称, 変数, 種別(cmd 指令／fb 計測・応答／rec 記録), 適用条件]。両方の FB を持つ設備にだけ描く
+const isWeb=e=>!!LINES[e.line];
+const FBL=[
+  ['LineStateMachine','RollAxis','速度指令','rLineSpeed','cmd'],
+  ['LineStateMachine','PosAxis','搬送指令','bMove','cmd'],
+  ['LineStateMachine','TensionZone','張力制御ON','bTensionOn','cmd'],
+  ['LineStateMachine','DryerZone','温調ON','bHeatOn','cmd'],
+  ['LineStateMachine','CalenderGap','加圧ON','bPressOn','cmd'],
+  ['LineStateMachine','PunchSync','打抜き開始','bStart','cmd'],
+  ['LineStateMachine','ProcessBase','開始指令','bStart','cmd',e=>!isWeb(e)],
+  ['LineStateMachine','PassportIO','ロットID','sLotId','rec',isWeb],
+  ['LineStateMachine','PassportIO','セルID','sCellId','rec',e=>!isWeb(e)],
+  ['RollAxis','LineStateMachine','速度到達','bAtSpeed','fb',isWeb],
+  ['PosAxis','LineStateMachine','位置決め完了','bInPosition','fb'],
+  ['TensionZone','LineStateMachine','張力到達','bInBand','fb',isWeb],
+  ['PunchSync','LineStateMachine','打抜き完了','bDone','fb'],
+  ['ProcessBase','LineStateMachine','処理完了','bDone','fb',e=>!isWeb(e)],
+  ['TensionZone','RollAxis','速度補正','rSpeedTrim','fb'],
+  ['RollAxis','TensionZone','巻径','rDiameter','fb',e=>e.kind==='unw'||e.kind==='rew'],
+  ['RollAxis','SlotDie','基準速度','rLineVel','cmd'],
+  ['RollAxis','SlitterKnife','送り速度','rFeedVel','cmd'],
+  ['RollAxis','PunchSync','送り位置','rFeedPos','fb'],
+  ['EpcGuide','SlitterKnife','端部位置','rEdgeError','fb'],
+  ['EpcGuide','PassportIO','蛇行量','rEdgeError','rec',e=>e.kind!=='slit'],
+  ['RollAxis','PassportIO','走行距離','rDistance','rec'],
+  ['DryerZone','PassportIO','乾燥温度','rTemp','rec'],
+  ['CalenderGap','PassportIO','線圧','rLoad','rec'],
+  ['SlotDie','PassportIO','塗工量','rCoatWeight','rec'],
+  ['StackTable','PassportIO','積層枚数','nLayer','rec'],
+  ['UltrasonicWeld','PassportIO','加圧力','rForce','rec'],
+  ['HeatSeal','PassportIO','封止温度','rTemp','rec'],
+  ['VacuumFill','PassportIO','注液量','rFillWeight','rec'],
+  ['FormationCh','PassportIO','充放電履歴','stCurve','rec'],
+  ['InspectJudge','PassportIO','合否','sLastResult','rec'],
+  ['Palletize','PassportIO','積み位置','nOnTray','rec']];
+const LKC={cmd:['#224B8F','指令'],fb:['#0B7A50','計測・応答'],rec:['#A65A00','記録']};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const tri=(x,y,d,c,s=8)=>{const k=s*.5,p={r:[-s,-k,-s,k],l:[s,-k,s,k],d:[-k,-s,k,-s],u:[-k,s,k,s]}[d];return`<path class="${c}" d="M${x} ${y}L${x+p[0]} ${y+p[1]}L${x+p[2]} ${y+p[3]}Z"/>`};
+function classModel(e){const ns=fbs(e).map(f=>({t:f.t,i:f.i,role:f.role,b:FBT[f.t][0]})),links=[];
+  for(const [a,b,jp,v,k,ok] of FBL){if(ok&&!ok(e))continue;const is=s=>n=>n.t==='FB_'+s||n.b==='FB_'+s;for(const f of ns.filter(is(a)))for(const t of ns.filter(is(b)))links.push({f,t,jp,v,k})}
+  return{ns,links}}
+function classSvg(e){const W=528,X2=56,BW=214,R=X2+BW,{ns,links}=classModel(e);let y=2,s='',ln='';
+  const mids=[...new Set(ns.map(n=>n.b))].filter(b=>b!=='FB_ModuleBase'),order=[];
+  for(const b of mids){order.push({mid:b});ns.filter(n=>n.b===b).forEach(n=>order.push(n))}ns.filter(n=>n.b==='FB_ModuleBase').forEach(n=>order.push(n));
+  const cls=order.filter(o=>o.t);cls.forEach((n,i)=>{n.o=i;n.p=[]});
+  links.forEach(l=>{l.f.p.push({l,out:1,o:l.t.o});l.t.p.push({l,out:0,o:l.f.o})});
+  const baseBox=(t,x,w)=>{const d=FBASE[t],rows=d.at.concat(d.me||[]),h=24+rows.length*15+3;s+=`<g class="fbx abs"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text class="nm" x="${x+8}" y="${y+16}">${t}</text><text class="ab" x="${x+w-8}" y="${y+16}" text-anchor="end">抽象</text><path class="dv" d="M${x} ${y+23}h${w}"/>${rows.map((r,i)=>`<text class="at" x="${x+8}" y="${y+37+i*15}">${r}</text>`).join('')}</g>`;const b=y+h;y=b+12;return b};
+  const top=baseBox('FB_ModuleBase',2,268);let midB=0,last0=0,last1=0;
+  const endMid=()=>{if(midB)ln+=`<path class="ih" d="M42 ${midB+10}V${last1}"/>`+tri(42,midB,'u','ihd',10);midB=0};
+  for(const o of order){
+    if(o.mid){endMid();y+=2;const y0=y;last0=y0+14;ln+=`<path class="ih" d="M14 ${last0}H28"/>`;midB=baseBox(o.mid,28,242);continue}
+    o.p.sort((a,b)=>a.o-b.o||a.out-b.out);let py=4;for(const p of o.p){py+=p.out?17:10;p.y=y+py}
+    const [,at,me]=FBT[o.t],h=Math.max(75,py+8);o.y=y;
+    if(o.b==='FB_ModuleBase'){endMid();last0=y+14;ln+=`<path class="ih" d="M14 ${last0}H${X2}"/>`}else{last1=y+14;ln+=`<path class="ih" d="M42 ${last1}H${X2}"/>`}
+    s+=`<g class="fbx"><title>${esc(o.i+'：'+o.role)}</title><rect x="${X2}" y="${y}" width="${BW}" height="${h}" rx="3"/><path class="hd" d="M${X2+.7} ${y+.7}h${BW-1.4}v36h${1.4-BW}z"/><text class="nm" x="${X2+8}" y="${y+16}">${o.t}</text><text class="in" x="${X2+8}" y="${y+31}">${esc(o.i)}</text><path class="dv" d="M${X2} ${y+37}h${BW}"/><text class="at" x="${X2+8}" y="${y+51}">${at}</text><text class="at" x="${X2+8}" y="${y+66}">${me}</text></g>`;y+=h+12}
+  endMid();ln+=`<path class="ih" d="M14 ${top+10}V${last0}"/>`+tri(14,top,'u','ihd',10);
+  const pt=(n,l)=>n.p.find(p=>p.l===l).y;links.forEach(l=>{l.a=pt(l.f,l);l.b=pt(l.t,l)});
+  const ls=links.slice().sort((a,b)=>Math.abs(a.a-a.b)-Math.abs(b.a-b.b)),g=Math.min(12,78/Math.max(1,ls.length));
+  const lk=ls.map((l,i)=>{const x=W-82+i*g,c=LKC[l.k][0];return`<g class="lk" style="--c:${c}"><title>${esc(l.f.i+' → '+l.t.i+'：'+l.jp+'（'+l.v+'）')}</title><path class="ht" d="M${R} ${l.a}H${x}V${l.b}H${R}"/><path class="wl" d="M${R} ${l.a}H${x}V${l.b}H${R+6}"/><circle cx="${R}" cy="${l.a}" r="2.6"/>${tri(R,l.b,'l','ar')}<text x="${R+8}" y="${l.a-4}">${l.jp} <tspan>${l.v}</tspan></text></g>`}).join('');
+  return`<div class="dg"><svg viewBox="0 0 ${W} ${y}" role="img" aria-label="${e.name}の FB クラス図">${ln}${s}${lk}</svg></div>
+  <p class="cap lgd"><span><svg width="14" height="12">${tri(7,1,'u','ihd',10)}</svg>継承（派生 → 基底）</span>${Object.values(LKC).map(([c,t])=>`<span><i style="background:${c}"></i>${t}の受渡し</span>`).join('')}</p>`}
+
+// 状態遷移図。nd:{状態:[x,y]} ed:[元,先,折れ線,条件,ラベルx,y,揃え]。遷移はシミュレーションの実装と一致させる
+const SW=118,SH=38,DONEJP={weld:'溶接完了',seal:'封止完了',fill:'注液完了',form:'充放電完了',insp:'合否判定完了',pack:'積付け完了'};
+function smModel(e){
+  if(isWeb(e))return{H:276,S:LS,init:'STOP',nd:{STOP:[10,34],READY:[201,34],TENSION:[392,34],HOLD:[201,132],ACCEL:[392,132],CHANGE:[10,230],DECEL:[201,230],RUN:[392,230]},ed:[
+    ['STOP','READY',[[128,53],[201,53]],'起動指令',164,47],
+    ['READY','TENSION',[[319,53],[392,53]],'全軸\nサーボON',355,33],
+    ['TENSION','ACCEL',[[468,72],[468,132]],'張力が\n設定値に\n到達',474,90,'start'],
+    ['ACCEL','RUN',[[468,170],[468,230]],'速度が\n設定値に\n到達',474,188,'start'],
+    ['RUN','DECEL',[[392,249],[319,249]],'原反残量\nが下限',355,229],
+    ['DECEL','CHANGE',[[201,249],[128,249]],'速度ゼロ',164,243],
+    ['CHANGE','TENSION',[[36,230],[36,96],[412,96],[412,72]],'継ぎ完了（置場に空きあり）',44,90,'start'],
+    ['CHANGE','HOLD',[[96,230],[96,151],[201,151]],'置場が満杯',148,145],
+    ['HOLD','TENSION',[[319,151],[355,151],[355,108],[434,108],[434,72]],'置場に空き',349,125,'end']]};
+  if(e.id==='notch')return{H:214,S:SS,init:'IDLE',nd:{IDLE:[30,34],PROC:[382,34],CHANGE:[206,168]},ed:[
+    ['IDLE','PROC',[[148,44],[382,44]],'電極あり・下流に空き',265,38],
+    ['PROC','IDLE',[[382,62],[148,62]],'1セル分完了（電極待ち／下流満杯）',265,78],
+    ['IDLE','CHANGE',[[70,72],[70,187],[206,187]],'供給ロールが空',76,181,'start'],
+    ['CHANGE','IDLE',[[230,168],[230,120],[120,120],[120,72]],'次ロールなし',126,114,'start'],
+    ['CHANGE','PROC',[[324,187],[441,187],[441,72]],'継ぎ完了',435,181,'end']]};
+  if(e.id==='stack')return{H:214,S:SS,init:'IDLE',nd:{IDLE:[30,34],PROC:[382,34],DONE:[206,168]},ed:[
+    ['IDLE','PROC',[[148,44],[382,44]],'電極・セパレータあり',265,38],
+    ['PROC','IDLE',[[382,62],[148,62]],'積層完了（次の材料待ち）',265,78],
+    ['PROC','DONE',[[470,72],[470,187],[324,187]],'積層完了\n（下流満杯）',464,167,'end'],
+    ['DONE','PROC',[[300,168],[300,120],[410,120],[410,72]],'排出・次の材料あり',404,114,'end'],
+    ['DONE','IDLE',[[206,187],[89,187],[89,72]],'排出・材料待ち',95,181,'start']]};
+  const d=DONEJP[e.id],form=e.id==='form',m={H:230,S:SS,init:'IDLE',nd:{IDLE:[20,34],LOAD:[392,34],PROC:[392,172]},ed:[
+    ['IDLE','LOAD',[[138,46],[392,46]],'セル到着',265,40],
+    ['LOAD','PROC',[[474,72],[474,172]],'位置決め\n完了',480,119,'start'],
+    ['PROC','IDLE',[[406,172],[406,130],[112,130],[112,72]],d+(e.id==='pack'?'':'（下流に空きあり）'),120,124,'start']]};
+  if(e.id!=='pack'){m.nd.DONE=[20,172];m.ed.push(['PROC','DONE',[[392,196],[138,196]],d+'（下流満杯）',265,212],['DONE','IDLE',[[44,172],[44,72]],'排出\n完了',50,150,'start'])}
+  if(form)m.ed.push(['PROC','LOAD',[[440,172],[440,72]],'搬入中の\n棚だけ残る',434,94,'end'],['DONE','LOAD',[[138,182],[300,182],[300,64],[392,64]],'次のセル到着',306,84,'start']);
+  return m}
+const smNote=e=>isWeb(e)?'ライン6設備は1つの状態機械を共有し、同じ状態で動きます。':e.id==='form'?'12個の棚の状態を1つにまとめて表示しています（1つでも処理中なら「処理中」）。':e.id==='notch'?'「材料待ち」は下流が満杯のときの待ちも含みます。':'';
+const smKey=e=>isWeb(e)?e.line:e.id;
+function smSvg(e){const m=smModel(e),[ix,iy]=m.nd[m.init];
+  const ed=m.ed.map(([a,b,p,t,lx,ly,an])=>{const q=p[p.length-1],r=p[p.length-2],d=q[0]>r[0]?'r':q[0]<r[0]?'l':q[1]>r[1]?'d':'u';
+    const b2=[q[0]-(d==='r'?6:d==='l'?-6:0),q[1]-(d==='d'?6:d==='u'?-6:0)],pts=p.slice(0,-1).concat([b2]);
+    return`<g class="ed" data-e="${a}>${b}"><path class="wl" d="M${pts.map(v=>v.join(' ')).join('L')}"/>${tri(q[0],q[1],d,'ar',9)}<text text-anchor="${an||'middle'}">${t.split('\n').map((s,i)=>`<tspan x="${lx}" y="${ly+i*14}">${s}</tspan>`).join('')}</text></g>`}).join('');
+  const nd=Object.entries(m.nd).map(([k,[x,y]])=>`<g class="st" data-s="${k}"><rect x="${x}" y="${y}" width="${SW}" height="${SH}" rx="9"/><text class="jp" x="${x+SW/2}" y="${y+16}">${m.S[k]}</text><text class="cd" x="${x+SW/2}" y="${y+31}">${k}</text></g>`).join('');
+  return`<div class="now"><span>現在</span><b data-now></b><span data-ltr></span></div><div class="dg"><svg data-smd="${e.id}" viewBox="0 0 528 ${m.H}" role="img" aria-label="${e.name}の状態遷移図"><circle cx="${ix+16}" cy="8" r="6" class="ini"/><path class="wl0" d="M${ix+16} 8V${iy-6}"/>${tri(ix+16,iy,'d','ar0',9)}${ed}${nd}</svg></div>
+  <p class="cap lgd"><span><i style="background:var(--ind)"></i>現在の状態</span><span><i style="background:#D9720A"></i>直近に通った遷移</span></p>${smNote(e)?`<p class="cap">${smNote(e)}</p>`:''}`}
+// 毎フレーム呼ぶ。状態か直近の遷移が変わったときだけ DOM を触る
+let smEl=null,smSig='';
+function smFollow(){if(!smEl||!drawerOpen)return;const e=EQM[smEl.dataset.smd],s=eqState(e),t=trans[smKey(e)],sig=s.key+'|'+(t?t.n:0);if(sig===smSig)return;smSig=sig;
+  smEl.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.s===s.key));
+  const k=t?t.from+'>'+t.to:'';smEl.querySelectorAll('.ed').forEach(g=>{const on=g.dataset.e===k;g.classList.toggle('last',on)});
+  panel.querySelector('[data-now]').textContent=s.jp;
+  panel.querySelector('[data-ltr]').textContent=t?`${clock(t.t)}　${t.jf} → ${t.jt}`:''}
+
+function smHtml(e){const isL=!!LINES[e.line],S=isL?LS:SS,C=isL?LSC:SSC,ks=isL?Object.keys(LS):e.id==='notch'?['IDLE','CHANGE','PROC']:e.id==='stack'?['IDLE','PROC','DONE']:e.id==='pack'?['IDLE','LOAD','PROC']:['IDLE','LOAD','PROC','DONE'];
+  return`<ul class="sm" data-sm="${e.id}">${ks.map(k=>`<li data-s="${k}"><span>${S[k]} <code>${k}</code></span><span>→ ${e.id==='notch'&&k==='PROC'?'1セル分完了':C[k]}</span></li>`).join('')}</ul>`}
 const need=(k,t)=>`<section><h3>${t}</h3><button class="btn" data-on="${k}">レイヤーを表示する</button></section>`;
 const eqBtns=l=>`<div class="eqs">${EQ.filter(e=>e.line===l).map(e=>`<button data-go="eq:${e.id}">${e.short}</button>`).join('')}</div>`;
 const SN={LC:'ロードセル',EPC:'EPC',ENC:'エンコーダ'};
@@ -1671,10 +1835,11 @@ function render(){binds=[];plots=[];hiPart=null;let h='';const close='<button cl
     <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。</p></section>`}
   else if(sel.type==='eq'){const e=EQM[sel.id],l=LINES[e.line];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
-    <section style="margin-top:12px"><h3>現在値</h3>${l?kv([['状態',()=>eqState(e).jp],['ライン速度',()=>f1(l.v)+' m/min'],[ZN[e.zone]+'張力',()=>f1(l.T[e.zone])+' N（設定 '+f1(l.tset(e.zone),0)+'）'],['加工中ロット',()=>l.lot.id],[e.kind==='rew'?'巻取長':'原反残量',()=>f1(e.kind==='rew'?l.lot.m:l.rem,0)+' m']])+`<p class="cap" style="margin-top:8px">${ZN[e.zone]}張力の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,l.hist[e.zone],120,l.tset(e.zone),null,'N'))
+    <section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section><section><h3>FB クラス図</h3>${classSvg(e)}</section>
+    <section><h3>現在値</h3>${l?kv([['状態',()=>eqState(e).jp],['ライン速度',()=>f1(l.v)+' m/min'],[ZN[e.zone]+'張力',()=>f1(l.T[e.zone])+' N（設定 '+f1(l.tset(e.zone),0)+'）'],['加工中ロット',()=>l.lot.id],[e.kind==='rew'?'巻取長':'原反残量',()=>f1(e.kind==='rew'?l.lot.m:l.rem,0)+' m']])+`<p class="cap" style="margin-top:8px">${ZN[e.zone]}張力の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,l.hist[e.zone],120,l.tset(e.zone),null,'N'))
       :kv([['状態',()=>eqState(e).jp],['処理したセル',()=>(e.id==='notch'||e.id==='stack'?stack.count:stn[e.id].count)+' 個']].concat(e.id==='insp'?[['合格／不合格',()=>SIM.ok+' / '+SIM.ng]]:e.id==='form'?[['使用中の棚',()=>stn.form.slots.filter(Boolean).length+' / 12']]:[]))}</section>`;
-    if(layer.soft)h+=`<section><h3>状態機械</h3>${smHtml(e)}<div class="log">${B(()=>(logs[l?e.line:e.id]||[]).join('\n'))}</div></section><section><h3>FB 構成</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
-    else h+=need('soft','ソフトの内容（FB 構成・状態機械）');
+    if(layer.soft)h+=`<section><h3>状態の一覧と遷移履歴</h3>${smHtml(e)}<div class="log">${B(()=>(logs[l?e.line:e.id]||[]).join('\n'))}</div></section><section><h3>FB ごとの現在値</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
+    else h+=need('soft','ソフトの内容（遷移履歴・FB ごとの現在値）');
     h+=layer.elec?`<section><h3>電気的なもの</h3>${wiring(e)}</section>`:need('elec','電気的なもの（配線）')}
   else if(sel.type==='cab'){const e=EQM[sel.id],c=cabs[e.id];h=`<div class="ttl"><h2>${e.name} 制御盤</h2>${close}</div>`;
     if(!layer.cab)h+=need('cab','制御盤の中身');else{h+=`<p>機器を選ぶと、3D 画面の同じ機器を枠で示します。</p><div class="cab">${c.lay.map((p,i)=>`<button data-part="${i}" style="left:${p.x/CW*100}%;top:${p.y/CH*100}%;width:${p.w/CW*100}%;height:${p.h/CH*100}%;background:${CK[p.k][2]}">${p.t}</button>`).join('')}</div>
@@ -1686,8 +1851,21 @@ function render(){binds=[];plots=[];hiPart=null;let h='';const close='<button cl
     h+=`<section><h3>通過履歴</h3>${kv(c.hist.map(x=>[x[0],clock(x[1])]))}</section><section><h3>正極：${f1(c.ca.from,0)}〜${f1(c.ca.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.ca.lot,c.ca)}</section><section><h3>負極：${f1(c.an.from,0)}〜${f1(c.an.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.an.lot,c.an)}</section><section><h3>セパレータ</h3>${kv([['ロット ID',c.sep]])}</section>`}
   else if(sel.type==='mes'){h=`<div class="ttl"><h2>上位システム（MES）</h2>${close}</div><p>各ラインへ生産指示を出し、検査結果を受け取ります。</p><section><h3>生産指示</h3>${kv([['指示番号','WO-0001'],['品種','60 Ah パウチセル（仮）'],['計画数','500 個'],['実績（合格）',()=>SIM.ok+' 個'],['正極ロット',()=>LC.lot.id],['負極ロット',()=>LA.lot.id]])}</section>
     <section><h3>検査結果の集計</h3>${kv([['検査数',()=>SIM.ok+SIM.ng],['不合格',()=>SIM.ng],['合格率',()=>SIM.ok+SIM.ng?f1(SIM.ok/(SIM.ok+SIM.ng)*100)+' %':'なし']])}</section>${layer.info?'':need('info','情報の流れ')}`}
-  panel.innerHTML=h;panel.scrollTop=0;for(const id in cabs)cabs[id].hi.visible=false;refresh()}
-function select(s,fly){sel=s;EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
+  panel.innerHTML=h;panel.scrollTop=0;smEl=panel.querySelector('[data-smd]');smSig='';smFollow();for(const id in cabs)cabs[id].hi.visible=false;refresh()}
+/* ドロワー：3D 領域に重ねて開閉する。3D の描画サイズは変えず、選んだ設備が隠れるときだけ投影をずらす */
+let drawerOpen=false;const off={x:0,y:0,tx:0,ty:0},drawer=document.getElementById('drawer'),dtab=document.getElementById('dtab');
+const dSize=()=>!drawerOpen?{w:0,h:0}:innerWidth<=900?{w:0,h:drawer.offsetHeight}:{w:drawer.offsetWidth,h:0};
+const freeAspect=()=>{const d=dSize();return(VW-d.w)/Math.max(1,VH-d.h)};
+const focusFree=()=>{const d=dSize();off.tx=d.w/2;off.ty=d.h/2};
+function keepVisible(){if(!drawerOpen||!sel||(sel.type!=='eq'&&sel.type!=='cab'))return;const e=EQM[sel.id],d=dSize(),q=proj(O.position.set(sel.type==='cab'?e.cx:e.x,2,sel.type==='cab'?e.cz:e.z));if(q.z>1)return;
+  const m=Math.min(110,(VW-d.w)/3);off.tx=clamp(Math.max(off.tx,q.x+off.x-(VW-d.w-m)),0,d.w);off.ty=clamp(Math.max(off.ty,q.y+off.y-(VH-d.h-50)),0,d.h)}
+function setDrawer(on){if(on===drawerOpen)return;drawerOpen=on;document.body.classList.toggle('dopen',on);dtab.setAttribute('aria-expanded',on);
+  document.getElementById('views').style.setProperty('--dw',dSize().w+'px');
+  if(on){smSig='';refresh();smFollow();keepVisible()}else{off.tx=off.ty=0;if(lastView)flyView(lastView)}}
+function moveOffset(dt){const k=calm?1:1-Math.exp(-9*dt);for(const a of['x','y']){off[a]+=(off['t'+a]-off[a])*k;if(Math.abs(off['t'+a]-off[a])<.3)off[a]=off['t'+a]}
+  if(off.x||off.y)camera.setViewOffset(VW,VH,off.x,off.y,VW,VH);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
+dtab.onclick=()=>{setDrawer(true);document.getElementById('dclose').focus()};document.getElementById('dclose').onclick=()=>{setDrawer(false);dtab.focus()};
+function select(s,fly){sel=s;if(s){setDrawer(true);keepVisible()}EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
 function setLayer(k,on){layer[k]=on;applyLayers();const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 function hiCab(i){const c=cabs[sel.id],m=c.lay[i].mesh;hiPart=i;c.hi.visible=true;c.hi.position.copy(m.position);c.hi.scale.copy(m.scale).multiplyScalar(1.04);panel.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('hi',+b.dataset.part===i))}
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.on)setLayer(b.dataset.on,true);else if(b.dataset.fly)flyEq(sel.id);else if(b.dataset.part)hiCab(+b.dataset.part);else if(b.dataset.go){const[t,id]=b.dataset.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
@@ -1695,47 +1873,47 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
 /* =====================================================================
    8. 操作
    ===================================================================== */
-let tw=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fly(p,t){tw={p0:camera.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:calm?1:0}}
-const flyCab=id=>{const e=EQM[id],a=Math.max(1,1.15/camera.aspect);fly([e.cx+1.2,2.7,e.cz+6.6*a],[e.cx-.3,1.75,e.cz])};
-const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],8)*1.35*Math.max(1,1.3/camera.aspect);fly([e.x+d*.35,d*.75+2,e.z+d*1.15+3],[e.x,2,e.z+1])};
+let tw=null,lastView=null;/* 手で動かしていない視点ボタンの構図。ドロワーを閉じたら全幅に合わせ直す */const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fly(p,t){lastView=null;tw={p0:camera.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:calm?1:0}}
+const flyCab=id=>{const e=EQM[id],a=Math.max(1,1.15/freeAspect());focusFree();fly([e.cx+1.2,2.7,e.cz+6.6*a],[e.cx-.3,1.75,e.cz])};
+const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],8)*1.35*Math.max(1,1.3/freeAspect());focusFree();fly([e.x+d*.35,d*.75+2,e.z+d*1.15+3],[e.x,2,e.z+1])};
 const VIEWS={'全体':[[-10,68,108],[-9,0,-9]],'電極ライン':[[-44,30,50],[-34,0,1]],'組立':[[32,24,33],[24,1,-2]],'後工程':[[20,20,60],[19,1,24]],'真上':[[-8,122,6.1],[-8,0,6]]};
-function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/camera.aspect);fly(p.map((v,i)=>t[i]+(v-t[i])*m),t)}
+function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/freeAspect());focusFree();fly(p.map((v,i)=>t[i]+(v-t[i])*m),t);lastView=k}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>flyView(k);document.getElementById('views').append(b)}
 const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
-const LY=[['mono','モノの流れ','材料・ロール・セルの移動'],['cab','制御盤の中身','制御盤をクリックすると扉が開きます'],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.LC,'ロードセル')+sw(COL.EPC,'EPC')+sw(COL.ENC,'エンコーダ')],['soft','ソフトの内容','設備をクリックすると FB 構成と状態を表示'],['info','情報の流れ',sw(COL.pass,'マテリアル・パスポート')+sw(COL.order,'生産指示')+sw(COL.result,'検査結果')]];
+const LY=[['mono','モノの流れ','材料・ロール・セルの移動'],['cab','制御盤の中身','制御盤をクリックすると扉が開きます'],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.LC,'ロードセル')+sw(COL.EPC,'EPC')+sw(COL.ENC,'エンコーダ')],['soft','ソフトの内容','設備の上に状態を表示。設備をクリックすると FB の現在値と遷移履歴も表示'],['info','情報の流れ',sw(COL.pass,'マテリアル・パスポート')+sw(COL.order,'生産指示')+sw(COL.result,'検査結果')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
 const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.textContent=playing?'❚❚ 停止':'▶ 再生'};playB.onclick=toggle;
 [.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'x';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape')select(null)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
 function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);
   const hs=ray.intersectObjects(pickables,true).filter(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true}).map(h=>{let o=h.object;while(!o.userData.pick)o=o.parent;return{o,obj:h.object,...o.userData.pick}});
   return hs.find(h=>h.o.isSprite)||hs[0]}
 const cv0=renderer.domElement;let dn=null;
-cv0.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];tw=null});cv0.addEventListener('wheel',()=>{tw=null},{passive:true});
+cv0.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];tw=null});cv0.addEventListener('wheel',()=>{tw=lastView=null},{passive:true});
 cv0.addEventListener('pointerup',e=>{if(!dn||e.button!==0||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const h=hit(e);if(!h)return;
   if(h.type==='cell')select({type:'cell',cell:h.o.userData.cell});
   else if(h.type==='seg')select({type:'lot',lot:h.o.userData.seg.lot,seg:h.o.userData.seg.m});
   else if(h.type.startsWith('lot')){const l=LINES[h.id[0]];select({type:'lot',lot:h.type==='lotL'?l.lot:h.type==='lotS'?l.supply:l.buffer[+h.id[1]]})}
   else if(h.type==='cab'&&sel&&sel.type==='cab'&&sel.id===h.id&&layer.cab){const i=cabs[h.id].lay.findIndex(p=>p.mesh===h.obj);if(i>=0)hiCab(i)}
   else select({type:h.type,id:h.id})});
-let hv=0;cv0.addEventListener('pointermove',e=>{if(e.buttons||performance.now()-hv<60)return;hv=performance.now();cv0.style.cursor=hit(e)?'pointer':'grab'});
+let hv=0;cv0.addEventListener('pointermove',e=>{if(e.buttons&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)lastView=null;if(e.buttons||performance.now()-hv<60)return;hv=performance.now();cv0.style.cursor=hit(e)?'pointer':'grab'});
 const kpi=document.getElementById('kpi'),res=document.getElementById('res');let lastRes=null;
 kpi.innerHTML=['工場時刻','完成セル','合格','不合格','合格率','正極','負極'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
 function hud(){const n=SIM.ok+SIM.ng;[clock(SIM.t),n,SIM.ok,SIM.ng,n?f1(SIM.ok/n*100)+'%':'―',f1(LC.v)+' m/min',f1(LA.v)+' m/min'].forEach((v,i)=>{v=String(v);if(kb[i].textContent!==v)kb[i].textContent=v});
   if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、検査を終えたセルがここに並びます。';SIM.finished.slice(0,8).forEach(c=>{const b=document.createElement('button');b.className=c.result.ok?'':'n';b.textContent=c.id.slice(5)+(c.result.ok?' 合格':' 不合格');b.onclick=()=>select({type:'cell',cell:c});res.append(b)})}
   if(sel&&sel.type==='cell'&&sel.sig!==sel.cell.hist.length+(sel.cell.result?.5:0)){const f=sel.sig!=null;sel.sig=sel.cell.hist.length+(sel.cell.result?.5:0);if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}
-function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
+function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();document.getElementById('views').style.setProperty('--dw',dSize().w+'px')}
 new ResizeObserver(resize).observe(view);resize();
 let last=performance.now(),pt=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ds=0;
   if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  orbit.update();sync(dt,ds);renderer.render(scene,camera);drawLabels();
+  moveOffset(dt);orbit.update();sync(dt,ds);smFollow();renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;refresh();hud()}requestAnimationFrame(frame)}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.RTOR={SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
+window.RTOR={trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
 
 </script>
 </body>
