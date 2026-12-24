@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ファクトリーモデル — HEROCONTROLS</title>
+<meta name="description" content="工場ラインの構成を、モノの流れ・電気・ソフトの重なりで見るための試作モデル集。バッテリー工場（パウチ型リチウムイオンセル統合ライン）、飲料工場（ペットボトルライン）、ポテチ工場（ポテトチップスライン）の3Dモデルを公開しています。">
+<link rel="canonical" href="https://herocontrols.jp/factory-models/">
+<meta property="og:title" content="ファクトリーモデル — HEROCONTROLS">
+<meta property="og:description" content="工場ラインの構成を、モノの流れ・電気・ソフトの重なりで見るための試作モデル集。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/factory-models/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  .model-grid { display: grid; gap: 20px; margin-top: 8px; }
+  @media (min-width: 720px) { .model-grid { grid-template-columns: 1fr 1fr; } }
+  .model-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; background: var(--bg); }
+  .model-card h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--primary); }
+  .model-card .model-sub { color: var(--muted); font-size: .92rem; margin: 0 0 12px; }
+  .model-card .model-flow { font-size: .95rem; line-height: 1.7; margin: 0 0 12px; }
+  .model-card .model-meta { font-size: .88rem; color: var(--muted); margin: 0 0 16px; line-height: 1.7; }
+  .model-status { display: inline-block; font-family: var(--font-mono); font-size: .78rem; letter-spacing: .04em; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent-border); color: var(--accent); background: var(--accent-soft); margin-bottom: 12px; }
+  .model-status.is-pending { border-color: var(--border-strong); color: var(--muted); background: var(--surface); }
+  .proto-note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 16px 20px; font-size: .92rem; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">ファクトリーモデル</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/">Ladder2MD</a>
+      <a href="/guide/">ガイド</a>
+      <a href="/kenteiban/">検定盤シミュレータ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">Factory Models</div>
+      <p class="hero-tagline">工場を、重なりで見る。</p>
+      <h1>ライン全体を、モノの流れ・制御盤・電気・ソフト・情報の流れの、5つのレイヤーで切り替えて見られる試作モデルです。</h1>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">About</div>
+        <h2>ファクトリーモデルとは</h2>
+      </div>
+      <p>工場のラインは、モノが流れる姿だけでは分かりません。制御盤の中身、配線、プログラム（ファンクションブロックと状態）、そして情報の流れが重なって、初めて設備として見えてきます。ファクトリーモデルは、その重なりをブラウザ上の 3D モデルで切り替えて眺められるようにした、構成検討のための試作です。</p>
+      <p>どのモデルでも、次の5つのレイヤーを切り替えて見られます。</p>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>モノの流れ</h3>
+          <p>材料・ワークが工程をどう進むか。ライン全体の配置と流れの向きを確認できます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>制御盤の中身</h3>
+          <p>PLC やドライブなど、盤内に何が入り、どの工程を担当するか。</p>
+        </div>
+        <div class="feat-item">
+          <h3>電気</h3>
+          <p>動力・信号の配線が、盤と装置のあいだをどう結ぶか。</p>
+        </div>
+        <div class="feat-item">
+          <h3>ソフト（FB＋状態）</h3>
+          <p>工程ごとのファンクションブロックと、状態遷移の考え方。</p>
+        </div>
+        <div class="feat-item">
+          <h3>情報の流れ</h3>
+          <p>生産情報や検査結果が、ラインと上位のあいだをどう流れるか。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Models</div>
+        <h2>モデル一覧</h2>
+      </div>
+      <div class="model-grid">
+        <article class="model-card">
+          <span class="model-status">公開中</span>
+          <h3>バッテリー工場</h3>
+          <p class="model-sub">パウチ型リチウムイオンセル 統合ライン</p>
+          <p class="model-flow">塗工 → 乾燥 → プレス → スリット → 組立 → 注液 → 化成 → 検査までを一本のラインとして構成したモデルです。</p>
+          <p class="model-meta">見られるレイヤー：モノの流れ／制御盤の中身／電気／ソフト（FB＋状態）／情報の流れ</p>
+          <a class="btn-primary" href="/factory-models/battery-line/">モデルを開く</a>
+        </article>
+        <article class="model-card">
+          <span class="model-status">公開中</span>
+          <h3>飲料工場</h3>
+          <p class="model-sub">ペットボトル飲料ライン</p>
+          <p class="model-flow">調合タンク → プリフォーム供給 → 加熱 → ブロー成形 → 洗浄 → 充填 → キャッパー → ラベル → 検査・選別 → ケース詰め → パレット積み、の流れを構成するモデルです。</p>
+          <p class="model-meta">見られるレイヤー：モノの流れ／制御盤の中身／電気／ソフト（FB＋状態）／情報の流れ</p>
+          <a class="btn-primary" href="/factory-models/pet-bottle-line/">モデルを開く</a>
+        </article>
+        <article class="model-card">
+          <span class="model-status">公開中</span>
+          <h3>ポテチ工場</h3>
+          <p class="model-sub">ポテトチップスライン</p>
+          <p class="model-flow">原料投入 → 洗浄 → 皮むき → 選別 → スライス → 洗浄 → ブランチング → 脱水 → フライ → 脱油 → 味付け → 計量 → 包装 → 検査 → ケース詰め → パレット積み、の流れを構成するモデルです。固体・液体・粉体の3つの流れが合流するラインです。</p>
+          <p class="model-meta">見られるレイヤー：モノの流れ／制御盤の中身／電気／ソフト（FB＋状態）／情報の流れ</p>
+          <a class="btn-primary" href="/factory-models/potato-chip-line/">モデルを開く</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="proto-note">
+        <strong>このページのモデルについて</strong><br>
+        このページのモデルは、工場ラインの構成を検討するための試作（プロトタイプ）です。寸法・能力・台数などの数値は仮置きであり、実在する設備の仕様ではありません。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="../main.js" defer></script>
+</body>
+</html>
