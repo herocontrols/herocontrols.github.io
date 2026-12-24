@@ -176,6 +176,14 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 .walk #help{display:block!important;width:fit-content;line-height:1.9;color:var(--ink);background:rgba(255,255,255,.93)}.walk #help span{white-space:nowrap;margin-right:12px}
 #views #wkB{background:var(--ind);color:#fff}#views #wkB:hover{background:var(--ind-d)}
 @media(max-width:900px){#wkP{bottom:96px}#wkA{top:120px;max-width:94vw}.walk.dopen #help{display:none!important}}
+#qstB{border:1px solid var(--ind);background:#fff;color:var(--ind);font-weight:700;border-radius:6px;padding:8px 11px;font-size:13px;white-space:nowrap}#qstB.on{background:var(--ind);color:#fff}
+#qst{position:absolute;left:262px;bottom:38px;width:300px;max-height:calc(100% - 110px);overflow-y:auto;z-index:2;background:rgba(255,255,255,.98);border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 6px 20px rgba(24,55,104,.2);font-size:13px}#qst[hidden]{display:none}#qst.side{left:12px;width:236px;bottom:auto}#qStat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 4px;margin:8px 0;font-size:11.5px;color:var(--sub)}#qStat b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}.qft{margin-top:8px}
+#qst p{margin:6px 0;font-size:12.5px;line-height:1.55}#qst label{display:block;font-size:12px;color:var(--sub);margin-top:6px}#qst select{display:block;width:100%;font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 6px;background:#fff;margin-top:2px}
+#qst .qgo{width:100%;background:var(--ind);color:#fff;border:0;border-radius:6px;font-weight:700;padding:8px 10px;font-size:13px;margin-top:6px}#qst .anm-f .btn,#qHintB{font-size:12px;padding:4px 8px}#qHintB{width:100%;margin-top:8px}#qHintB:disabled{color:var(--sub);border-color:var(--line);cursor:default}
+#qst ol{margin:6px 0 0;padding-left:20px;font-size:12.5px;line-height:1.55}#qst li{margin-bottom:5px}#qMsg{font-weight:700;color:#A31F1F}#qMsg:empty{display:none}.qok{background:var(--ok);color:#fff;font-weight:700;font-size:18px;text-align:center;border-radius:6px;padding:6px}
+.ql{cursor:crosshair}.ql canvas.plot{height:118px}.qrec{background:#F5F8FD;margin:0 -16px;padding:11px 16px!important}
+@media(min-width:901px) and (max-width:1500px){footer{gap:12px}.res{flex-basis:110px}}
+@media(max-width:900px){#qst{left:6px;right:6px;width:auto;bottom:8px;max-height:46vh}}
 </style>
 </head>
 <body>
@@ -1531,12 +1539,12 @@ const logs={};
 const trans={}; // 直近の遷移（状態遷移図の追従用）
 function logTo(k,N,a,b,t){const from=N[a],to=N[b],p=trans[k];trans[k]={from:a,to:b,jf:from,jt:to,t,n:p?p.n+1:1};(logs[k]=logs[k]||[]).unshift(clock(t)+'  '+from+' → '+to);if(logs[k].length>5)logs[k].pop()}
 const events=[]; // 情報レイヤー用のイベント
-class Lot{constructor(side,n){this.side=side;this.id=side+'A-'+pad(n,4);if(side==='A')this.id='AN-'+pad(n,4);this.m=0;this.coat=[];this.coat0=[];this.ten=[];this.def=[];this.drift=gauss()*.002;this.done=false}
+class Lot{constructor(side,n){this.side=side;this.id=side+'A-'+pad(n,4);if(side==='A')this.id='AN-'+pad(n,4);this.m=0;this.coat=[];this.coat0=[];this.ten=[];this.burr=[];this.tz=[[],[],[],[],[]];this.def=[];this.drift=gauss()*.002;this.done=false}
   sample(T){this.drift=this.drift*.93+gauss()*.0022;this.coat.push(P.coat[this.side]*(1+this.drift));this.coat0.push(this.coat[this.coat.length-1]);this.ten.push(T);
     const m=this.coat.length*5-rnd()*5;
     if(rnd()<.0125)this.def.push({m,w:rnd(),type:'ピンホール',major:true});
     if(rnd()<.06)this.def.push({m,w:rnd(),type:rnd()<.5?'スジ':'異物',major:false})}
-  static full(side,n){const l=new Lot(side,n);for(let i=0;i<P.ROLL/5;i++)l.sample(P.T[side][1]*(1+gauss()*.008));l.m=P.ROLL;l.done=true;return l}
+  static full(side,n){const l=new Lot(side,n);for(let i=0;i<P.ROLL/5;i++)l.sample(P.T[side][1]*(1+gauss()*.008));l.ten.forEach((v,i)=>{l.burr.push(6+1.2*Math.sin(i*1.5));l.tz.forEach((a,k)=>a.push(v/P.T[side][1]*P.T[side][k]*(k===4?1-.25*(i+1)*5/P.ROLL:1)))});l.m=P.ROLL;l.done=true;return l}
 }
 class WebLine{
   constructor(side){this.side=side;this.n=3;this.state='STOP';this.tt=0;this.v=0;this.dist=0;this.lot=new Lot(side,3);this.rem=P.ROLL;
@@ -1563,7 +1571,7 @@ class WebLine{
       this.T[i]+=(this.tset(i)*on*(1+dist+this.noise[i]*on+(this.fxT?this.fxT[i]:0))-this.T[i])*Math.min(1,dt*2.2)}
     this.edge=.12*Math.sin(this.dist*.11)+this.noise[2]*4;
     this.ht+=dt;if(this.ht>.25){this.ht=0;this.hist.forEach((h,i)=>{h.push(this.T[i]);if(h.length>120)h.shift()})}
-    while(this.lot.coat.length<Math.floor(this.lot.m/5+1e-6)){this.lot.sample(this.T[1]);if(this.fxC){const a=this.lot.coat;a[a.length-1]*=1-this.fxC}}
+    while(this.lot.coat.length<Math.floor(this.lot.m/5+1e-6)){this.lot.sample(this.T[1]);this.lot.burr.push(burr(this));this.T.forEach((v,i)=>this.lot.tz[i].push(v));if(this.fxC){const a=this.lot.coat;a[a.length-1]*=1-this.fxC}}
     if(this.lot.m>=this.nextSeg&&this.nextSeg<P.ROLL&&this.v>0){this.segs.push({lot:this.lot,m:this.nextSeg,x:-52});this.nextSeg+=P.SEG}
     for(const s of this.segs)s.x+=d;while(this.segs.length&&this.segs[0].x>-6)this.segs.shift()}
 }
@@ -1637,8 +1645,8 @@ const anmEq=f=>f.d.eq(f.tg);
 function inject(code,tg,src){const d=SCN[code];if(!d)return null;if(tg==null)tg=d.tg[0][0];if(ANM.faults.some(f=>f.code===code&&anmEq(f)===d.eq(tg)))return null;
   const f={code,tg,src:src||'manual',d,st:'wait',t:0,bad:0,out:false,rec:null,tIn:SIM.t};ANM.faults.push(f);return f}
 /* 異常の記録（パスポートから参照する本体）。sec:異常区間 hit:区間を通った製品の数 ng:この異常に由来する不良 */
-const newRec=f=>({id:null,code:f.code,name:f.d.name,eq:anmEq(f),eqName:EQM[anmEq(f)].name,part:f.d.part(f.tg),src:f.src,item:f.d.item,unit:f.d.unit,lim:f.d.lim,peak:0,t0:SIM.t,tDet:null,tEnd:null,sec:[],hit:0,ng:[],note:'',d:f.d});
-function raise(f){const r=f.rec;if(!r||r.tDet!=null)return;r.tDet=SIM.t;r.id='AL-'+pad(++ANM.n,4);ANM.rec.unshift(r);if(ANM.rec.length>100)ANM.rec.pop()}
+const newRec=f=>({id:null,code:f.code,name:f.d.name,eq:anmEq(f),eqName:EQM[anmEq(f)].name,part:f.d.part(f.tg),src:f.src,item:f.d.item,unit:f.d.unit,lim:f.d.lim,peak:0,t0:SIM.t,tDet:null,tEnd:null,sec:[],hit:0,ng:[],note:'',d:f.d,hid:!!f.hid});
+function raise(f){const r=f.rec;if(!r||r.tDet!=null)return;r.tDet=SIM.t;if(r.hid)return;r.id='AL-'+pad(++ANM.n,4);ANM.rec.unshift(r);if(ANM.rec.length>100)ANM.rec.pop()}
 const peak=(r,v)=>{if(Math.abs(v)>Math.abs(r.peak))r.peak=v};
 // 異常区間を延ばす。ロットが替わったら新しい区間にする（u:'m' 長さ / 'id' 製品番号）
 function secAt(r,u,key,a,b){let s=r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};r.sec.push(s)}else s.to=b;return s}
@@ -2019,7 +2027,7 @@ function lineplot(q,w,h,d,n,set,rg,unit){const v=d.length?d:[0];let lo=Math.min(
   q.strokeStyle='#224B8F';q.lineWidth=1.6;q.beginPath();d.forEach((a,i)=>i?q.lineTo(X(i),Y(a)):q.moveTo(X(i),Y(a)));q.stroke();q.lineWidth=1;
   q.fillStyle='#55637A';q.font='12px '+JF;q.textAlign='right';q.fillText(f1(hi,hi<30?1:0),L-5,14);q.fillText(f1(lo,hi<30?1:0),L-5,h-5);q.textAlign='left';q.fillText(unit,L+3,13)}
 function defplot(q,w,h,lot,rg){const L=6,X=m=>L+(w-2*L)*m/P.ROLL;q.fillStyle='#E3E9F2';q.fillRect(L,8,(w-2*L)*lot.m/P.ROLL,h-26);if(rg){q.fillStyle='rgba(242,169,0,.4)';q.fillRect(X(rg.from),4,Math.max(3,X(rg.to)-X(rg.from)),h-18)}
-  for(const m of lot.anom||[]){q.fillStyle='rgba(194,47,47,.28)';q.fillRect(X(m.sec.from),8,Math.max(3,X(m.sec.to)-X(m.sec.from)),h-26)}
+  for(const m of lot.anom||[]){if(m.al.hid)continue;q.fillStyle='rgba(194,47,47,.28)';q.fillRect(X(m.sec.from),8,Math.max(3,X(m.sec.to)-X(m.sec.from)),h-26)}
   for(const d of lot.def){const x=X(d.m),y=12+d.w*(h-34);if(d.major){q.fillStyle='#C22F2F';q.beginPath();q.arc(x,y,4.5,0,7);q.fill()}else{q.fillStyle='#4A5A74';q.fillRect(x-2,y-2,4,4)}}
   q.fillStyle='#55637A';q.font='12px '+JF;q.textAlign='left';q.fillText('0 m',L,h-4);q.textAlign='right';q.fillText(P.ROLL+' m',w-L,h-4)}
 function fbs(e){const l=LINES[e.line],r=[],F=(t,i,role,io)=>r.push({t,i,role,io});
@@ -2464,10 +2472,10 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、材料ロール、セルも 3D 画面でクリックできます。</p>
     <section><h3>正極ライン</h3>${eqBtns('C')}</section><section><h3>負極ライン</h3>${eqBtns('A')}</section><section><h3>組立</h3>${eqBtns('S')}</section><section><h3>後工程</h3>${eqBtns('F')}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と検査結果</button></div></section>
-    <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。異常系は張力異常・塗工スジ・バリ大の3種だけを、仮の条件で再現しています。非常停止と実際の復帰手順は扱いません。状態遷移図と ST コードには異常系の処理を入れていません。一人称の歩行は試作で、目の高さ 1.6 m、当たり判定は簡易です。</p></section>`}
+    <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。異常系は張力異常・塗工スジ・バリ大の3種だけを、仮の条件で再現しています。非常停止と実際の復帰手順は扱いません。状態遷移図と ST コードには異常系の処理を入れていません。一人称の歩行は試作で、目の高さ 1.6 m、当たり判定は簡易です。クエストは1本だけの試作で、筋書きと判定の基準も仮のものです。</p></section>`}
   else if(sel.type==='eq'){const e=EQM[sel.id],l=LINES[e.line];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
-    <section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section>${stOpen!=null?`<section data-stsec><h3>FB の ST コード</h3>${stHtml(e)}</section>`:`<section><h3>FB クラス図</h3><p class="cap">FB をクリックすると、宣言部と本体の ST を表示します。</p>${classSvg(e)}</section>`}
+    ${qEqHtml(e)}<section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section>${stOpen!=null?`<section data-stsec><h3>FB の ST コード</h3>${stHtml(e)}</section>`:`<section><h3>FB クラス図</h3><p class="cap">FB をクリックすると、宣言部と本体の ST を表示します。</p>${classSvg(e)}</section>`}
     <section><h3>現在値</h3>${l?kv([['状態',()=>eqState(e).jp],['ライン速度',()=>f1(l.v)+' m/min'],[ZN[e.zone]+'張力',()=>f1(l.T[e.zone])+' N（設定 '+f1(l.tset(e.zone),0)+'）'],['加工中ロット',()=>l.lot.id],[e.kind==='rew'?'巻取長':'原反残量',()=>f1(e.kind==='rew'?l.lot.m:l.rem,0)+' m']].concat(e.kind==='slit'?[['バリ高さ（上限 15）',()=>f1(burr(l))+' µm']]:e.kind==='coat'?[['塗工量（直近、設定 '+P.coat[e.line]+'）',()=>f1(l.lot.coat[l.lot.coat.length-1]||0,2)+' mg/cm²']]:[]))+`<p class="cap" style="margin-top:8px">${ZN[e.zone]}張力の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,l.hist[e.zone],120,l.tset(e.zone),null,'N'))
       :kv([['状態',()=>eqState(e).jp],['処理したセル',()=>(e.id==='notch'||e.id==='stack'?stack.count:stn[e.id].count)+' 個']].concat(e.id==='insp'?[['合格／不合格',()=>SIM.ok+' / '+SIM.ng]]:e.id==='form'?[['使用中の棚',()=>stn.form.slots.filter(Boolean).length+' / 12']]:[]))}</section>${anmEqHtml(e)}`;
     if(layer.soft)h+=`<section><h3>状態の一覧と遷移履歴</h3>${smHtml(e)}<div class="log">${B(()=>(logs[l?e.line:e.id]||[]).join('\n'))}</div></section><section><h3>FB ごとの現在値</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
@@ -2476,8 +2484,8 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
   else if(sel.type==='cab'){const e=EQM[sel.id];h=`<div class="ttl"><h2>${e.name} 制御盤</h2>${close}</div><div class="eqs" style="margin-bottom:8px"><button class="btn" data-go="eq:${e.id}">設備の詳細へ</button></div>`+(layer.cab?cabHtml(e):need('cab','制御盤の中身'))}
   else if(sel.type==='lot'){const l=sel.lot;h=`<div class="ttl"><h2>マテリアル・パスポート</h2>${close}</div><p>${l.side==='C'?'正極':'負極'}電極ロール${sel.seg!=null?`　${sel.seg}〜${sel.seg+P.SEG} m の区間`:''}</p><section>${lotHtml(l,sel.seg!=null?{lot:l,from:sel.seg,to:sel.seg+P.SEG}:null)}</section>`+anmPass({anom:(l.anom||[]).filter(m=>sel.seg==null||m.sec.to>sel.seg&&m.sec.from<sel.seg+P.SEG)})}
   else if(sel.type==='cell'){const c=sel.cell,r=c.result;h=`<div class="ttl"><h2>マテリアル・パスポート</h2>${close}</div><p>${c.id}</p>`;
-    h+=`<section><h3>検査結果</h3>${r?`<span class="judge ${r.ok?'ok':'ng'}">${r.ok?'合格':'不合格'}</span> ${r.why.join('、')}`+kv([['容量（下限 '+P.lim.cap+'）',f1(r.cap,2)+' Ah'],['自己放電（上限 '+P.lim.k+'）',f1(r.k,2)+' mV/日'],['内部抵抗（上限 '+f1(P.lim.ir,2)+'）',f1(r.ir,3)+' mΩ'],['注液量（'+P.lim.fill.join('〜')+'）',f1(r.fill)+' g']]):'検査前です。'}</section>`;
-    h+=anmPass(c,r)+`<section><h3>通過履歴</h3>${kv(c.hist.map(x=>[x[0],clock(x[1])]))}</section><section><h3>正極：${f1(c.ca.from,0)}〜${f1(c.ca.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.ca.lot,c.ca)}</section><section><h3>負極：${f1(c.an.from,0)}〜${f1(c.an.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.an.lot,c.an)}</section><section><h3>セパレータ</h3>${kv([['ロット ID',c.sep]])}</section>`}
+    h+=`<section><h3>検査結果</h3>${r?`<span class="judge ${r.ok?'ok':'ng'}">${r.ok?'合格':'不合格'}</span> ${r.why.map(w=>qWhy(w,r)).join('、')}`+kv([['容量（下限 '+P.lim.cap+'）',f1(r.cap,2)+' Ah'],['自己放電（上限 '+P.lim.k+'）',f1(r.k,2)+' mV/日'],['内部抵抗（上限 '+f1(P.lim.ir,2)+'）',f1(r.ir,3)+' mΩ'],['注液量（'+P.lim.fill.join('〜')+'）',f1(r.fill)+' g']]):'検査前です。'}</section>`;
+    h+=anmPass(c,r)+`<section><h3>通過履歴</h3>${kv(c.hist.map(x=>[x[0],clock(x[1])]))}</section><section><h3>正極：${f1(c.ca.from,0)}〜${f1(c.ca.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.ca.lot,c.ca)}${qUp('C')}</section><section><h3>負極：${f1(c.an.from,0)}〜${f1(c.an.to,0)} m を使用（黄色の範囲）</h3>${lotHtml(c.an.lot,c.an)}${qUp('A')}</section><section><h3>セパレータ</h3>${kv([['ロット ID',c.sep]])}</section>`}
   else if(sel.type==='alarm')h=anmHtml(sel.rec,close);
   else if(sel.type==='mes'){h=`<div class="ttl"><h2>上位システム（MES）</h2>${close}</div><p>各ラインへ生産指示を出し、検査結果を受け取ります。</p><section><h3>生産指示</h3>${kv([['指示番号','WO-0001'],['品種','60 Ah パウチセル（仮）'],['計画数','500 個'],['実績（合格）',()=>SIM.ok+' 個'],['正極ロット',()=>LC.lot.id],['負極ロット',()=>LA.lot.id]])}</section>
     <section><h3>検査結果の集計</h3>${kv([['検査数',()=>SIM.ok+SIM.ng],['不合格',()=>SIM.ng],['合格率',()=>SIM.ok+SIM.ng?f1(SIM.ok/(SIM.ok+SIM.ng)*100)+' %':'なし']])}</section>${layer.info?'':need('info','情報の流れ')}`}
@@ -2495,7 +2503,7 @@ function setDrawer(on){if(on===drawerOpen)return;drawerOpen=on;document.body.cla
 function moveOffset(dt){const k=calm?1:1-Math.exp(-9*dt);for(const a of['x','y']){off[a]+=(off['t'+a]-off[a])*k;if(Math.abs(off['t'+a]-off[a])<.3)off[a]=off['t'+a]}
   if(off.x||off.y)camera.setViewOffset(VW,VH,off.x,off.y,VW,VH);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
 dtab.onclick=()=>{setDrawer(true);document.getElementById('dclose').focus()};document.getElementById('dclose').onclick=()=>{setDrawer(false);dtab.focus()};
-function select(s,fly){stOpen=null;csel=null;sel=s;if(s){setDrawer(true);keepVisible()}EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
+function select(s,fly){qCount(s,sel);stOpen=null;csel=null;sel=s;if(s){setDrawer(true);keepVisible()}EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab)flyCab(s.id);else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
 function setLayer(k,on){layer[k]=on;applyLayers();const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
 panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.on)setLayer(b.dataset.on,true);else if(b.dataset.fly)flyEq(sel.id);else if(b.dataset.go){const[t,id]=b.dataset.go.split(':');if(t==='none')select(null);else{if(t==='cab'&&!layer.cab){layer.cab=true;applyLayers()}select({type:t,id})}}});
 
@@ -2553,16 +2561,16 @@ const anmOpen=c=>select({type:'cell',cell:c});
    ===================================================================== */
 const anmFmt=(r,v=r.peak)=>r.d.fmt(v),anmSt=r=>r.tEnd==null?'発報中':'復帰済み';
 const anmBtn=r=>`<button class="anm-id" data-al="${r.id}">${r.id}</button>`;
-const anmTag=r=>{const c=r&&(r.cause||[]).find(c=>c.al);return c?'：'+c.al.name:''};
+const anmTag=r=>{const c=r&&(r.cause||[]).find(c=>c.al&&!c.al.hid);return c?'：'+c.al.name:''};
 // 製品のパスポートに出す「不良の原因」と「通った異常区間」
-function anmPass(o,res,extra){const ms=extra||o.anom||[],cs=res&&res.cause||[];
-  return`<section class="anm-pass"><h3>異常と原因</h3>${cs.length?`<table class="kv anm-t"><tr><th>不良</th><th>由来（工程・区間・異常）</th></tr>${cs.map(c=>`<tr><td>${c.why}</td><td>${c.al?`<b>${c.al.eqName}</b>　${c.al.part}<br>${secText(c.sec)}<br>${c.al.name}（${anmFmt(c.al,c.m.val)}）${anmBtn(c.al)}`:'異常の記録なし（通常のばらつき・偶発）'}</td></tr>`).join('')}</table>`:''}
-  ${ms.length?`<p class="cap" style="margin-top:8px">通った異常区間（良否によらず記録）</p><table class="kv anm-t"><tr><th>異常</th><th>工程・区間・値</th></tr>${ms.map(m=>`<tr><td>${anmBtn(m.al)}<br>${m.al.name}</td><td>${m.al.eqName}　${m.al.part}<br>${secText(m.sec)}${m.over?`<br>${m.over}`:''}<br>${m.al.item} ${anmFmt(m.al,m.val)}</td></tr>`).join('')}</table>`:'<p>異常区間は通っていません。</p>'}</section>`}
+function anmPass(o,res,extra){const ms=(extra||o.anom||[]).filter(m=>!m.al.hid),cs=res&&res.cause||[];
+  return`<section class="anm-pass"><h3>異常と原因</h3>${cs.length?`<table class="kv anm-t"><tr><th>不良</th><th>由来（工程・区間・異常）</th></tr>${cs.map(c=>`<tr><td>${qWhy(c.why,res)}</td><td>${c.al&&c.al.hid?'未特定（クエストで調査中）':c.al?`<b>${c.al.eqName}</b>　${c.al.part}<br>${secText(c.sec)}<br>${c.al.name}（${anmFmt(c.al,c.m.val)}）${anmBtn(c.al)}`:'異常の記録なし（通常のばらつき・偶発）'}</td></tr>`).join('')}</table>`:''}
+  ${ms.length?`<p class="cap" style="margin-top:8px">通った異常区間（良否によらず記録）</p><table class="kv anm-t"><tr><th>異常</th><th>工程・区間・値</th></tr>${ms.map(m=>`<tr><td>${anmBtn(m.al)}<br>${m.al.name}</td><td>${m.al.eqName}　${m.al.part}<br>${secText(m.sec)}${m.over?`<br>${m.over}`:''}<br>${m.al.item} ${anmFmt(m.al,m.val)}</td></tr>`).join('')}</table>`:qOn()?'<p>アラームとして記録された異常区間は通っていません。</p>':'<p>異常区間は通っていません。</p>'}</section>`}
 // 設備の詳細に出すアラーム欄
 const anmEqHtml=e=>`<section><h3>アラーム</h3><div class="log">${B(()=>ANM.rec.filter(r=>r.eq===e.id).slice(0,4).map(r=>`${r.id}　${clock(r.tDet)}　${r.name}　${r.part}　${anmFmt(r)}　${anmSt(r)}`).join('\n')||'この設備のアラームはありません。')}</div></section>`;
 // アラーム1件の詳細
 function anmHtml(r,close){const d=r.d;sel.asig=anmSig(r);return`<div class="ttl"><h2>${r.id}　${r.name}</h2>${close}</div><p>${r.eqName}　${r.part}</p><div class="eqs"><button class="btn" data-go="eq:${r.eq}">設備の詳細へ</button><button class="btn" data-alfly="${r.eq}">設備を3Dで見る</button></div>
-  <section style="margin-top:12px"><h3>検出の内容</h3>${kv([['状態',()=>anmSt(r)],['監視項目',r.item],['限界',r.lim],['最も外れた値',()=>anmFmt(r)],['異常の始まり',clock(r.t0)],['検出時刻',clock(r.tDet)],['復帰時刻',()=>r.tEnd==null?'―':clock(r.tEnd)],['発生のさせ方',r.src==='random'?'ランダム発生':'シナリオ選択']])}</section>
+  <section style="margin-top:12px"><h3>検出の内容</h3>${kv([['状態',()=>anmSt(r)],['監視項目',r.item],['限界',r.lim],['最も外れた値',()=>anmFmt(r)],['異常の始まり',clock(r.t0)],['検出時刻',clock(r.tDet)],['復帰時刻',()=>r.tEnd==null?'―':clock(r.tEnd)],['発生のさせ方',r.src==='random'?'ランダム発生':r.src==='quest'?'クエスト':'シナリオ選択']])}</section>
   <section><h3>想定原因と処置（仮）</h3>${kv([['原因',d.cause],['処置',d.act],['製品への影響',d.effect]])}${r.note?`<p>${r.note}</p>`:''}</section>
   <section><h3>異常区間</h3>${kv(r.sec.map((s,i)=>['区間 '+(i+1),()=>secText(s)]).concat([['区間を通った'+d.hitU,()=>r.hit]]))}</section>
   <section><h3>この異常に由来する不良：${r.ng.length} ${d.ngU}</h3>${r.ng.length?`<div class="eqs">${r.ng.slice(-60).map(n=>`<button data-alp="${r.id}|${n.id}" title="${n.why.join('、')}">${n.id}</button>`).join('')}</div><p class="cap" style="margin-top:6px">押すと、その製品のパスポートを開きます。${r.ng.length>60?'直近の60件を表示しています。':''}</p>`:`<p>まだありません。${d.hint}</p>`}</section>`}
@@ -2600,7 +2608,7 @@ let anmK='',anmWk='',anmAk='';
 function anmTick(){anmPlace();const act=anmActive(),bn=$a('anmN');bn.textContent=act.length?act.length:'';anmB.classList.toggle('on',act.length>0);
   const ak=act.map(r=>r.id).join();if(ak!==anmAk){anmAk=ak;$a('anmA').innerHTML=act.slice(0,3).map(r=>`<button data-al="${r.id}"><b>⚠ ${r.name}</b>　${r.eqName}　${r.part}　<span data-v="${r.id}"></span></button>`).join('')}
   if(!$a('anmP').hidden){
-    const w=anmMsg||ANM.faults.filter(f=>!f.rec||f.rec.tDet==null).map(f=>`${f.d.name}（${EQM[anmEq(f)].name}）：${f.st==='wait'?f.d.wait:'発生。検出を待っています'}`).join(' ／ ');if(w!==anmWk){anmWk=w;$a('anmW').textContent=w}
+    const w=anmMsg||ANM.faults.filter(f=>!f.hid&&(!f.rec||f.rec.tDet==null)).map(f=>`${f.d.name}（${EQM[anmEq(f)].name}）：${f.st==='wait'?f.d.wait:'発生。検出を待っています'}`).join(' ／ ');if(w!==anmWk){anmWk=w;$a('anmW').textContent=w}
     const l=ANM.rec.slice(0,30),k=l.map(r=>r.id+(r.tEnd!=null)+ANM.faults.some(f=>f.rec===r&&f.st==='on')).join();
     if(k!==anmK||!l.length){anmK=k;const h=l.length?l.map(r=>`<div class="anm-r${r.tEnd==null?' on':''}"><button data-al="${r.id}"><span class="anm-1"><b>${r.name}</b><i>${anmSt(r)}</i></span><span>${clock(r.tDet)}　${r.id}　${r.eqName}　${r.part}</span><span data-n="${r.id}"></span></button>${ANM.faults.some(f=>f.rec===r&&f.st==='on')?`<button class="btn" data-stop="${r.id}">復帰</button>`:''}</div>`).join(''):'<p class="cap">アラームはありません。</p>';if($a('anmL').innerHTML!==h)$a('anmL').innerHTML=h}
     anmBox.querySelectorAll('[data-n]').forEach(s=>{const r=anmGet(s.dataset.n),t=`${r.item} ${anmFmt(r)}（限界 ${r.lim}）　由来の不良 ${r.ng.length} ${r.d.ngU}`;if(s.textContent!==t)s.textContent=t})}
@@ -2701,8 +2709,110 @@ function wkHud(now){const cx=VW/2-off.x,X=$a('wkX'),P=$a('wkP'),A=$a('wkA'),t=WK
     P.innerHTML=(msg?`<span>${msg}</span>`:'')+(t?`<b>${dev?dev.tag+'　'+dev.name:nm}</b><div>${k('E',dev?'機器の詳細':same?'閉じる':t.type==='cab'?'制御盤を開く':t.type==='eq'?'詳細を開く':t.type==='mes'?'生産指示を見る':'パスポートを見る')}${t.type==='eq'?k('F','制御盤を開く'):''}${al?k('Q','アラームを見る','al'):''}</div>`:'')}
   const act=anmActive().slice(0,3),as=act.map(r=>r.id).join();if(as!==WK.asig){WK.asig=as;A.innerHTML=act.map(r=>`<button data-wa="${r.id}" title="設備の前へ移動して詳細を開く"><i>▲</i><span><b>⚠ ${r.name}</b>　${r.eqName}　<span></span></span></button>`).join('')}
   act.forEach((r,i)=>{const b=A.children[i],e=EQM[r.eq],dx=e.x-WK.x,dz=e.z-WK.z,a=Math.atan2(-dx,-dz)-WK.yaw;b.firstChild.style.transform=`rotate(${-a}rad)`;const m=Math.round(Math.hypot(dx,dz)*.5)+' m',s=b.lastChild.lastChild;if(s.textContent!==m)s.textContent=m})}
+/* =====================================================================
+   8d. クエスト試作「不良原因の追跡」（この1本だけ。汎用の仕組みにはしない）
+   開始時に、アラームへ出さないバリ大と、無関係なアラーム1件を仕込み、短絡不良のセルが検査で出るまで計算を進める。
+   プレイヤーはセルのパスポート → 使った電極の範囲 → 設備ごとの加工記録、とたどって原因を答える
+   ===================================================================== */
+const QST={st:'off',cell:null,rec:null,n:0,eqs:new Set(),ps:new Set(),miss:0,hint:0,t0:0,t1:0,a:{eq:'',lot:'',seg:''},msg:'',lots:[],info:null};
+const qOn=()=>QST.st==='on',qShow=()=>QST.st==='on'||QST.st==='clear';
+const qSide=()=>QST.rec.eq[0],qPart=side=>side==='C'?QST.cell.ca:QST.cell.an;
+const Q_SHORT='短絡不良（自己放電大）';
+// 調査中は、伏せている異常に由来する不良名を症状だけに置き換える
+const qWhy=(w,r)=>r&&(r.cause||[]).some(c=>c.why===w&&c.al&&c.al.hid)?Q_SHORT:w;
+// 対象にするセル：不良の理由が短絡だけで、仕込んだ異常だけが原因のもの
+const qFit=(c,rec)=>{const r=c.result;return !!r&&!r.ok&&r.why.length===1&&r.cause.length===1&&r.cause[0].al===rec&&c.anom.every(m=>m.al===rec)};
+// 伏せていた異常を、通常のアラーム記録として公開する
+function qReveal(){const r=QST.rec;if(!r||!r.hid)return;r.hid=false;r.id='AL-'+pad(++ANM.n,4);r.note='クエストで仕込んだ異常です。発生時には発報させず、クエストの終了時に記録へ加えました。';ANM.rec.push(r);ANM.rec.sort((a,b)=>b.tDet-a.tDet);if(ANM.rec.length>100)ANM.rec.pop()}
+// 異常を順に仕込み、対象のセルが検査で出るまで進める
+function qPrepare(o={}){const side=o.side||(Math.random()<.5?'C':'A'),other=side==='C'?'A':'C',t0=SIM.t;
+  for(let k=0;k<5;k++){const main={code:'BURR',tg:side,hid:true},dec={code:o.decoy||(Math.random()<.5?'TENSION':'STREAK'),tg:other},first=o.first!=null?o.first:Math.random()<.5,plan=first?[main,dec]:[dec,main];
+    for(const f of ANM.faults.slice())anmStop(f);
+    for(let t=o.wait!=null?o.wait:Math.random()*90;t>0;t-=.05)step(.05); // 毎回同じ長さ位置にならないようずらす
+    let cur=null,i=0;const end=SIM.t+1500;
+    while(SIM.t<end){
+      if(!cur&&i<plan.length){const p=plan[i];cur=inject(p.code,p.tg,'quest');if(cur){cur.hid=!!p.hid;p.f=cur}}
+      step(.05);
+      if(cur&&!ANM.faults.includes(cur)){cur=null;i++}
+      if(i===plan.length){const rec=main.f.rec,c=rec.sec.length&&dec.f.rec.tDet!=null&&SIM.finished.find(c=>qFit(c,rec));if(c){events.length=0;return{cell:c,rec,dec:dec.f.rec,adv:SIM.t-t0,tries:k+1}}}}
+    QST.rec=main.f&&main.f.rec;qReveal()}
+  events.length=0;return null}
+function qStart(o){if(QST.st==='load')return;qReveal();QST.st='load';QST.msg='';if(ANM.rand)$a('anmR').click();qDraw();
+  setTimeout(()=>{const p=qPrepare(o);
+    if(!p){Object.assign(QST,{st:'off',cell:null,rec:null,msg:'状況を準備できませんでした。もう一度開始してください。'});qDraw();return}
+    const ls=new Map();for(const c of[...SIM.finished,...SIM.cells])for(const l of[c.ca.lot,c.an.lot])ls.set(l.id,l);for(const l of[p.cell.ca.lot,p.cell.an.lot,LC.lot,LA.lot])ls.set(l.id,l);
+    Object.assign(QST,{st:'on',cell:p.cell,rec:p.rec,n:0,eqs:new Set(),ps:new Set(),miss:0,hint:0,t0:performance.now(),t1:0,a:{eq:'',lot:'',seg:''},msg:'',info:p,lots:[...ls.values()].sort((a,b)=>a.id<b.id?-1:1)});
+    select(null);qDraw()},40)}
+function qEnd(){qReveal();Object.assign(QST,{st:'off',cell:null,rec:null,msg:''});qDraw();qRerender()}
+const qRerender=()=>{const y=panel.scrollTop;render();panel.scrollTop=y};
+// 手数：新しい対象を開くごとに1。設備と制御盤は同じ設備として数える
+const qKey=s=>!s?'':s.type==='cell'?'cell:'+s.cell.id:s.type==='lot'?'lot:'+s.lot.id+':'+(s.seg!=null?s.seg:''):s.type==='alarm'?'al:'+s.rec.id:s.type+':'+s.id;
+function qCount(s,old){if(!qOn()||!s||qKey(s)===qKey(old))return;QST.n++;if(s.type==='eq'||s.type==='cab')QST.eqs.add(s.id);if(s.type==='cell')QST.ps.add(s.cell.id);if(s.type==='lot')QST.ps.add(s.lot.id);qStat()}
+function qJudge(){const a=QST.a,r=QST.rec;if(!qOn())return;
+  if(!a.eq||!a.lot||a.seg===''){QST.msg='原因工程、ロット、区間の3つを選んでください（手数には数えません）。';return qSay()}
+  QST.n++;const s=+a.seg,eqOk=a.eq===r.eq,sgOk=r.sec.some(x=>x.key===a.lot&&Math.min(x.to,s+P.SEG)-Math.max(x.from,s)>=1);
+  if(eqOk&&sgOk){QST.st='clear';QST.t1=performance.now();QST.msg='';qReveal();qDraw();qRerender();return}
+  QST.miss++;QST.msg='不正解。'+(eqOk?'工程は合っていますが、区間が違います。':sgOk?'区間は合っていますが、工程が違います。':'工程も区間も違います。')+'調査を続けてください。';qSay()}
+const qSay=()=>{qStat();$a('qMsg').scrollIntoView({block:'nearest'})};
+function qHints(){const c=QST.cell,s=QST.rec.sec[0],jp=qSide()==='C'?'正極':'負極',lo=Math.floor(s.from/60)*60,hi=Math.min(P.ROLL,Math.ceil(s.to/60)*60);
+  return['対象セルのパスポートで、使った電極の範囲（黄色）を確かめましょう。短絡につながるピンホール（赤丸）は、その範囲にありません。別の工程が疑われます。',
+    '張力の乱れは内部抵抗、塗工量の低下は容量に効きます。短絡は、電極の切断面が荒れてセパレータを傷つけた時にも起きます。いま見えているアラームが原因とは限りません。',
+    `電極を切る設備の「加工記録」を、正極と負極で見比べましょう。限界を超えているのは${jp}側です。`,
+    `原因工程は「${EQM[QST.rec.eq].name}」です。区間は ${s.key} の ${lo}〜${hi} m の中にあります。`]}
+const qTime=()=>{const s=Math.floor(((QST.t1||performance.now())-QST.t0)/1000);return Math.floor(s/60)+':'+pad(s%60,2)};
+
+/* ---- 設備の詳細に出す加工記録 ---- */
+const Q_REC={unw:[['巻出張力','N',l=>l.tz[0],0]],coat:[['塗工張力（限界 ±8 %）','N',l=>l.tz[1],1,[.92,1.08]],['塗工量（下限 −3 %）','mg/cm²',l=>l.coat,'w',[.97]]],dry:[['炉内張力','N',l=>l.tz[2],2]],cal:[['プレス張力','N',l=>l.tz[3],3]],slit:[['バリ高さ（上限 15 µm）','µm',l=>l.burr,'b',[15]]],rew:[['巻取張力（巻径に応じて下げる）','N',l=>l.tz[4],4]]};
+const Q_L=44,Q_R=8,qX=(w,m)=>Q_L+(w-Q_L-Q_R)*m/P.ROLL;
+function qPlot(q,w,h,part,[,unit,get,k,lim]){const lot=part.lot,d=get(lot),base=k==='b'?1:k==='w'?P.coat[lot.side]:P.T[lot.side][k],set=m=>k==='b'?null:k===4?base*(1-.25*m/P.ROLL):base,lm=(lim||[]).map(v=>v*base);
+  const all=[...d,...lm,...(k==='b'?[0]:[set(0),set(P.ROLL)])];let lo=Math.min(...all),hi=Math.max(...all);const g=(hi-lo)*.12||1;lo-=k==='b'?0:g;hi+=g;const H=h-18,Y=v=>H-4-(H-10)*(v-lo)/(hi-lo),X=m=>qX(w,m);
+  q.strokeStyle='#E1E7F0';for(let m=0;m<=P.ROLL;m+=P.SEG){q.beginPath();q.moveTo(X(m),2);q.lineTo(X(m),H);q.stroke()}
+  q.fillStyle='rgba(242,169,0,.38)';q.fillRect(X(part.from),2,X(part.to)-X(part.from),H-2);
+  if(QST.a.seg!==''&&QST.a.lot===lot.id){q.strokeStyle='#1C7ED6';q.lineWidth=2.5;q.strokeRect(X(+QST.a.seg),3,X(+QST.a.seg+P.SEG)-X(+QST.a.seg),H-4);q.lineWidth=1}
+  if(k!=='b'){q.strokeStyle='#9AA8BD';q.setLineDash([4,3]);q.beginPath();q.moveTo(X(0),Y(set(0)));q.lineTo(X(P.ROLL),Y(set(P.ROLL)));q.stroke()}
+  q.strokeStyle='#C22F2F';q.setLineDash([6,3]);for(const v of lm){q.beginPath();q.moveTo(X(0),Y(v));q.lineTo(X(P.ROLL),Y(v));q.stroke()}q.setLineDash([]);
+  q.strokeStyle='#224B8F';q.lineWidth=1.8;q.beginPath();d.forEach((v,i)=>i?q.lineTo(X((i+1)*5),Y(v)):q.moveTo(X(5),Y(v)));q.stroke();q.lineWidth=1;
+  q.fillStyle='#55637A';q.font='12px '+JF;q.textAlign='right';q.fillText(f1(hi,hi<30?1:0),Q_L-5,13);q.fillText(f1(lo,hi<30?1:0),Q_L-5,H-2);q.textAlign='center';for(let m=0;m<=P.ROLL;m+=60)q.fillText(m+(m===P.ROLL?' m':''),Math.min(X(m),w-16),h-4);q.textAlign='left';q.fillText(unit,Q_L+3,13)}
+function qEqHtml(e){if(!qShow())return'';const c=QST.cell,hd=`<section class="qrec"><h3>クエスト：対象セル ${c.id} の加工記録</h3>`;
+  if(!isWeb(e)){const t=c.hist.find(x=>x[0]===e.name);return hd+`<p>${t?`対象セルは ${clock(t[1])} にこの設備へ入りました。`:e.id==='notch'?'対象セルの電極は、ここで切り離されて積層へ渡りました。':'対象セルは、この設備を通っていません。'}セル単位で加工するため、電極の長さに沿った記録はありません。</p></section>`}
+  const p=qPart(e.line);return hd+`<p>${p.lot.id}　黄色：対象セルが使った ${f1(p.from,0)}〜${f1(p.to,0)} m　赤い点線：限界　灰色の点線：設定値</p>`+Q_REC[e.kind].map(r=>`<p class="cap">${r[0]}</p><div class="ql" data-ql="${p.lot.id}">${plot((q,w,h)=>qPlot(q,w,h,p,r))}</div>`).join('')+`<p class="cap">縦線は ${P.SEG} m 区間の区切りです。${qOn()?'グラフを押すと、その区間が回答欄に入ります。':''}</p></section>`}
+// セルのパスポートから、その電極を加工した設備へたどるボタン
+const qUp=side=>qOn()?`<p class="cap" style="margin-top:8px">この電極を加工した設備（押すと加工記録を開きます）</p>${eqBtns(side)}`:'';
+panel.addEventListener('click',ev=>{const d=ev.target.closest('[data-ql]');if(!d||!qOn())return;const c=d.firstElementChild,r=c.getBoundingClientRect(),m=(ev.clientX-r.left-Q_L)/(r.width-Q_L-Q_R)*P.ROLL;if(m<0||m>P.ROLL)return;QST.a.lot=d.dataset.ql;QST.a.seg=String(Math.min(P.ROLL-P.SEG,Math.floor(m/P.SEG)*P.SEG));$a('qLot').value=QST.a.lot;$a('qSeg').value=QST.a.seg;refresh()});
+
+/* ---- クエストのパネル ---- */
+const qBox=document.createElement('div');qBox.id='qst';qBox.hidden=true;qBox.setAttribute('role','region');qBox.setAttribute('aria-label','クエスト');view.append(qBox);
+const qBtn=document.createElement('button');qBtn.id='qstB';qBtn.setAttribute('aria-controls','qst');qBtn.setAttribute('aria-expanded','false');anmB.after(qBtn);
+const Q_ST=()=>[['所要工程数',QST.n+' 手'],['確認設備',QST.eqs.size+' / '+EQ.length],['パスポート',QST.ps.size+' 件'],['ヒント',QST.hint+' / 4'],['誤答',QST.miss+' 回'],['経過時間',qTime()]];
+const qStHtml=()=>`<div id="qStat">${Q_ST().map(r=>`<div>${r[0]}<b>${r[1]}</b></div>`).join('')}</div>`;
+const qOpt=(v,t)=>`<option value="${v}">${t}</option>`;
+function qDraw(){const hd='<div class="anm-h"><b>クエスト：不良原因の追跡</b><button class="btn" data-q="hide" aria-label="クエストの欄を閉じる">✕</button></div>',c=QST.cell;let h=hd;
+  if(QST.st==='off')h+=`<p>検査で短絡不良のセルが見つかりました。使われた電極をたどり、<b>原因工程</b>と<b>原因区間</b>を特定してください。</p><p>歩いても、俯瞰のままでも解けます。</p><button class="qgo" data-q="start">クエストを開始</button><p id="qMsg" aria-live="polite"></p><p>対象を1つ開く、ヒントを見る、回答する、をそれぞれ1手と数え、所要工程数として表示します。</p><p>開始すると、不良が出るところまで工場の時刻が進みます。続いている異常は復帰し、ランダム発生は OFF になります。</p>`;
+  else if(QST.st==='load')h+='<p aria-live="polite">工場の時刻を進めて、状況を準備しています…</p>';
+  else if(QST.st==='on')h+=`<p><b>${c.id}</b> が短絡不良になりました。原因のアラームは特定できていません。</p><button class="qgo" data-q="cell">対象セルのパスポートを開く</button><button class="btn" data-q="hint" id="qHintB"></button><ol id="qHint" aria-live="polite"></ol>${qStHtml()}
+    <div class="anm-h2">回答</div><label>原因工程<select id="qEq">${qOpt('','選んでください')}${[['C','正極ライン'],['A','負極ライン'],['S','組立'],['F','後工程']].map(([l,n])=>`<optgroup label="${n}">${EQ.filter(e=>e.line===l).map(e=>qOpt(e.id,e.name)).join('')}</optgroup>`).join('')}</select></label>
+    <label>原因区間のロット<select id="qLot">${qOpt('','選んでください')}${[['C','正極'],['A','負極']].map(([l,n])=>`<optgroup label="${n}">${QST.lots.filter(x=>x.side===l).map(x=>qOpt(x.id,x.id)).join('')}</optgroup>`).join('')}</select></label>
+    <label>原因区間（異常が出ている区間の1つ）<select id="qSeg">${qOpt('','選んでください')}${Array.from({length:P.ROLL/P.SEG},(_,i)=>qOpt(i*P.SEG,`${i*P.SEG}〜${(i+1)*P.SEG} m`)).join('')}</select></label>
+    <button class="qgo" data-q="ans">この内容で回答する</button><p id="qMsg" aria-live="assertive"></p>
+    <div class="anm-f qft"><button class="btn" data-q="start">新しい問題でやり直す</button><button class="btn" data-q="end">終了する</button></div>`;
+  else{const r=QST.rec;h+=`<div class="qok" role="status">クリア</div><p>原因は <b>${r.eqName}</b> の${r.name}（${r.d.fmt(r.peak)}、限界 ${r.lim}）、区間は <b>${r.sec.map(secText).join('、')}</b> でした。</p><p>${r.d.effect}</p>${qStHtml()}<div class="anm-f" style="margin-top:8px"><button class="btn" data-al="${r.id}">原因のアラーム記録を見る</button><button class="btn" data-q="cell">対象セルを見る</button><button class="btn" data-q="start">もう一度挑戦する</button><button class="btn" data-q="end">終了する</button></div>`}
+  qBox.innerHTML=h;for(const[id,k]of[['qEq','eq'],['qLot','lot'],['qSeg','seg']]){const s=$a(id);if(s){s.value=QST.a[k];s.onchange=()=>{QST.a[k]=s.value;QST.msg='';qStat();refresh();if(WK.on)s.blur()}}}
+  qBox.scrollTop=0;qStat()}
+function qStat(){const m=$a('qMsg');if(m&&m.textContent!==QST.msg)m.textContent=QST.msg;const t=$a('qStat');if(t){const v=Q_ST();[...t.children].forEach((r,i)=>{const b=r.lastChild;if(b.textContent!==v[i][1])b.textContent=v[i][1]})}
+  const b=$a('qHintB');if(b){b.textContent=QST.hint<4?`ヒントを見る（${QST.hint+1}段階目、1手）`:'ヒントはすべて表示しました';b.disabled=QST.hint>=4;const l=$a('qHint');if(l.children.length!==QST.hint)l.innerHTML=qHints().slice(0,QST.hint).map(x=>`<li>${x}</li>`).join('')}
+  const s='🔍 クエスト'+(qOn()?` ${QST.n}手`:'');if(qBtn.textContent!==s)qBtn.textContent=s;qBtn.classList.toggle('on',qOn())}
+// 異常シナリオの欄と同じ場所（レイヤー欄の下）を使うので、片方だけを開く
+function qPlace(){if(qBox.hidden)return;const y=anmLy.offsetTop+anmLy.offsetHeight+8,bt=wkHelp.offsetHeight?wkHelp.offsetHeight+18:8,side=innerWidth>900&&view.clientHeight-bt-y>=250;qBox.classList.toggle('side',side);qBox.style.top=side?y+'px':'';qBox.style.bottom=side||innerWidth<=900?'':bt+'px';qBox.style.maxHeight=side?view.clientHeight-bt-y+'px':''}
+function qOpen(on){if(on&&!$a('anmP').hidden)anmShow(false);qBox.hidden=!on;qBtn.setAttribute('aria-expanded',on);qPlace()}
+qBtn.onclick=()=>{qOpen(qBox.hidden);if(WK.on)qBtn.blur()};
+anmB.addEventListener('click',()=>{if(!$a('anmP').hidden)qOpen(false)});
+qBox.addEventListener('keydown',e=>{if(e.key==='Escape'){qOpen(false);qBtn.focus()}e.stopPropagation()});
+qBox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.q;if(WK.on)b.blur();
+  if(k==='start')qStart();else if(k==='end')qEnd();else if(k==='hide'){qOpen(false);if(!WK.on)qBtn.focus()}else if(k==='cell')select({type:'cell',cell:QST.cell});else if(k==='ans')qJudge();
+  else if(k==='hint'){if(QST.hint<4){QST.hint++;QST.n++;qStat()}}else if(b.dataset.al)anmGoto(ev)});
+setInterval(()=>{qPlace();if(qOn())qStat()},250);qDraw();
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.RTOR={...anmApi,WK,wkSet,wkHit,wkFree,wkClear,wkGrid,wkAct,wkGoEq,wkGoCab,cellView,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
+window.RTOR={...anmApi,QST,qStart,qPrepare,qFit,qReveal,WK,wkSet,wkHit,wkFree,wkClear,wkGrid,wkAct,wkGoEq,wkGoCab,cellView,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
 
 </script>
 </body>
