@@ -166,6 +166,16 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 #anmP:not([hidden])+#anmA{display:none}
 #anm.side{left:12px;width:236px;justify-content:flex-start}#anm.side #anmP{max-height:100%;padding:9px 10px}#anm.side .anm-f select{flex-basis:100%;width:100%}#anm.side #anmGo,#anm.side #anmR{flex:1 1 100%}#anm.side .anm-r{flex-wrap:wrap}#anm.side .anm-r>button:first-child{flex-basis:100%}#anm.side .anm-r .btn{margin-left:auto;padding:3px 10px;font-size:12px}
 #anm.side #anmA{display:grid;position:absolute;left:250px;bottom:0;width:max-content}
+#wk{position:absolute;inset:0;pointer-events:none;display:none;z-index:1}.walk #wk{display:block}.walk #anmA{display:none!important}
+#wkX{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(27,38,56,.75),inset 0 0 0 1.5px rgba(27,38,56,.75)}#wkX.on{border-color:#F2A900}
+#wkP{position:absolute;bottom:64px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;background:rgba(27,38,56,.92);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px}#wkP[hidden]{display:none}
+#wkP b{font-size:15px}#wkP div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#wkP button{pointer-events:auto;background:#fff;color:var(--ink);border:0;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:700}#wkP button.al{background:#C22F2F;color:#fff}
+#wkP kbd,.walk #help kbd{font:700 12px Consolas,monospace;background:var(--ind);color:#fff;border-radius:3px;padding:1px 6px;margin-right:6px}#wkP button.al kbd{background:#fff;color:#A31F1F}
+#wkA{position:absolute;top:92px;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;width:max-content;max-width:60vw}#wkA button{pointer-events:auto;display:flex;align-items:center;gap:9px;background:#C22F2F;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:13px;box-shadow:0 2px 8px rgba(120,20,20,.35)}#wkA i{font-style:normal;font-size:17px;line-height:1;display:inline-block}
+#wkF{position:absolute;inset:0;background:#1B2638;opacity:0}
+.walk #help{display:block!important;width:fit-content;line-height:1.9;color:var(--ink);background:rgba(255,255,255,.93)}.walk #help span{white-space:nowrap;margin-right:12px}
+#views #wkB{background:var(--ind);color:#fff}#views #wkB:hover{background:var(--ind-d)}
+@media(max-width:900px){#wkP{bottom:96px}#wkA{top:120px;max-width:94vw}.walk.dopen #help{display:none!important}}
 </style>
 </head>
 <body>
@@ -1727,7 +1737,7 @@ for(const e of EQ){
       const s=e.kind==='unw'?1:-1;for(const [x,y] of[[3.5,3],[4.8,3]]){cyl(g,M.roll,s*(e.kind==='unw'?x:x-1),y-.16,0,.15,3.1);for(const z of[-1.6,1.6])box(g,M.frame,s*(e.kind==='unw'?x:x-1),y/2-.1,z,.18,y-.1,.18)}break}
     case'coat':sides(1.5,3);cyl(g,M.roll,0,2.05,0,.93,3.1);box(g,M.amber,-1.5,2.2,0,1,.55,2.7);box(g,M.steel,-.98,2.2,0,.22,.22,2.6);box(g,M.frame,-1.7,1,0,.8,1.9,2);cyl(g,M.steel,-2.1,.9,-2.3,.55,1.6,'y');break;
     case'dry':box(g,M.pale,0,4.3,0,w,1.3,3.9);box(g,M.pale,0,1.2,0,w,1.9,3.9);box(g,M.glass,0,2.9,1.9,w,1.5,.08);box(g,M.glass,0,2.9,-1.9,w,1.5,.08);
-      for(let i=0;i<5;i++)box(g,M.cover,-w/2+.12+i*(w-.24)/4,2.6,0,.24,4.7,4.05);for(let i=0;i<4;i++){cyl(g,M.steel,-6+i*4,5.5,-.6,.42,1.2,'y');cyl(g,M.roll,-6+i*4,2.85,0,.14,3.4)}cyl(g,M.steel,0,6,-.6,.32,13,'x');break;
+      for(let i=0;i<5;i++)box(g,M.cover,-w/2+.12+i*(w-.24)/4,2.6,0,.27,4.7,4.05);for(let i=0;i<4;i++){cyl(g,M.steel,-6+i*4,5.5,-.6,.42,1.2,'y');cyl(g,M.roll,-6+i*4,2.85,0,.14,3.4)}cyl(g,M.steel,0,6,-.6,.32,13,'x');break;
     case'cal':sides(2.2,5,1.8);box(g,M.cover,0,5.1,0,2.4,.5,3.9);e.rolls=[cyl(g,M.roll,0,3.72,0,1,3.1),cyl(g,M.roll,0,1.66,0,1,3.1)];break;
     case'slit':sides(2,3.3);cyl(g,M.steel,0,3.15,0,.13,3.4);for(const z of[-1.25,0,1.25])cyl(g,M.red,0,3.15,z,.48,.08);cyl(g,M.roll,0,2.5,0,.18,3.2);cyl(g,M.roll,1.2,2.5,0,.18,3.2);break;
     case'notch':posts(4.4,4,4.2);roof(M.cover,4.1,4.8,.5,8.8);e.punch=[];for(const z of[-2.6,2.6]){box(g,M.frame,0,1.2,z,3.6,2.3,2.8);e.punch.push(box(g,M.steel,.6,3.35,z,1.6,.7,2.6))}
@@ -1981,10 +1991,10 @@ let VW=1,VH=1;
 function proj(p){V3.copy(p).project(camera);return{x:(V3.x+1)/2*VW,y:(1-V3.y)/2*VH,z:V3.z}}
 /* 盤に寄っている間は、背後の設備の名札が盤の中身に重ならないよう隠す */
 const anmLb=l=>l.type==='eq'&&anmActive(l.o.id).length>0;
-function drawLabels(){const cabNear=cabOn&&camera.position.distanceTo(O.position.set(EQM[cabOn].cx,1.75,EQM[cabOn].cz))<9;const boxes=[];const it=[];
+function drawLabels(){const cabNear=cabOn&&camera.position.distanceTo(O.position.set(EQM[cabOn].cx,1.75,EQM[cabOn].cz))<(WK.on?5.5:9);const boxes=[];const it=[];
   for(const l of lbs){let show=l.type==='eq'||l.type==='mes'||l.type==='sep'||(l.type==='pwr'&&layer.elec);const isSel=!!sel&&sel.type===l.type&&(l.o?sel.id===l.o.id:l.type==='mes');
     const dist=camera.position.distanceTo(l.p);if(l.type==='cab')show=layer.cab&&dist<75&&!(sel&&sel.type==='cab');
-    if(cabNear&&!isSel)show=false;const q=proj(l.p);if(!show||q.z>1||q.x<-60||q.x>VW+60||q.y<-20||q.y>VH+20){l.d.style.display='none';continue}it.push({l,q,isSel,pr:isSel?-1:anmLb(l)?-.5:dist+(l.type==='cab'?500:0)})}
+    if(cabNear&&!isSel||WK.on&&!isSel&&!anmLb(l)&&dist>(l.type==='cab'?30:60))show=false;const q=proj(l.p);if(!show||q.z>1||q.x<-60||q.x>VW+60||q.y<-20||q.y>VH+20){l.d.style.display='none';continue}it.push({l,q,isSel,pr:isSel?-1:anmLb(l)?-.5:dist+(l.type==='cab'?500:0)})}
   it.sort((a,b)=>a.pr-b.pr);
   for(const {l,q,isSel} of it){const soft=layer.soft&&l.type==='eq',s=soft?eqState(l.o):null;const w=Math.max(l.name.length,s?s.jp.length:0)*12.5+18,h=soft?39:21,r=[q.x-w/2,q.y-h,q.x+w/2,q.y];
     if(!isSel&&boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])){l.d.style.display='none';continue}boxes.push(r);
@@ -2412,7 +2422,7 @@ function applyHi(){clearHi();if(!cabOn)return;const c=cabs[cabOn],D=PD[cabOn],e=
 function syncCab(){const want=layer.cab&&sel&&sel.type==='cab'?sel.id:null;if(want!==cabOn){clearHi();dropCab();tipDev=null;if(want)buildCab(want)}
   for(const id in cabs){cabs[id].lo.visible=id!==cabOn}applyHi()}
 function pickCab(t,i,keep){csel=csel&&csel.t===t&&csel.i===i&&!keep?null:{t,i};applyHi();drawCard()}
-const flyField=()=>{const e=EQM[sel.id],d=Math.max(e.size[0],8)*Math.max(1,1.3/freeAspect());focusFree();fly([e.x+d*.75,d*.75+2,e.cz+d*1.15],[e.x+.4,1.6,e.z+2.4])};
+const flyField=()=>{if(WK.on)return wkGoField();const e=EQM[sel.id],d=Math.max(e.size[0],8)*Math.max(1,1.3/freeAspect());focusFree();fly([e.x+d*.75,d*.75+2,e.cz+d*1.15],[e.x+.4,1.6,e.z+2.4])};
 
 const dtag=(d,x)=>`<button class="dt" data-cs="dev:${d.i}">${d.tag}${x||''}</button>`,ftag=f=>`<button class="dt f" data-cs="fd:${f.i}">${f.tag} ${f.name}</button>`,ksw=k=>`<i class="sw" style="background:${hex(COL[k])}"></i>`;
 const tno=(D,s)=>{const w=D.wires.find(w=>w.b&&w.b.row===4&&(w.sig===s||(s.src&&w.a===s.src&&w.fd===s.fd&&w.k===s.k)));return w?w.b.tag+'-'+(w.tn+1):''};
@@ -2445,7 +2455,7 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!
   else if(b.dataset.cv==='field')flyField();else if(b.dataset.cv==='cab')flyCab(sel.id);else if(b.dataset.cv==='clear'){csel=null;applyHi();drawCard()}});
 // 盤内で選んだ機器の名札と、接続先の現場機器の名札
 const flb=Array.from({length:18},()=>{const d=document.createElement('div');d.className='lb fl';d.style.display='none';labels.append(d);return d}),tip=document.createElement('div');tip.className='lb tip';tip.style.display='none';labels.append(tip);
-function drawCabLabels(boxes){const far=sel&&sel.type==='cab'&&camera.position.distanceTo(O.position.set(EQM[sel.id].cx,1.75,EQM[sel.id].cz))>9;
+function drawCabLabels(boxes){const far=sel&&sel.type==='cab'&&camera.position.distanceTo(O.position.set(EQM[sel.id].cx,1.75,EQM[sel.id].cz))>(WK.on?5.5:9);
   flb.forEach((d,i)=>{const l=far&&rel&&rel.lb&&rel.lb[i];if(!l){d.style.display='none';return}const q=proj(l.p),w=l.t.length*11+16,r=[q.x-w/2,q.y-21,q.x+w/2,q.y];if(q.z>1||boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])){d.style.display='none';return}boxes.push(r);d.style.display='';if(d.textContent!==l.t)d.textContent=l.t;d.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`});
   const D=cabOn&&PD[cabOn],d=D&&(tipDev!=null?D.devs[tipDev]:csel&&csel.t==='dev'?D.devs[csel.i]:null);if(!d){tip.style.display='none';return}
   const e=D.e,q=proj(O.position.set(e.cx+cabX(d.x+d.w/2),cabY(d.y)+.03,e.cz+cabZ(d.d)));tip.style.display='';const t=d.tag+'　'+d.name;if(tip.textContent!==t)tip.textContent=t;tip.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}
@@ -2454,7 +2464,7 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、材料ロール、セルも 3D 画面でクリックできます。</p>
     <section><h3>正極ライン</h3>${eqBtns('C')}</section><section><h3>負極ライン</h3>${eqBtns('A')}</section><section><h3>組立</h3>${eqBtns('S')}</section><section><h3>後工程</h3>${eqBtns('F')}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と検査結果</button></div></section>
-    <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。異常系は張力異常・塗工スジ・バリ大の3種だけを、仮の条件で再現しています。非常停止と実際の復帰手順は扱いません。状態遷移図と ST コードには異常系の処理を入れていません。</p></section>`}
+    <section><h3>この試作の前提</h3><p>寸法、速度、張力、容量、合否基準はすべて仮置きです。倍率 1x で、画面の1秒が工程の${P.TC}秒に当たります。化成はさらに短縮しています。異常系は張力異常・塗工スジ・バリ大の3種だけを、仮の条件で再現しています。非常停止と実際の復帰手順は扱いません。状態遷移図と ST コードには異常系の処理を入れていません。一人称の歩行は試作で、目の高さ 1.6 m、当たり判定は簡易です。</p></section>`}
   else if(sel.type==='eq'){const e=EQM[sel.id],l=LINES[e.line];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
     <section style="margin-top:12px"><h3>状態遷移図</h3>${smSvg(e)}</section>${stOpen!=null?`<section data-stsec><h3>FB の ST コード</h3>${stHtml(e)}</section>`:`<section><h3>FB クラス図</h3><p class="cap">FB をクリックすると、宣言部と本体の ST を表示します。</p>${classSvg(e)}</section>`}
@@ -2477,7 +2487,7 @@ let drawerOpen=false;const off={x:0,y:0,tx:0,ty:0},drawer=document.getElementByI
 const dSize=()=>!drawerOpen?{w:0,h:0}:innerWidth<=900?{w:0,h:drawer.offsetHeight}:{w:drawer.offsetWidth,h:0};
 const freeAspect=()=>{const d=dSize();return(VW-d.w)/Math.max(1,VH-d.h)};
 const focusFree=()=>{const d=dSize();off.tx=d.w/2;off.ty=d.h/2};
-function keepVisible(){if(!drawerOpen||!sel||(sel.type!=='eq'&&sel.type!=='cab'))return;const e=EQM[sel.id],d=dSize(),q=proj(O.position.set(sel.type==='cab'?e.cx:e.x,2,sel.type==='cab'?e.cz:e.z));if(q.z>1)return;
+function keepVisible(){if(WK.on)return focusFree();if(!drawerOpen||!sel||(sel.type!=='eq'&&sel.type!=='cab'))return;const e=EQM[sel.id],d=dSize(),q=proj(O.position.set(sel.type==='cab'?e.cx:e.x,2,sel.type==='cab'?e.cz:e.z));if(q.z>1)return;
   const m=Math.min(110,(VW-d.w)/3);off.tx=clamp(Math.max(off.tx,q.x+off.x-(VW-d.w-m)),0,d.w);off.ty=clamp(Math.max(off.ty,q.y+off.y-(VH-d.h-50)),0,d.h)}
 function setDrawer(on){if(on===drawerOpen)return;drawerOpen=on;document.body.classList.toggle('dopen',on);dtab.setAttribute('aria-expanded',on);
   document.getElementById('views').style.setProperty('--dw',dSize().w+'px');
@@ -2494,11 +2504,11 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
    ===================================================================== */
 let tw=null,lastView=null;/* 手で動かしていない視点ボタンの構図。ドロワーを閉じたら全幅に合わせ直す */const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fly(p,t){lastView=null;tw={p0:camera.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),k:calm?1:0}}
-const flyCab=id=>{const e=EQM[id],a=Math.max(1,1.15/freeAspect());focusFree();if(innerWidth>900)off.tx=Math.max(0,off.tx-120);/* 左のレイヤー欄に盤が隠れないよう寄せる */fly([e.cx+.75,2.25,e.cz+5.7*a],[e.cx-.12,1.72,e.cz])};
-const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],8)*1.35*Math.max(1,1.3/freeAspect());focusFree();fly([e.x+d*.35,d*.75+2,e.z+d*1.15+3],[e.x,2,e.z+1])};
+const flyCab=id=>{if(WK.on)return wkGoCab(id);const e=EQM[id],a=Math.max(1,1.15/freeAspect());focusFree();if(innerWidth>900)off.tx=Math.max(0,off.tx-120);/* 左のレイヤー欄に盤が隠れないよう寄せる */fly([e.cx+.75,2.25,e.cz+5.7*a],[e.cx-.12,1.72,e.cz])};
+const flyEq=id=>{if(WK.on)return wkGoEq(id);const e=EQM[id],d=Math.max(e.size[0],8)*1.35*Math.max(1,1.3/freeAspect());focusFree();fly([e.x+d*.35,d*.75+2,e.z+d*1.15+3],[e.x,2,e.z+1])};
 const VIEWS={'全体':[[-10,68,108],[-9,0,-9]],'電極ライン':[[-44,30,50],[-34,0,1]],'組立':[[32,24,33],[24,1,-2]],'後工程':[[20,20,60],[19,1,24]],'真上':[[-8,122,6.1],[-8,0,6]]};
 function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/freeAspect());focusFree();fly(p.map((v,i)=>t[i]+(v-t[i])*m),t);lastView=k}
-for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>flyView(k);document.getElementById('views').append(b)}
+for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{if(WK.on)wkSet(false);flyView(k)};document.getElementById('views').append(b)}
 const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
 const LY=[['mono','モノの流れ','材料・ロール・セルの移動'],['cab','制御盤の中身','制御盤をクリックすると扉が開きます。中の機器もクリックできます<br>'+Object.keys(WKN).map(k=>sw(COL[k],WKN[k])).join('')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.LC,'ロードセル')+sw(COL.EPC,'EPC')+sw(COL.ENC,'エンコーダ')],['soft','ソフトの内容','設備の上に状態を表示。設備をクリックすると FB の現在値と遷移履歴も表示'],['info','情報の流れ',sw(COL.pass,'マテリアル・パスポート')+sw(COL.order,'生産指示')+sw(COL.result,'検査結果')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
@@ -2506,21 +2516,23 @@ const playB=document.getElementById('play');const toggle=()=>{playing=!playing;p
 [.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'x';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
-function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);
-  const hs=ray.intersectObjects(pickables,true).filter(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true}).map(h=>{let o=h.object;while(!o.userData.pick)o=o.parent;return{o,obj:h.object,...o.userData.pick}});
+function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);return hitRay()}
+function hitRay(){const hs=ray.intersectObjects(pickables,true).filter(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true}).map(h=>{let o=h.object;while(!o.userData.pick)o=o.parent;return{o,obj:h.object,dist:h.distance,...o.userData.pick}});
   const s=hs.find(h=>h.o.isSprite);if(s)return s;
   // 開いている盤では、扉より中の機器を優先する
   if(cabOn&&hs[0]&&hs[0].type==='cab'&&hs[0].id===cabOn)for(const h of hs){if(h.type!=='cab'||h.id!==cabOn)break;for(let o=h.obj;o&&o!==h.o;o=o.parent)if(o.userData.dev!=null)return{...h,dev:o.userData.dev}}
   return hs[0]}
 const cv0=renderer.domElement;let dn=null;
 cv0.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];tw=null});cv0.addEventListener('wheel',()=>{tw=lastView=null},{passive:true});
-cv0.addEventListener('pointerup',e=>{if(!dn||e.button!==0||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const h=hit(e);if(!h)return;
+cv0.addEventListener('pointerup',e=>{if(!dn||e.button!==0||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;if(WK.on){if(wkLocked())return wkAct('KeyE');const h=hit(e);if(h&&h.dist>16)return wkSay('遠くて操作できません。もう少し近づいてください。');return pickHit(h)}pickHit(hit(e))});
+const lotOf=h=>{const l=LINES[h.id[0]];return h.type==='lotL'?l.lot:h.type==='lotS'?l.supply:l.buffer[+h.id[1]]};
+function pickHit(h){if(!h)return;
   if(h.type==='cell')select({type:'cell',cell:h.o.userData.cell});
   else if(h.type==='seg')select({type:'lot',lot:h.o.userData.seg.lot,seg:h.o.userData.seg.m});
-  else if(h.type.startsWith('lot')){const l=LINES[h.id[0]];select({type:'lot',lot:h.type==='lotL'?l.lot:h.type==='lotS'?l.supply:l.buffer[+h.id[1]]})}
+  else if(h.type.startsWith('lot'))select({type:'lot',lot:lotOf(h)});
   else if(h.type==='cab'&&sel&&sel.type==='cab'&&sel.id===h.id&&layer.cab){if(h.dev!=null)pickCab('dev',h.dev)}
   else if(h.type==='cab'){if(!layer.cab){layer.cab=true;applyLayers()}select({type:'cab',id:h.id})}
-  else select({type:h.type,id:h.id})});
+  else select({type:h.type,id:h.id})}
 let hv=0;cv0.addEventListener('pointermove',e=>{if(e.buttons&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)lastView=null;if(e.buttons||performance.now()-hv<60)return;hv=performance.now();const h=hit(e);tipDev=h&&h.dev!=null?h.dev:null;cv0.style.cursor=h?'pointer':'grab'});cv0.addEventListener('pointerleave',()=>tipDev=null);
 const kpi=document.getElementById('kpi'),res=document.getElementById('res');let lastRes=null;
 kpi.innerHTML=['工場時刻','完成セル','合格','不合格','合格率','正極','負極'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
@@ -2533,7 +2545,7 @@ let last=performance.now(),pt=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ds=0;
   if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  moveOffset(dt);orbit.update();sync(dt,ds);anmFrame(now);smFollow();renderer.render(scene,camera);drawLabels();
+  wkFov(dt);moveOffset(dt);if(WK.on)wkFrame(dt,now);else orbit.update();sync(dt,ds);anmFrame(now);smFollow();renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;refresh();hud();anmTick()}requestAnimationFrame(frame)}
 const anmOpen=c=>select({type:'cell',cell:c});
 /* =====================================================================
@@ -2604,8 +2616,93 @@ function anmFrame(now){const on=new Set(anmActive().map(r=>r.eq)),p=calm?1:.5+.5
   for(const e of EQ){const a=on.has(e.id);if(a&&!anmCage[e.id])anmCage[e.id]=anmMake(e);if(anmCage[e.id])anmCage[e.id].visible=a;
     if(a)e.pad.material=anmPad;else if(e.pad.material===anmPad)e.pad.material=sel&&sel.type==='eq'&&sel.id===e.id?M.padSel:M.pad}}
 const anmApi={ANM,SCN,inject,anmRandom,anmTrace,anmActive,anmStop,anmCage,anmPad,anmOpen,secText};
+/* =====================================================================
+   8c. 一人称視点（歩行）。3D の 1 = 0.5 m
+   カメラだけを切り替え、計算・レイヤー・選択・詳細パネルは俯瞰と同じものを使う
+   ===================================================================== */
+const WK={on:false,x:-57,z:1.5,yaw:-.95,pitch:-.08,vx:0,vz:0,keys:new Set(),tg:null,mv:null,fade:0,fov:38,mouse:0,scan:0,been:false,save:null,relock:false,msg:'',msgT:0,sig:'',asig:''};
+const WK_EYE=3.2,WK_R=.5,WK_FOV=62,WK_REACH=10,WK_B={x0:-80,x1:64,z0:-40,z1:48},WK_C=.2;
+const wkNX=Math.round((WK_B.x1-WK_B.x0)/WK_C),wkNZ=Math.round((WK_B.z1-WK_B.z0)/WK_C),wkGrid=new Uint8Array(wkNX*wkNZ);
+// 当たり判定：足元から頭までの高さにある形状を床の格子へ写し、体の半径だけ太らせる
+function wkRect(x0,x1,z0,z1){const f=(v,o,n)=>clamp(Math.floor((v-o)/WK_C),0,n-1),a=f(x0-WK_R,WK_B.x0,wkNX),b=f(x1+WK_R,WK_B.x0,wkNX),c=f(z0-WK_R,WK_B.z0,wkNZ),d=f(z1+WK_R,WK_B.z0,wkNZ);for(let j=c;j<=d;j++)wkGrid.fill(1,j*wkNX+a,j*wkNX+b+1)}
+function wkSolid(root,skip){root.updateWorldMatrix(true,true);root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m===skip||!m.geometry.index)return;const p=m.geometry.attributes.position,ix=m.geometry.index.array,v=[];
+  for(let i=0;i<p.count;i++)v.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld));
+  for(let i=0;i<ix.length;i+=3){const t=[v[ix[i]],v[ix[i+1]],v[ix[i+2]]],lo=k=>Math.min(t[0][k],t[1][k],t[2][k]),hi=k=>Math.max(t[0][k],t[1][k],t[2][k]);if(hi('y')>.3&&lo('y')<WK_EYE+.3)wkRect(lo('x'),hi('x'),lo('z'),hi('z'))}})}
+for(const e of EQ){wkSolid(e.g,e.pad);wkRect(e.cx-1.3,e.cx+1.3,e.cz-.45,e.cz+.48)}
+wkSolid(convG);wkSolid(mes);wkRect(PWR[0]-.8,PWR[0]+.85,-1.7,1.7);
+for(const m of matG.children)if(m.isMesh&&!m.isInstancedMesh)wkSolid(m);
+for(const s of[-1,1]){for(const z of[6,9,12])wkRect(-1.5,1.5,s*z-1.25,s*z+1.25);wkRect(2.5,5.5,s*2.6-1.25,s*2.6+1.25);wkRect(-63.5,-60.5,s*9-1.35,s*9+1.35);wkRect(-7.5,-4.5,s*9-1.35,s*9+1.35)}wkRect(23,25,-8.5,-5.5);
+function wkHit(x,z){if(x<=WK_B.x0+WK_R||x>=WK_B.x1-WK_R||z<=WK_B.z0+WK_R||z>=WK_B.z1-WK_R)return true;if(wkGrid[Math.floor((z-WK_B.z0)/WK_C)*wkNX+Math.floor((x-WK_B.x0)/WK_C)])return true;
+  if(cabOn&&cabs[cabOn].a>.5){const e=EQM[cabOn];return x>e.cx-2.2-WK_R&&x<e.cx-1.2+WK_R&&z>e.cz&&z<e.cz+2.8+WK_R}return false} // 開いた扉
+function wkFree(x,z){if(!wkHit(x,z))return[x,z];for(let r=.25;r<30;r+=.25)for(let i=0,n=Math.ceil(r*20);i<n;i++){const a=i/n*6.2832,u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;if(!wkHit(u,v))return[u,v]}return[-57,1.5]}
+const wkClear=(x0,z0,x1,z1)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.15);for(let i=1;i<=n;i++)if(wkHit(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true};
+// 歩ける範囲の線（一人称の時だけ出す）
+const wkLine=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0xE0A800}),w=WK_B.x1-WK_B.x0,d=WK_B.z1-WK_B.z0,cx=(WK_B.x0+WK_B.x1)/2,cz=(WK_B.z0+WK_B.z1)/2;for(const s of[-1,1])for(const v of[[cx,cz+s*d/2,w,.3],[cx+s*w/2,cz,.3,d]]){const o=new THREE.Mesh(unitBox,m);o.position.set(v[0],.03,v[1]);o.scale.set(v[2],.04,v[3]);wkLine.add(o)}wkLine.visible=false;scene.add(wkLine)}
+const wkEul=new THREE.Euler(0,0,0,'YXZ'),wkQ=new THREE.Quaternion(),wkP=new THREE.Vector3(),wkD=new THREE.Vector3();
+const wkBox=document.createElement('div');wkBox.id='wk';wkBox.innerHTML='<div id="wkF"></div><div id="wkX"></div><div id="wkA" role="status"></div><div id="wkP" hidden></div>';view.append(wkBox);
+const wkHelp=$a('help'),wkHelp0=wkHelp.innerHTML,wkB=document.createElement('button');wkB.id='wkB';$a('views').prepend(wkB);
+const wkBtn=()=>{wkB.textContent=WK.on?'俯瞰へ戻る（V）':'一人称で歩く（V）';wkB.setAttribute('aria-pressed',WK.on)};wkBtn();
+const wkSay=t=>{WK.msg=t;WK.msgT=performance.now()+2200;WK.sig=''};
+// 今の見え方から、歩行者の目へ滑らかにつなぐ
+const wkBlend=()=>{WK.mv=calm?null:{p:camera.position.clone(),q:camera.quaternion.clone(),k:0}};
+// 立つ場所と見る点を指定して移る。間に物がなければ寄り、あれば暗転して移る
+function wkGo(x,z,look){const far=Math.hypot(x-WK.x,z-WK.z)>14;[x,z]=wkFree(x,z);if(far||!wkClear(WK.x,WK.z,x,z)){WK.mv=null;WK.fade=calm?0:1}else wkBlend();
+  WK.x=x;WK.z=z;WK.vx=WK.vz=0;const dx=look[0]-x,dz=look[2]-z;WK.yaw=Math.atan2(-dx,-dz);WK.pitch=clamp(Math.atan2(look[1]-WK_EYE,Math.hypot(dx,dz)),-1.3,1.3);focusFree()}
+const wkGoCab=id=>{const e=EQM[id],d=3.9*Math.max(1,1.1/freeAspect());wkGo(e.cx+.35,e.cz+d,[e.cx,1.8,e.cz])};
+const wkGoEq=id=>{const e=EQM[id];wkGo(e.x+Math.max(3.8,e.size[0]*.5),e.cz+2.6,[e.x,2.4,e.z])};
+const wkGoField=()=>{const e=EQM[sel.id];wkGo(e.cx+4.4,e.cz+4,[e.x,2,e.z+1.5])};
+function wkSet(on){if(on===WK.on)return;WK.keys.clear();WK.vx=WK.vz=0;
+  if(on){WK.save={p:(tw?tw.p1:camera.position).clone(),t:(tw?tw.t1:orbit.target).clone(),v:lastView};tw=lastView=null;orbit.enabled=false;WK.on=true;
+    if(sel&&sel.type==='cab'&&layer.cab)wkGoCab(sel.id);else if(sel&&(sel.type==='eq'||sel.type==='cab'))wkGoEq(sel.id);else if(!WK.been)[WK.x,WK.z]=wkFree(WK.x,WK.z);WK.been=true;WK.fade=0;wkBlend();if(drawerOpen)focusFree();
+    wkHelp.innerHTML=[['W A S D','歩く（↑↓ も可）'],['ドラッグ','見回す（←→ も可）'],['Shift','速く歩く'],['E','開く・閉じる'],['F','制御盤'],['Q','アラーム'],['M','マウスだけで見回す'],['V','俯瞰へ戻る']].map(k=>`<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join('')}
+  else{WK.on=false;WK.relock=false;WK.mv=null;WK.tg=null;tipDev=null;wkUnlock();camera.getWorldDirection(wkD);orbit.target.copy(camera.position).addScaledVector(wkD,8);orbit.enabled=true;wkHelp.innerHTML=wkHelp0;wkHelp.style.maxWidth='';
+    const s=WK.save;if(s.v)flyView(s.v);else{focusFree();fly(s.p.toArray(),s.t.toArray())}}
+  WK.sig=WK.asig='';wkLine.visible=on;document.body.classList.toggle('walk',on);wkBtn()}
+wkB.onclick=()=>{wkSet(!WK.on);wkB.blur()};
+const wkLocked=()=>document.pointerLockElement===cv0,wkUnlock=()=>{if(wkLocked())document.exitPointerLock()};
+const wkLock=()=>{try{const p=cv0.requestPointerLock();if(p&&p.catch)p.catch(()=>wkSay('マウスを固定できませんでした。ドラッグで見回せます。'))}catch(e){wkSay('マウスを固定できませんでした。ドラッグで見回せます。')}};
+const wkTurn=(dx,dy,s)=>{WK.yaw-=dx*s;WK.pitch=clamp(WK.pitch-dy*s,-1.3,1.3)};
+// 照準の先、なければ正面の近くにあるもの
+function wkNear(){let best=null,bd=99;const f=[-Math.sin(WK.yaw),-Math.cos(WK.yaw)],t=(type,id,x,z,w,d)=>{const dx=x-WK.x,dz=z-WK.z,q=Math.hypot(Math.max(0,Math.abs(dx)-w),Math.max(0,Math.abs(dz)-d)),l=Math.hypot(dx,dz)||1,a=(dx*f[0]+dz*f[1])/l,v=q+(1-a)*26;if(q<6.5&&a>.45&&v<bd){bd=v;best={type,id}}};
+  for(const e of EQ){t('eq',e.id,e.x,e.z,e.size[0]/2,2);t('cab',e.id,e.cx,e.cz,1.25,.4)}t('mes','mes',-6,-26,4,1.5);return best}
+function wkScan(now){const hw=VW-dSize().w-24+'px';if(wkHelp.style.maxWidth!==hw)wkHelp.style.maxWidth=hw;camera.getWorldDirection(wkD);ray.set(camera.position,wkD);ray.camera=camera;ray.far=WK_REACH;const h=hitRay();ray.far=Infinity;WK.tg=h||wkNear();if(now-WK.mouse>1500)tipDev=h&&h.dev!=null?h.dev:null}
+const wkSame=t=>!!t&&!!sel&&drawerOpen&&(t.type==='cell'?sel.cell===t.o.userData.cell:(t.type==='eq'||t.type==='cab'||t.type==='mes')&&sel.type===t.type&&sel.id===t.id);
+const wkAl=t=>t&&(t.type==='eq'||t.type==='cab')?anmActive(t.id)[0]:null;
+function wkName(t){if(t.type==='eq')return EQM[t.id].name;if(t.type==='cab')return EQM[t.id].name+' 制御盤';if(t.type==='mes')return'上位システム（MES）';if(t.type==='cell')return'セル '+t.o.userData.cell.id;return'電極ロール（'+(t.type==='seg'?t.o.userData.seg.lot:lotOf(t)).side.replace('C','正極').replace('A','負極')+'）'}
+// 詳細を開く操作は、俯瞰でクリックした時と同じ処理（pickHit）を通す
+function wkAct(k){const t=WK.tg;if(!t)return;if(k==='KeyE'){if(t.dev!=null&&wkSame(t))pickCab('dev',t.dev);else if(wkSame(t)){select(null);setDrawer(false);if(WK.relock){WK.relock=false;wkLock()}return}else pickHit(t)}
+  else if(k==='KeyF'){if(t.type!=='eq'&&t.type!=='cab')return;if(!wkSame({type:'cab',id:t.id}))pickHit({type:'cab',id:t.id})}
+  else{const r=wkAl(t);if(!r)return;select({type:'alarm',rec:r})}
+  if(wkLocked()){WK.relock=true;wkUnlock()}WK.sig=''}
+wkBox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.k)wkAct(b.dataset.k);else if(b.dataset.wa){const r=anmGet(b.dataset.wa);if(r){select({type:'alarm',rec:r});wkGoEq(r.eq)}}b.blur()});
+const WK_MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
+// 日本語入力が ON でも動くよう、文字ではなくキーの位置（code）で見る
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName))return;const c=e.code;if(c==='KeyV'){if(!e.repeat)wkSet(!WK.on);return}if(!WK.on)return;
+  if(WK_MOVE.includes(c)){if(c.startsWith('Arrow')&&drawer.contains(e.target))return;WK.keys.add(c);if(c.startsWith('Arrow'))e.preventDefault()}
+  else if(e.repeat)return;else if(c==='KeyE'||c==='KeyF'||c==='KeyQ')wkAct(c);else if(c==='KeyM')wkLocked()?wkUnlock():wkLock()},true);
+addEventListener('keyup',e=>WK.keys.delete(e.code),true);addEventListener('blur',()=>WK.keys.clear());
+document.addEventListener('pointerlockchange',()=>{WK.sig=''});
+let wkDrag=null;cv0.addEventListener('pointerdown',e=>{if(WK.on&&!wkLocked()){wkDrag=[e.clientX,e.clientY];try{cv0.setPointerCapture(e.pointerId)}catch(_){}}});for(const n of['pointerup','pointercancel'])cv0.addEventListener(n,()=>wkDrag=null);
+cv0.addEventListener('pointermove',e=>{if(!WK.on)return;if(wkLocked())wkTurn(e.movementX,e.movementY,.0024);else{WK.mouse=performance.now();if(wkDrag&&e.buttons){wkTurn(e.clientX-wkDrag[0],e.clientY-wkDrag[1],.0042);wkDrag=[e.clientX,e.clientY]}}});
+function wkFov(dt){const t=WK.on?WK_FOV:38;if(WK.fov===t)return;WK.fov=calm||Math.abs(WK.fov-t)<.1?t:WK.fov+(t-WK.fov)*(1-Math.exp(-7*dt));camera.fov=WK.fov;camera.updateProjectionMatrix()}
+function wkFrame(dt,now){const K=WK.keys,has=(...a)=>a.some(k=>K.has(k))?1:0,run=has('ShiftLeft','ShiftRight')?14:7;
+  WK.yaw+=(has('ArrowLeft')-has('ArrowRight'))*1.9*dt;
+  let f=has('KeyW','ArrowUp')-has('KeyS','ArrowDown'),r=has('KeyD')-has('KeyA');const l=Math.hypot(f,r)||1,s=Math.sin(WK.yaw),c=Math.cos(WK.yaw),g=1-Math.exp(-11*dt);f/=l;r/=l;
+  WK.vx+=((-s*f+c*r)*run-WK.vx)*g;WK.vz+=((-c*f-s*r)*run-WK.vz)*g;
+  const n=Math.max(1,Math.ceil(Math.hypot(WK.vx,WK.vz)*dt/.15)),stuck=wkHit(WK.x,WK.z);
+  for(let i=0;i<n;i++){const x=WK.x+WK.vx*dt/n,z=WK.z+WK.vz*dt/n;if(stuck||!wkHit(x,WK.z))WK.x=clamp(x,WK_B.x0+1,WK_B.x1-1);else WK.vx=0;if(stuck||!wkHit(WK.x,z))WK.z=clamp(z,WK_B.z0+1,WK_B.z1-1);else WK.vz=0}
+  wkP.set(WK.x,WK_EYE,WK.z);wkQ.setFromEuler(wkEul.set(WK.pitch,WK.yaw,0));
+  if(WK.mv){const m=WK.mv;m.k=Math.min(1,m.k+dt/.7);const e=1-Math.pow(1-m.k,3);camera.position.lerpVectors(m.p,wkP,e);camera.quaternion.slerpQuaternions(m.q,wkQ,e);if(m.k>=1)WK.mv=null}else{camera.position.copy(wkP);camera.quaternion.copy(wkQ)}
+  camera.updateMatrixWorld();WK.fade=Math.max(0,WK.fade-dt/.4);$a('wkF').style.opacity=WK.fade;
+  if(now-WK.scan>100){WK.scan=now;wkScan(now)}wkHud(now)}
+function wkHud(now){const cx=VW/2-off.x,X=$a('wkX'),P=$a('wkP'),A=$a('wkA'),t=WK.tg,al=wkAl(t);X.style.left=cx+'px';X.style.top=VH/2-off.y+'px';X.classList.toggle('on',!!t);P.style.left=A.style.left=cx+'px';
+  const msg=now<WK.msgT?WK.msg:'',same=wkSame(t),nm=t?wkName(t):'',dev=t&&t.dev!=null&&same?PD[t.id].devs[t.dev]:null,sig=[msg,nm,t&&t.type,same,dev&&dev.tag,al&&al.id].join('|');
+  if(sig!==WK.sig){WK.sig=sig;P.hidden=!t&&!msg;const k=(c,s,x='')=>`<button data-k="Key${c}" class="${x}"><kbd>${c}</kbd>${s}</button>`;
+    P.innerHTML=(msg?`<span>${msg}</span>`:'')+(t?`<b>${dev?dev.tag+'　'+dev.name:nm}</b><div>${k('E',dev?'機器の詳細':same?'閉じる':t.type==='cab'?'制御盤を開く':t.type==='eq'?'詳細を開く':t.type==='mes'?'生産指示を見る':'パスポートを見る')}${t.type==='eq'?k('F','制御盤を開く'):''}${al?k('Q','アラームを見る','al'):''}</div>`:'')}
+  const act=anmActive().slice(0,3),as=act.map(r=>r.id).join();if(as!==WK.asig){WK.asig=as;A.innerHTML=act.map(r=>`<button data-wa="${r.id}" title="設備の前へ移動して詳細を開く"><i>▲</i><span><b>⚠ ${r.name}</b>　${r.eqName}　<span></span></span></button>`).join('')}
+  act.forEach((r,i)=>{const b=A.children[i],e=EQM[r.eq],dx=e.x-WK.x,dz=e.z-WK.z,a=Math.atan2(-dx,-dz)-WK.yaw;b.firstChild.style.transform=`rotate(${-a}rad)`;const m=Math.round(Math.hypot(dx,dz)*.5)+' m',s=b.lastChild.lastChild;if(s.textContent!==m)s.textContent=m})}
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.RTOR={...anmApi,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
+window.RTOR={...anmApi,WK,wkSet,wkHit,wkFree,wkClear,wkGrid,wkAct,wkGoEq,wkGoCab,cellView,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
 
 </script>
 </body>
