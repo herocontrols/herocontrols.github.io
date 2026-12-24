@@ -4,6 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
 <title>ファクトリーモデル — HEROCONTROLS</title>
 <meta name="description" content="工場ラインの構成を、モノの流れ・電気・ソフトの重なりで見るための試作モデル集。バッテリー工場（パウチ型リチウムイオンセル統合ライン）、飲料工場（ペットボトルライン）、ポテチ工場（ポテトチップスライン）の3Dモデルを公開しています。">
 <link rel="canonical" href="https://herocontrols.jp/factory-models/">

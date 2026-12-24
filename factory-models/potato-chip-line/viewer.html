@@ -3,6 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ポテトチップス工場 生産ライン 3Dビューア（試作）</title>
 <style>

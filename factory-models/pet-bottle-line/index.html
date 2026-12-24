@@ -4,6 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
 <title>飲料工場モデル（ペットボトル飲料ライン） — ファクトリーモデル — HEROCONTROLS</title>
 <meta name="description" content="ペットボトル飲料ライン（調合〜プリフォーム〜ブロー成形〜充填〜キャッパー〜ラベル〜検査〜ケース詰め〜パレット積み）を、モノの流れ・制御盤の中身・電気・ソフト・情報の流れの5レイヤーで切り替えて見られる3D試作モデル。">
 <link rel="canonical" href="https://herocontrols.jp/factory-models/pet-bottle-line/">
