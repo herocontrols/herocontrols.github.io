@@ -165,10 +165,26 @@ details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:70
 .ct code{font:600 11.5px Consolas,monospace;color:var(--ind-d)}.ct .mo{font-family:Consolas,monospace;white-space:nowrap}.ct.num td:nth-child(n+2):nth-child(-n+4){font-variant-numeric:tabular-nums}
 #panel .dv{border:2px solid #F2A900;border-radius:8px;padding:10px 12px;margin:10px 0 4px}#panel h4{font-size:13px;margin:10px 0 5px}.why{background:#F3F6FA;border-radius:5px;padding:6px 9px}
 .lb.mk{border-color:#F2A900;z-index:2}
+#anmB{border:1px solid #C22F2F;background:#fff;color:#A31F1F;font-weight:700;border-radius:6px;padding:8px 11px;font-size:13px;white-space:nowrap}#anmB.on{background:#C22F2F;color:#fff}
+#anmN:not(:empty){display:inline-block;background:#fff;color:#A31F1F;border-radius:9px;min-width:18px;padding:0 5px;margin-left:6px;text-align:center}
+#anm{position:absolute;left:262px;bottom:38px;top:56px;width:min(470px,calc(100% - 274px));display:flex;flex-direction:column;justify-content:flex-end;gap:6px;pointer-events:none;z-index:2}
+#anm>*{pointer-events:auto}#anmP{background:rgba(255,255,255,.98);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-y:auto;min-height:0;max-height:430px;box-shadow:0 6px 20px rgba(24,55,104,.2)}#anmP[hidden]{display:none}
+.anm-h{display:flex;justify-content:space-between;align-items:center;color:var(--ind);margin-bottom:6px}.anm-h .btn{padding:2px 8px}.anm-h2{font-weight:700;font-size:13px;color:var(--ind);border-top:1px solid var(--line);padding-top:7px;margin:8px 0 5px}
+.anm-f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.anm-f select{font:inherit;font-size:13px;color:inherit;border:1px solid var(--line);border-radius:5px;padding:5px 6px;background:#fff;min-width:0;flex:1 1 130px}
+#anmGo{background:#C22F2F;color:#fff;border:0;border-radius:6px;font-weight:700;padding:7px 12px;font-size:13px}#anmR{border:1px solid var(--ind);background:#fff;color:var(--ind);font-weight:700;border-radius:6px;padding:5px 10px;font-size:13px}#anmR[aria-pressed=true]{background:var(--ind);color:#fff}
+#anmP p{margin:6px 0;font-size:12px;line-height:1.55;color:var(--sub)}#anmP .cap{font-size:12px;color:var(--sub);margin:0}.anm-w{font-size:12px;font-weight:700;color:#8A4B00}.anm-w:not(:empty){margin-top:6px}
+.anm-r{display:flex;gap:6px;align-items:center;margin-bottom:4px}.anm-r>button:first-child{flex:1;min-width:0;text-align:left;border:1px solid var(--line);border-left:5px solid #8793A6;background:#fff;border-radius:5px;padding:4px 8px;font-size:12px;line-height:1.5}.anm-r.on>button:first-child{border-left-color:#C22F2F;background:#FDF1F0}.anm-r span{display:block}.anm-r .anm-1{display:flex;justify-content:space-between;font-size:13px}.anm-r i{font-style:normal;color:var(--sub)}.anm-r.on i{color:#A31F1F;font-weight:700}
+#anmA{display:grid;gap:4px;justify-items:start}#anmA button{background:#C22F2F;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:13px;text-align:left;box-shadow:0 2px 8px rgba(120,20,20,.35)}
+.lb.anm{background:#C22F2F;color:#fff;border-color:#7A1512}.lb.anm i{color:#fff}
+.anm-id{border:1px solid #C22F2F;color:#A31F1F;background:#fff;border-radius:4px;padding:0 7px;font-size:12px;font-weight:700;margin-left:4px}#panel .anm-t td:last-child{text-align:left;font-weight:400;line-height:1.55}#panel .anm-t td:first-child{white-space:nowrap}
+@media(max-width:900px){#anm{left:6px;right:6px;width:auto;bottom:8px;top:150px}#anmP{max-height:46vh}}
+#anmP:not([hidden])+#anmA{display:none}
+#anm.side{left:12px;width:236px;justify-content:flex-start}#anm.side #anmP{max-height:100%;padding:9px 10px}#anm.side .anm-f select{flex-basis:100%;width:100%}#anm.side #anmGo,#anm.side #anmR{flex:1 1 100%}#anm.side .anm-r{flex-wrap:wrap}#anm.side .anm-r>button:first-child{flex-basis:100%}#anm.side .anm-r .btn{margin-left:auto;padding:3px 10px;font-size:12px}
+#anm.side #anmA{display:grid;position:absolute;left:250px;bottom:0;width:max-content}
 </style>
 </head>
 <body>
-<header><h1>ポテトチップス工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きの設計検討用プロトタイプ</span><span class="smp">時間圧縮あり・異常系なし・不良は乱数</span><button id="prem">前提と簡略化</button></header>
+<header><h1>ポテトチップス工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きの設計検討用プロトタイプ</span><span class="smp">時間圧縮あり・異常系は3種の簡易シナリオ・通常の不良は乱数</span><button id="prem">前提と簡略化</button></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
@@ -176,7 +192,7 @@ details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:70
 <button id="openD" aria-controls="drawer" aria-expanded="false">◀ 詳細・設備一覧</button>
 <div id="err">このブラウザでは WebGL を使えないため、3D 表示ができません。</div></main>
 <div id="drawer" class="shut" inert><div class="dh"><span>詳細</span><button class="btn" id="closeD">閉じる ✕</button></div><aside id="panel" aria-label="詳細"></aside></div>
-<footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div>
+<footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div><button id="anmB" aria-controls="anmP" aria-expanded="false">⚠ 異常シナリオ<span id="anmN"></span></button>
 <div class="kpi" id="kpi"></div><div class="res" id="res"></div></footer>
 <script>/**
  * @license
@@ -1303,6 +1319,7 @@ const P={
   PAL:12,            // 1パレットのケース数
   PLAN:15,           // 1指示のケース数
   limLo:1,limHi:4,   // 袋の質量判定：目標 -1g 〜 +4g
+  limMoist:[1,2.05],limSeal:158, // 揚げ上がりの水分 % の範囲、シール温度 ℃ の下限
   FILM:120,BAGL:.24, // フィルム1巻の長さ m、1袋の長さ m
   CASE_T:320,        // 空ケース g
   pMetal:.004,pSpill:.018,pMiss:.05 // 金属検出、こぼれ、欠品の発生率
@@ -1342,7 +1359,7 @@ eq('deoil','B','脱油',12,[6.4,4.4],'熱風と振動で表面の油を落とす
 eq('season','B','味付けドラム',1,[8.6,5.6],'回転ドラムの中で塩とフレーバー粉をまぶす。通過量に比例して粉の量を決める。',[['ドラム回転',2.2,2.4,1.3,'I'],['粉フィーダ 塩',.2,3.4,5,'S'],['粉フィーダ 味',.2,1.8,5,'S']],[['LC','粉タンク質量',-1.4,4.6,'LC*2:塩・フレーバー'],['PE','ドラム入口',3.8,3.4],['LC','入口ベルトの通過量',4.6,2.2,'LC@fbSeason.rChipFlow']]);
 eq('weigh','B','組み合わせ計量器',-16,[5,14],'10個のヘッドで少しずつ量り、合計が目標にいちばん近い組み合わせを選んで落とす。',[['分散フィーダ',.4,0,12.2,'S'],['ホッパー開閉 1-5',.18,-1.8,10.9,'P'],['ホッパー開閉 6-10',.18,1.8,10.9,'P'],['ヘッドの振動フィーダ 1-5',.25,-1.4,11.7,'V'],['ヘッドの振動フィーダ 6-10',.25,1.4,11.7,'V']],[['LC','ヘッド 1-5',-1.1,10.3,'LC*5:1・2・3・4・5@fbCell[1..5].rPv'],['LC','ヘッド 6-10',1.1,10.3,'LC*5:6・7・8・9・10@fbCell[6..10].rPv'],['PE','ゲート原点 1-5',-2.3,10.4,'DI*5:1・2・3・4・5'],['PE','ゲート原点 6-10',2.3,10.4,'DI*5:6・7・8・9・10'],['LVL','分散皿レベル',.6,13]],{cx:-12.4,ly:15});
 eq('pack','B','縦ピロー包装機',-16,[5,7.8],'フィルムを筒にして縦を封じ、窒素と一緒にチップスを入れ、上下を熱で封じて切り離す。',[['フィルム送り',.75,-1.2,5.2,'S'],['横シールジョー',1.5,.9,4,'S'],['カッター',.4,1.6,3.6,'S'],['シールヒータ',1.2,-1.8,3.9,'H']],[['PE','レジマーク',-1.9,6.2],['TMP','シール温度',.2,4.2,'TI@fbSeal.rPv'],['LVL','窒素流量',1.9,5.8],['TMP','過昇温検出',-.8,4.2,'OH'],['PE','フィルム切れ',-1.6,2.4]],{cx:-18.4,ly:7.2,lz:2.6});
-eq('insp','B','金属検出・ウェイトチェッカー',-29.5,[9,4.4],'金属混入と質量を1袋ずつ調べ、外れた袋をエアで払い出す。',[['検査コンベヤ',.4,2.4,1.5,'S'],['計量コンベヤ',.4,-1,1.5,'S']],[['PE','袋検出',4,2.4],['LC','計量台',-1.4,1.4,'LC@fbCheck.rPv'],['PE','払出し確認',-3.6,2.4],['PE','金属検出ヘッド',3.4,3.4,'AI:信号の強さ@fbMetal.rPv|DI:異常']]);
+eq('insp','B','金属検出・ウェイトチェッカー',-29.5,[9,4.4],'金属混入と質量を1袋ずつ調べ、外れた袋をエアで払い出す。上流の記録（揚げ上がりの水分、シール温度）が外れた袋も、ここで払い出す。',[['検査コンベヤ',.4,2.4,1.5,'S'],['計量コンベヤ',.4,-1,1.5,'S']],[['PE','袋検出',4,2.4],['LC','計量台',-1.4,1.4,'LC@fbCheck.rPv'],['PE','払出し確認',-3.6,2.4],['PE','金属検出ヘッド',3.4,3.4,'AI:信号の強さ@fbMetal.rPv|DI:異常']]);
 eq('case','B','ケース詰め',-42,[8.4,6],'12袋を立てて並べ、まとめてケースへ入れる。入数とケース質量で合否を決める。',[['整列コンベヤ',.4,3,1.5,'S'],['移載 X',.75,1,5.4,'S'],['移載 Z',.75,-1,5.4,'S'],['ケース搬出コンベヤ',.4,-3.6,1.1,'I']],[['PE','袋カウント',3.6,2.6,'DI@fbCase.bBagSensor'],['LC','ケース質量',-1.6,1.2,'LC@fbCheck.rPv'],['PE','ケース有無',-2.8,2],['PE','移載の軸端リミット',2,5.4,'DI*4:X＋・X−・Z＋・Z−'],['PE','グリップ確認',.2,3.4]]);
 eq('pal','B','パレット積み',-58.5,[8,6.6],'合格ケースを12個ずつ積む。味が変わるとパレットも替える。',[['走行 X',1.5,1.4,5.9,'S'],['昇降 Z',2.2,-.4,5.9,'S'],['前後 Y',.75,-2.2,5.9,'S'],['パレット送り',.75,-2.8,.6,'I']],[['PE','ケース到着',3.4,2.4],['PE','パレット有無',-2.4,.7],['PE','軸端リミット',2.6,5.7,'DI*6:X＋・X−・Y＋・Y−・Z＋・Z−'],['PE','グリップ確認',.4,3.8]]);
 const EQM=Object.fromEntries(EQ.map(e=>[e.id,e]));
@@ -1417,12 +1434,12 @@ const REC={ // 各設備を抜けるときに、その区画の実績を記録�
   slice:s=>{SLC.wear++;SLC.th=1.35+SLC.wear*.0011+gauss()*.008;s.d.th=SLC.th;s.kg*=.97;if(s.last&&SLC.wear>=40)SLC.change=true},
   blanch:s=>{s.d.bT=WTR.blanch},
   dew:s=>{s.d.wet=clamp(4+gauss()*.4,2.5,6)},
-  fry:s=>{s.d.oT=mean(s.fT);s.d.moist=clamp(1.9+(172-s.d.oT)*.12+(s.d.th-1.38)*4+gauss()*.08,1,4);s.d.color=clamp(66-(s.lot.sugar-.14)*60-(s.d.oT-172)*.5+gauss()*.6,50,75)},
+  fry:s=>{s.d.oT=mean(s.fT);s.d.moist=clamp(1.9+(172-s.d.oT)*.12+(s.d.th-1.38)*4+gauss()*.08,.1,5);s.d.color=clamp(66-(s.lot.sugar-.14)*60-(s.d.oT-172)*.5+gauss()*.6,50,75);anmFryOut(s)},
   deoil:s=>{s.d.oil=clamp(33.5+(1.4-s.d.th)*20+gauss()*.5,30,38);const solid=s.kg*s.lot.solid/100*.95;s.chip=solid/(1-s.d.moist/100-s.d.oil/100)*1000;OIL.used+=s.chip*s.d.oil/1e5},
   season:s=>{s.d.sea=s.r.s*100*(1+gauss()*.025);s.chip*=1+s.d.sea/100}};
 function stepBulk(dt){
   for(const s of SIM.slugs){s.tau+=dt;
-    if(inZone(s,'fry')){const p=clamp((s.tau-P.SL/2-T_FRY[0])/(T_FRY[1]-T_FRY[0]),0,.999);if((s.ft=(s.ft||0)+dt)>.5){s.ft=0;s.fT.push(OIL.T[Math.floor(p*3)])}}
+    if(inZone(s,'fry')){const p=clamp((s.tau-P.SL/2-T_FRY[0])/(T_FRY[1]-T_FRY[0]),0,.999);if((s.ft=(s.ft||0)+dt)>.5){s.ft=0;s.fT.push(OIL.T[Math.floor(p*3)]);anmFry(s,Math.floor(p*3))}}
     for(const e of EQ)if(TOUT[e.id]!=null&&!s.rec[e.id]&&s.tau>=TOUT[e.id]){s.rec[e.id]=SIM.t;if(REC[e.id])REC[e.id](s)}
     const f=clamp((s.tau-TE)/P.SL,0,1);if(f>s.given){const g=s.chip*(f-s.given);s.given=f;const l=W.pool[W.pool.length-1];l&&l.s===s?l.g+=g:W.pool.push({s,g});if(f>=1){s.gone=true;s.rec.weigh=SIM.t;if(s.last)s.ord.fed=true}}}
   while(SIM.slugs.length&&SIM.slugs[0].gone)SIM.slugs.shift();
@@ -1438,7 +1455,7 @@ function stepOil(dt){ // 油温：加熱 - 放熱 - 水分蒸発の負荷。ゾ�
   const f=ST.fry,L=(T_FRY[1]-T_FRY[0])/3;OIL.load=[0,0,0];
   for(const s of SIM.slugs)for(let i=0;i<3;i++){const a=T_FRY[0]+i*L,ov=clamp(Math.min(s.tau,a+L)-Math.max(s.tau-P.SL,a),0,L)/L;OIL.load[i]+=ov*[2,1.2,.5][i]}
   for(let i=0;i<3;i++){const e=P.oilSet[i]-OIL.T[i],raw=.22*e+OIL.I[i];OIL.u[i]=clamp(raw,0,1);if(raw===OIL.u[i])OIL.I[i]+=e*.03*dt;
-    OIL.T[i]+=(6*OIL.u[i]-.012*(OIL.T[i]-25)-OIL.load[i])*dt+gauss()*.06*Math.sqrt(dt)}
+    OIL.T[i]+=(6*oilHeat(i)-.012*(OIL.T[i]-25)-OIL.load[i])*dt+gauss()*.06*Math.sqrt(dt)}
   if(f.s==='HEATUP'){if(OIL.T.every((t,i)=>Math.abs(t-P.oilSet[i])<4))setS('fry','IDLE')}else setS('fry',busy('fry')?'RUN':'IDLE');
   if(OIL.used>0){const d=Math.min(OIL.used,.03*dt);OIL.used-=d;OIL.level-=d*2.2}
   if(OIL.level<97)OIL.makeup=true;if(OIL.level>=100)OIL.makeup=false;
@@ -1457,7 +1474,7 @@ function stepWeigher(dt){const o=ST.weigh;o.t+=dt;
     have-=need;h.g=need;h.t=0;h.src=new Set();let q=need;while(q>1e-6&&W.pool.length&&W.pool[0].s.ord===W.ord){const p=W.pool[0],d=Math.min(q,p.g);p.g-=d;q-=d;h.src.add(p.s);if(p.g<1e-6)W.pool.shift()}}
   let c=null;const ready=ST.pack.s==='IDLE'&&!PK.bag&&!PK.change&&PK.r===W.ord.r&&cv.bag.room();
   if(ready&&(c=combo())){const src=new Set();W.last=[];W.heads.forEach((h,i)=>{if(c[0]>>i&1){W.last.push([i,h.g]);h.src.forEach(s=>src.add(s));h.g=0;h.t=0;h.src=null}});W.lastSum=c[1];W.lastT=SIM.t;W.hist.push(c[1]-W.ord.r.g);if(W.hist.length>60)W.hist.shift();
-    const spill=rnd()<P.pSpill?2.2+rnd()*5:0,b={id:'BG-'+pad(++SIM.nBag,6),ord:W.ord,r:W.ord.r,g:c[1]-spill,set:c[1],heads:W.last,src:[...src],t:SIM.t,s:0,metal:rnd()<P.pMetal};
+    const spill=rnd()<P.pSpill?2.2+rnd()*5:0,b={id:'BG-'+pad(++SIM.nBag,6),ord:W.ord,r:W.ord.r,g:c[1]-spill,set:c[1],heads:W.last,src:[...src],t:SIM.t,s:0,metal:rnd()<P.pMetal};anmWeigh(b);
     src.forEach(s=>s.bags++);PK.bag=b;SIM.bags.push(b);setS('pack','FILL');setS('weigh','DUMP');return}
   if(o.s==='DUMP'&&o.t<.25)return;
   if(W.ord.fed&&have<1e-3&&ready&&W.heads.every(h=>!h.g||h.t>.4)){setS('weigh','FLUSH');return}
@@ -1467,14 +1484,14 @@ function stepPacker(dt){const o=ST.pack;o.t+=dt;const b=PK.bag;
   if(o.s==='IDLE'){if(!b&&(PK.change||PK.film<1))setS('pack','CHANGE')}
   else if(o.s==='CHANGE'){if(o.t>=5){PK.change=false;PK.film=P.FILM;PK.nFilm++;PK.r=W.ord.r;setS('pack','IDLE')}}
   else if(o.s==='FILL'){PK.n2-=dt*.12;if(PK.n2<15)PK.n2=85;if(o.t>=.35){b.o2=clamp(1.2+gauss()*.25,.5,2.5);setS('pack','SEAL')}}
-  else if(o.s==='SEAL'){if(o.t>=.3){b.sT=clamp(165+gauss()*1.2,160,170);b.film='FL-'+pad(PK.nFilm,4);cv.bag.put(b);PK.bag=null;PK.film-=P.BAGL;setS('pack','FEED')}}
+  else if(o.s==='SEAL'){if(o.t>=.3){b.sT=clamp(165+gauss()*1.2,160,170);anmSeal(b);b.film='FL-'+pad(PK.nFilm,4);cv.bag.put(b);PK.bag=null;PK.film-=P.BAGL;setS('pack','FEED')}}
   else if(o.t>=.15)setS('pack','IDLE')}
 const dropFrom=(a,c)=>{const i=a.indexOf(c);if(i>=0)a.splice(i,1)};
 function stepInspect(dt){const o=ST.insp;o.t+=dt;let any=false;
   for(const b of cv.bag.q.slice()){if(b.s>S_MD-2&&b.s<S_RJ)any=true;
     if(b.s>=S_MD&&b.md==null)b.md=b.metal?'検出':'なし';
-    if(b.s>=S_WC&&!b.res){b.m=b.g+gauss()*.12;const why=[];if(b.metal)why.push('金属検出');if(b.m<b.r.g-P.limLo)why.push('質量不足');if(b.m>b.r.g+P.limHi)why.push('質量過大');
-      b.res={ok:!why.length,why,t:SIM.t};if(b.res.ok){SIM.okB++;b.ord.bagOk++}else{SIM.ngB++;b.ord.bagNg++;why.forEach(w=>SIM.why[w]=(SIM.why[w]||0)+1);events.push({k:'result',from:'insp',ok:false})}}
+    if(b.s>=S_WC&&!b.res){b.m=b.g+gauss()*.12;const why=[];if(b.metal)why.push('金属検出');if(b.m<b.r.g-P.limLo)why.push('質量不足');if(b.m>b.r.g+P.limHi)why.push('質量過大');anmCheck(b,why);
+      b.res={ok:!why.length,why,t:SIM.t};anmJudge(b,b.res);if(b.res.ok){SIM.okB++;b.ord.bagOk++}else{SIM.ngB++;b.ord.bagNg++;why.forEach(w=>SIM.why[w]=(SIM.why[w]||0)+1);events.push({k:'result',from:'insp',ok:false})}}
     if(b.res&&!b.res.ok&&b.s>=S_RJ){dropFrom(cv.bag.q,b);b.conv=null;SIM.bagBin.push(b);if(SIM.bagBin.length>6)dropFrom(SIM.bags,SIM.bagBin.shift());setS('insp','REJECT')}}
   if(o.s==='REJECT'&&o.t<.5)return;setS('insp',any?'MEAS':'IDLE')}
 function stepCase(dt){const o=ST.case;
@@ -1493,7 +1510,81 @@ function stepPallet(dt){const o=ST.pal;o.t+=dt;
   else if(PL.cases.length>=P.PAL||PL.cases.length&&cv.ok.ready()&&cv.ok.q[0].ord!==PL.cases[0].ord)setS('pal','CHANGE');
   else if(cv.ok.ready()){PL.job=cv.ok.take();setS('pal','PLACE')}
   if(cv.ng.ready()){const c=cv.ng.take();SIM.caseBin.push(c);if(SIM.caseBin.length>3)dropFrom(SIM.cases,SIM.caseBin.shift())}}
-function step(dt){SIM.t+=dt;stepOil(dt);stepHopper(dt);stepBulk(dt);stepWeigher(dt);stepPacker(dt);for(const k in cv)cv[k].step(dt);stepInspect(dt);stepCase(dt);stepPallet(dt)}
+function step(dt){SIM.t+=dt;stepAnom(dt);stepOil(dt);stepHopper(dt);stepBulk(dt);stepWeigher(dt);stepPacker(dt);for(const k in cv)cv[k].step(dt);stepInspect(dt);stepCase(dt);stepPallet(dt)}
+/* =====================================================================
+   3b. 異常系（3モデル共通部）
+   異常を仕込む → 実際の値が変わる → 監視値が限界を超えたら発報 → 区間と製品に記録 → 不良の原因をたどる
+   乱数は専用の系列を使い、異常がない時の計算結果を変えない
+   ===================================================================== */
+const ANM={rand:false,faults:[],rec:[],n:0,next:0,seed:90210};
+const arnd=()=>{ANM.seed=(ANM.seed*1664525+1013904223)>>>0;return ANM.seed/4294967296};
+const anmEq=f=>f.d.eq(f.tg);
+// 異常を仕込む。同じ設備の同じ異常が続いている間は受け付けない
+function inject(code,tg,src){const d=SCN[code];if(!d)return null;if(tg==null)tg=d.tg[0][0];if(ANM.faults.some(f=>f.code===code&&anmEq(f)===d.eq(tg)))return null;
+  const f={code,tg,src:src||'manual',d,st:'wait',t:0,bad:0,out:false,rec:null,tIn:SIM.t};ANM.faults.push(f);return f}
+/* 異常の記録（パスポートから参照する本体）。sec:異常区間 hit:区間を通った製品の数 ng:この異常に由来する不良 */
+const newRec=f=>({id:null,code:f.code,name:f.d.name,eq:anmEq(f),eqName:EQM[anmEq(f)].name,part:f.d.part(f.tg),src:f.src,item:f.d.item,unit:f.d.unit,lim:f.d.lim,peak:0,t0:SIM.t,tDet:null,tEnd:null,sec:[],hit:0,ng:[],note:'',d:f.d});
+function raise(f){const r=f.rec;if(!r||r.tDet!=null)return;r.tDet=SIM.t;r.id='AL-'+pad(++ANM.n,4);ANM.rec.unshift(r);if(ANM.rec.length>100)ANM.rec.pop()}
+const peak=(r,v)=>{if(Math.abs(v)>Math.abs(r.peak))r.peak=v};
+// 異常区間を延ばす。ロットが替わったら新しい区間にする（u:'m' 長さ / 'id' 製品番号）
+function secAt(r,u,key,a,b){let s=r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};r.sec.push(s)}else s.to=b;return s}
+// 製品・材料のパスポートへ「どの異常区間を通ったか」を書く
+function anmMark(o,r,sec,val,x){const a=o.anom=o.anom||[];let m=a.find(q=>q.al===r&&q.sec===sec);if(!m){m=Object.assign({al:r,sec,val,t:SIM.t},x);a.push(m);r.hit++}else if(Math.abs(val)>Math.abs(m.val))m.val=val;return m}
+// 番号順に流れる製品用。初めて印を付ける時だけ区間を延ばす
+function markId(r,o,key,val){const m=(o.anom||[]).find(q=>q.al===r);if(m){if(Math.abs(val)>Math.abs(m.val))m.val=val;return m}return anmMark(o,r,secAt(r,'id',key,o.id,o.id),val)}
+// 不良の理由ごとに原因を書く。list:[[不良名, 原因になった印の配列]]。印がなければ通常のばらつき
+function anmCause(o,res,list){res.cause=list.flatMap(([why,ms])=>ms.length?ms.map(m=>({why,al:m.al,sec:m.sec,m})):[{why,al:null}]);
+  for(const c of res.cause)if(c.al){const e=c.al.ng.find(n=>n.o===o);if(e){if(!e.why.includes(c.why))e.why.push(c.why)}else c.al.ng.push({id:o.id,why:[c.why],o})}}
+function anmEnd(f){const r=f.rec;if(r){if(r.tDet==null&&r.sec.length)raise(f);r.tEnd=SIM.t}ANM.faults.splice(ANM.faults.indexOf(f),1)}
+function stepAnom(dt){
+  if(ANM.rand&&(ANM.next-=dt)<=0){const c=Object.keys(SCN),k=c[Math.floor(arnd()*c.length)],t=SCN[k].tg;ANM.next=ANM_GAP[0]+arnd()*(ANM_GAP[1]-ANM_GAP[0]);if(ANM.faults.length<2)inject(k,t[Math.floor(arnd()*t.length)][0],'random')}
+  for(const f of ANM.faults.slice()){const d=f.d;
+    if(f.st==='wait'){if(!d.ready(f))continue;f.st='on';f.rec=newRec(f)}
+    const run=!d.run||d.run(f);
+    if(f.st==='on'&&run){f.t+=dt;d.on(f,dt);if(f.t>=d.dur||d.end&&d.end(f))f.st='rec'}
+    if(f.st==='rec')d.off(f,dt);
+    d.meas(f,dt,run);
+    if(f.out){f.bad+=dt;if(f.bad>=d.hold)raise(f)}else f.bad=0;
+    if(f.st==='rec'&&!f.out&&(!d.done||d.done(f)))anmEnd(f)}}
+const anmStop=f=>{if(f.st==='wait')ANM.faults.splice(ANM.faults.indexOf(f),1);else f.st='rec'}; // 復帰操作（仮）
+function anmRandom(on){ANM.rand=on;ANM.next=on?3+arnd()*5:0;if(!on)ANM.faults=ANM.faults.filter(f=>!(f.st==='wait'&&f.src==='random'))}
+const anmActive=id=>ANM.rec.filter(r=>r.tEnd==null&&(id==null||r.eq===id));
+const secText=s=>s.u==='m'?`${s.key} の ${s.from.toFixed(0)}〜${s.to.toFixed(0)} m`:s.from===s.to?s.from:`${s.from}〜${s.to}`;
+// 製品1つの来歴を、参照を含まない形で取り出す（3モデル共通の形式）
+function anmTrace(o){const r=o.result||o.res,al=a=>({alarm:a.id,code:a.code,name:a.name,eq:a.eq,eqName:a.eqName,part:a.part,tDetect:clock(a.tDet)}),se=s=>({unit:s.u,lot:s.key,from:s.from,to:s.to,text:secText(s)});
+  return{id:o.id,judged:!!r,ok:r?r.ok:null,passed:(o.anom||[]).map(m=>({...al(m.al),section:se(m.sec),value:m.val,valueUnit:m.al.unit})),causes:(r&&r.cause||[]).map(c=>c.al?{defect:c.why,...al(c.al),section:se(c.sec)}:{defect:c.why,alarm:null})}}
+/* ---- ポテトチップスラインの異常 ---- */
+const ANM_GAP=[25,55];
+const fOf=c=>ANM.faults.find(f=>f.code===c&&f.rec);
+const fryAt=s=>clamp((s.tau-P.SL/2-T_FRY[0])/(T_FRY[1]-T_FRY[0]),0,.999);   // 区画の中央がいるフライヤー内の位置
+const packing=()=>SIM.t-W.lastT<2;
+const OILW={L:'低下（加熱不足）',H:'上昇（過熱）'};
+const SCN={
+  OIL:{name:'油温逸脱',where:'フライヤー',tg:[1,2,3].flatMap(z=>['L','H'].map(m=>[z+m,`ゾーン${z} ${OILW[m]}`])),eq:()=>'fry',part:t=>`ゾーン${t[0]}`,item:'設定油温との差',unit:'℃',lim:'±4 ℃',fmt:v=>(v>0?'+':'')+v.toFixed(1).replace('-','−')+' ℃',hold:1,dur:24,
+    ready:()=>SIM.slugs.some(s=>s.tau>T_FRY[0]-8&&s.tau<T_FRY[0]+6),wait:'フライヤーに材料が来るのを待っています',hitU:'製造区画',ngU:'袋',cause:'加熱器の断線、または SSR の短絡（入りっぱなし）',act:'加熱を止めて加熱器と SSR を点検し、油温の回復を確認',effect:'揚げ上がりの水分が外れ、「水分過多」か「揚げすぎ」の袋が出ます。',hint:'フライから検査まで、画面の時間で40秒ほどかかります。',
+    on(f){OIL.fx={i:f.tg[0]-1,m:f.tg[1]}},off(){OIL.fx=null},
+    meas(f){const i=f.tg[0]-1,e=OIL.T[i]-P.oilSet[i];f.out=Math.abs(e)>4;if(!f.out)return;peak(f.rec,e);for(const s of SIM.slugs)if(inZone(s,'fry')&&Math.floor(fryAt(s)*3)===i)markId(f.rec,s,'製造区画',e)}},
+  WEIGH:{name:'計量異常',where:'組み合わせ計量器',tg:[4,1,2,3,5,6,7,8,9,10].map(n=>[n,`ヘッド ${n}`]),eq:()=>'weigh',part:t=>`ヘッド ${t}`,item:'ゼロ点のずれ',unit:'g',lim:'±1 g',fmt:v=>(v>0?'+':'')+v.toFixed(1)+' g',hold:1e9,dur:22,
+    ready:packing,wait:'計量の開始を待っています',hitU:'袋',ngU:'袋',cause:'ロードセルのゼロ点ずれ（ホッパーへの付着、配線の接触不良）',act:'該当ヘッドを清掃し、ゼロ点を取り直す',effect:'そのヘッドだけ実際より重く量るため、選ばれた袋の中身が足りなくなります。',hint:'計量から検査まで、画面の時間で数秒です。',
+    on(f){W.fx={i:f.tg-1,g:5.5}},off(){W.fx=null},meas(f){f.out=false}},
+  SEAL:{name:'シール不良',where:'縦ピロー包装機',tg:[['heater','シールヒータの出力低下']],eq:()=>'pack',part:()=>'横シールジョー',item:'シール温度の低下',unit:'℃',lim:'−7 ℃（158 ℃ 以上）',fmt:v=>v.toFixed(1).replace('-','−')+' ℃',hold:1,dur:16,
+    ready:packing,wait:'包装の開始を待っています',hitU:'袋',ngU:'袋',cause:'シールヒータの断線、熱電対の浮き',act:'ヒータと熱電対を点検し、試し封止で強度を確認',effect:'封止の温度が足りず、「シール不良」の袋が続けて出ます。',hint:'包装から検査まで、画面の時間で数秒です。',
+    on(f,dt){PK.dT=(PK.dT||0)+(-20-(PK.dT||0))*dt/4},off(f,dt){PK.dT*=1-dt/3;if(PK.dT>-.05)PK.dT=0},done:()=>!PK.dT,
+    meas(f){f.out=PK.dT<-7;peak(f.rec,PK.dT)}}};
+// 実際に入る加熱量。異常中のずれは約24 ℃で頭打ちにする（仮）
+function oilHeat(i){if(!OIL.fx||OIL.fx.i!==i)return OIL.u[i];const e=OIL.T[i]-P.oilSet[i],up=OIL.fx.m==='H';return Math.abs(e)>24&&up===e>0?(.012*(OIL.T[i]-25)+OIL.load[i])/6:up?1:OIL.u[i]*.1}
+function anmFry(s,z){const e=OIL.T[z]-P.oilSet[z];if((s.anom||[]).some(m=>m.al.tEnd==null))s.dOT=(s.dOT||0)+e} // 異常による油温のずれを別に積む
+// フライヤーを出る時に、異常の分を確定する。平均油温は区画の先頭が出た時点で締めるため、出口側（ゾーン3）の異常はここで足す
+function anmFryOut(s){let d=(s.dOT||0)/s.fT.length;if((s.anom||[]).some(m=>m.al.code==='OIL'&&m.al.part==='ゾーン3')){const a=(OIL.T[2]-P.oilSet[2])/3;d+=a;s.d.oT+=a;s.d.moist=clamp(s.d.moist-a*.12,.1,5);s.d.color=clamp(s.d.color-a*.5,50,75)}s.dOT0=d}
+function anmWeigh(b){const f=fOf('WEIGH');if(f&&W.fx&&b.heads.some(h=>h[0]===W.fx.i)){b.bias=W.fx.g;b.g-=b.bias;peak(f.rec,b.bias);markId(f.rec,b,'袋',b.bias);raise(f)}}
+function anmSeal(b){if(!PK.dT)return;b.sT+=PK.dT;const f=fOf('SEAL');if(f&&b.sT<P.limSeal)markId(f.rec,b,'袋',b.sT-165)}
+const moistNG=v=>v>P.limMoist[1]?1:v<P.limMoist[0]?-1:0,WM={1:'水分過多（揚げ不足）','-1':'水分不足（揚げすぎ）'};
+// 上流の記録（区画の水分・シール温度）が外れた袋も払い出す
+function anmCheck(b,why){for(const k of[1,-1])if(b.src.some(s=>moistNG(s.d.moist)===k))why.push(WM[k]);if(b.sT<P.limSeal)why.push('シール不良（温度不足）')}
+const bagAnom=b=>[...(b.anom||[]),...b.src.flatMap(s=>(s.anom||[]).map(m=>({...m,over:'経由した製造区画：'+s.id})))];
+function anmJudge(b,r){const own=k=>(b.anom||[]).filter(m=>m.al.code===k);
+  anmCause(b,r,r.why.map(w=>{if(w==='質量不足')return[w,b.bias&&b.m+b.bias>=b.r.g-P.limLo?own('WEIGH'):[]];if(w.startsWith('シール'))return[w,own('SEAL')];
+    const k=w===WM[1]?1:w===WM[-1]?-1:0;if(!k)return[w,[]];const ms=[];for(const s of b.src)if(moistNG(s.d.moist)===k&&s.dOT0&&!moistNG(s.d.moist+s.dOT0*.12))for(const m of s.anom||[])if(m.al.code==='OIL'&&!ms.some(q=>q.al===m.al))ms.push(m);return[w,ms]}))}
 // 初期状態：ラインに仕掛品がある「稼働途中」から始める（最初のケースが箱詰めに入るまで進める）
 for(let i=0;i<9000&&!CP.job;i++)step(.05);
 events.length=0;for(const k in TR)delete TR[k];
@@ -2003,20 +2094,21 @@ const tags=Array.from({length:24},()=>{const d=document.createElement('div');lab
 const mkEls=Array.from({length:24},()=>{const d=document.createElement('div');d.style.display='none';labels.append(d);return d});
 let VW=1,VH=1;
 function proj(p){V3.copy(p).project(camera);return{x:(V3.x+1)/2*VW,y:(1-V3.y)/2*VH,z:V3.z}}
+const anmLb=l=>l.type==='eq'&&anmActive(l.o.id).length>0;
 function drawLabels(){const boxes=[];const it=[];
   // 開いた盤に、奥の設備の名前が重ならないようにする
   let cr=null;if(sel&&sel.type==='cab'&&layer.cab){const c=cabs[sel.id],g=c.g.position,k=[-1,1].flatMap(s=>[.1,3.4].map(y=>proj(new THREE.Vector3(g.x+s*(c.CW/2+.1),y,g.z+.4))));cr=!k.every(q=>q.z<1)?[-1e4,-1e4,1e4,1e4]:[Math.min(...k.map(q=>q.x)),Math.min(...k.map(q=>q.y)),Math.max(...k.map(q=>q.x)),Math.max(...k.map(q=>q.y))]}
   for(const l of lbs){let show=l.type!=='cab'&&(l.type!=='pwr'||layer.elec);const isSel=!!sel&&sel.type===l.type&&(l.o?sel.id===l.o.id:l.type==='mes');
     const dist=camera.position.distanceTo(l.p);if(l.type==='cab')show=layer.cab&&dist<75&&!(sel&&sel.type==='cab');if(l.type==='util')show=dist<115&&layer.mono;
-    const q=proj(l.p);if(!show||q.z>1||q.x<-60||q.x>VW+60||q.y<-20||q.y>VH+20||cr&&q.x>cr[0]-50&&q.x<cr[2]+50&&q.y>cr[1]&&q.y<cr[3]+20){l.d.style.display='none';continue}it.push({l,q,isSel,pr:isSel?-1:dist+(l.type==='cab'||l.type==='util'?500:0)})}
+    const q=proj(l.p);if(!show||q.z>1||q.x<-60||q.x>VW+60||q.y<-20||q.y>VH+20||cr&&q.x>cr[0]-50&&q.x<cr[2]+50&&q.y>cr[1]&&q.y<cr[3]+20){l.d.style.display='none';continue}it.push({l,q,isSel,pr:isSel?-1:anmLb(l)?-.5:dist+(l.type==='cab'||l.type==='util'?500:0)})}
   it.sort((a,b)=>a.pr-b.pr);
   for(const {l,q,isSel} of it){const soft=layer.soft&&l.type==='eq',s=soft?eqState(l.o):null;const w=Math.max(l.name.length,s?s.jp.length:0)*12.5+18,h=soft?39:21;let ok=false;
     for(const up of l.type==='eq'?[0,24,48,72]:[0]){const y=q.y-up*(soft?1.7:1),r=[q.x-w/2,y-h,q.x+w/2,y];if(isSel||!boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])){boxes.push(r);q.y=y;ok=true;break}}
     if(!ok){l.d.style.display='none';continue}
-    l.d.style.display='';l.d.className='lb'+(l.type==='util'?' ut':'')+(isSel?' sel':'')+(s&&s.run?' run':'');const t=s?s.jp:'';if(l.i.textContent!==t)l.i.textContent=t;l.d.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}
+    l.d.style.display='';l.d.className='lb'+(anmLb(l)?' anm':'')+(l.type==='util'?' ut':'')+(isSel?' sel':'')+(s&&s.run?' run':'');const t=s?s.jp:'';if(l.i.textContent!==t)l.i.textContent=t;l.d.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}
   const mb=[];mkEls.forEach((d,i)=>{const m=marks[i],q=m&&proj(m.p);if(!m||q.z>1){d.style.display='none';return}const w=m.t.length*12.5+18,r=[q.x-w/2,q.y-21,q.x+w/2,q.y];if(mb.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1])){d.style.display='none';return}mb.push(r);d.style.display='';d.className='lb mk'+(m.main?' sel':'');if(d.textContent!==m.t)d.textContent=m.t;d.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`});
   const T=[];if(layer.mono&&sub.solid){for(const c of SIM.cases)if(c.res&&c.pal==null&&(c.conv||CP.job&&CP.job.c===c||PL.job===c))T.push([caseView.get(c),2.1,c.res.ok,(c.res.ok?'合格 ':'不合格 ')+c.n+'袋',0]);
-    for(const b of SIM.bags){const g=bagView.get(b);if(b.conv&&layer.info&&g&&camera.position.distanceTo(g.position)<60)T.push([g,1.3,b.res?b.res.ok:null,f1(b.m||b.g)+' g',1]);else if(b.conv&&b.res&&!b.res.ok)T.push([g,.9,false,b.res.why[0],0])}}
+    for(const b of SIM.bags){const g=bagView.get(b);if(b.conv&&layer.info&&g&&camera.position.distanceTo(g.position)<60)T.push([g,1.3,b.res?b.res.ok:null,f1(b.m||b.g)+' g',1]);else if(b.conv&&b.res&&!b.res.ok)T.push([g,.9,false,b.res.why[0]+anmTag(b.res),0])}}
   T.sort((a,b)=>a[4]-b[4]);
   tags.forEach((d,i)=>{const c=T[i];if(!c||!c[0]){d.style.display='none';return}const q=proj(O.position.copy(c[0].position).setY(c[0].position.y+c[1]));if(q.z>1){d.style.display='none';return}d.style.display='';d.className='tag '+(c[2]==null?'nu':c[2]?'ok':'ng')+(c[4]?' sm1':'');if(d.textContent!==c[3])d.textContent=c[3];d.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`})}
 
@@ -2054,7 +2146,7 @@ const EV={
  season:()=>[['現在の味',()=>SEA.r.name],['付着率（直近）',D('sea',2,'%')],['塩タンク',()=>f1(SEA.salt)+' kg'],['フレーバータンク',()=>f1(SEA.flav)+' kg']],
  weigh:()=>[['味／目標',()=>W.ord.r.name+'　'+W.ord.r.g+' g'],['直近の合計',()=>f1(W.lastSum,2)+' g'],['選んだヘッド',()=>W.last.map(x=>x[0]+1).join('・')||'―'],['入れすぎ量の平均',()=>f1(mean(W.hist),2)+' g'],['分散皿のたまり',()=>f1(W.pool.reduce((a,p)=>a+p.g,0),0)+' g']],
  pack:()=>[['包装した袋',()=>SIM.nBag],['フィルム残り',()=>f1(PK.film,0)+' m'],['フィルムロット',()=>'FL-'+pad(PK.nFilm,4)],['窒素タンク',()=>pct(PK.n2)]],
- insp:()=>[['良品袋／不良袋',()=>SIM.okB+' / '+SIM.ngB],['質量不足',()=>SIM.why['質量不足']||0],['質量過大',()=>SIM.why['質量過大']||0],['金属検出',()=>SIM.why['金属検出']||0]],
+ insp:()=>[['良品袋／不良袋',()=>SIM.okB+' / '+SIM.ngB],['質量不足',()=>SIM.why['質量不足']||0],['質量過大',()=>SIM.why['質量過大']||0],['金属検出',()=>SIM.why['金属検出']||0],['水分外れ（上流の記録）',()=>(SIM.why[WM[1]]||0)+(SIM.why[WM[-1]]||0)],['シール不良（上流の記録）',()=>SIM.why['シール不良（温度不足）']||0]],
  case:()=>[['並んだ袋',()=>CP.col.length+' / '+P.PER],['合格ケース／不合格',()=>SIM.okC+' / '+SIM.ngC],['直近のケース',()=>SIM.finished[0]?SIM.finished[0].id:'なし']],
  pal:()=>[['積んだケース',()=>PL.cases.length+' / '+P.PAL],['完了パレット',()=>SIM.pallets],['積付け中の味',()=>PL.cases[0]?PL.cases[0].r.name:'―']]};
 function fbs(e){const r=[],F=(t,i,role,io)=>r.push({t,i,role,io}),id=e.id,run=['bRunning',()=>TF(isRun(id))];
@@ -2410,7 +2502,7 @@ const need=(k,t,i)=>`<section${i?` id="${i}"`:''}><h3>${t}</h3><button class="bt
 const eqBtns=a=>`<div class="eqs">${a.map(id=>`<button data-go="eq:${id}">${EQM[id].name}</button>`).join('')}</div>`;
 const SN={PE:'光電／近接',TMP:'温度',LC:'ロードセル',LVL:'レベル・流量・圧力'};
 const wiring=e=>`<table class="kv"><tr><th>動力系（三相200V）</th><th style="text-align:right">駆動／容量</th></tr>${e.motors.map(m=>`<tr><td><i class="sw" style="background:${hex(COL.power)}"></i>${m[0]}</td><td>${DR[m[4]][2]}　${m[1]} kW</td></tr>`).join('')}<tr><th>信号系</th><th style="text-align:right">種別</th></tr>${e.sensors.map(s=>`<tr><td><i class="sw" style="background:${hex(COL[s[0]])}"></i>${s[1]}</td><td>${SN[s[0]]}</td></tr>`).join('')}</table>`;
-const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系はありません。非常停止、アラーム、詰まり、復帰は入れていません。</li><li>不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>制御盤の中身は、設備の現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱や短絡電流などの検討はしていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li><li>ST コードも同じデータから作った仮置きのプロトタイプ用コードです。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
+const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系は、油温逸脱・計量異常・シール不良の3種だけを仮の条件で再現しています。非常停止、詰まり、実際の復帰手順は入れていません。状態遷移図と ST コードには異常系の処理を入れていません。</li><li>異常に由来しない不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>制御盤の中身は、設備の現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱や短絡電流などの検討はしていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li><li>ST コードも同じデータから作った仮置きのプロトタイプ用コードです。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
 const bagBtn=b=>`<button data-bag="${b.id}">${b.id.slice(3)}　${f1(b.m||b.g)} g</button>`;
 let bagIdx=new Map(),slugIdx=new Map();
 const slugBtns=a=>`<div class="eqs">${a.map(s=>{slugIdx.set(s.id,s);return`<button data-slug="${s.id}">${s.id}</button>`}).join('')}</div>`;
@@ -2428,19 +2520,20 @@ function render(){binds=[];plots=[];bagIdx=new Map();slugIdx=new Map();let h='';
     <section id="sNow"><h3>現在値</h3>${kv([['状態',()=>eqState(e).jp],...EV[e.id]()])}`;
     if(e.id==='fry')h+=[0,1,2].map(i=>`<p class="cap" style="margin-top:8px">ゾーン${i+1} 油温の推移（点線：設定値）</p>`+plot((q,w,hh)=>lineplot(q,w,hh,OIL.hist[i],180,P.oilSet[i],null,'℃'))).join('');
     if(e.id==='weigh')h+=`<p class="cap" style="margin-top:8px">ヘッドごとの質量 g（黄色：直近に選んだ組）</p>`+plot(headplot);
-    h+='</section>';
+    h+='</section>'+anmEqHtml(e);
     if(layer.soft)h+=`<section id="sSoft"><h3>状態機械</h3>${smHtml(e)}<div class="log">${B(()=>(logs[e.id]||[]).join('\n'))}</div></section><section><h3>FB 構成と入出力の現在値</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
     else h+=need('soft','ソフトの内容（入出力の現在値・遷移履歴）','sSoft');
     h+=layer.elec?`<section id="sElec"><h3>電気的なもの</h3>${wiring(e)}</section>`:need('elec','電気的なもの（配線）','sElec')}
   else if(sel.type==='cab'){const e=EQM[sel.id];h=`<div class="ttl"><h2>${e.name} 制御盤</h2>${close}</div><p>型式・定格・点数は仮置きです。設備の現場機器から必要な盤内機器を設計しました。</p><div class="eqs"><button class="btn" data-fc="1">盤の正面へ</button><button class="btn" data-ff="1">現場機器まで見る</button><button class="btn" data-go="eq:${e.id}">設備の詳細へ</button></div>`;h+=layer.cab?cabHtml(e):need('cab','制御盤の中身')}
   else if(sel.type==='slug'){const s=sel.slug,d=s.d,v=(k,n,u)=>()=>d[k]!=null?f1(d[k],n)+' '+u:'―';h=`<div class="ttl"><h2>製造区画</h2>${close}</div><p>${s.id}　原料 ${P.RAW} kg を1区画として、ラインの中を追跡します。</p>
     <section><h3>ロットとレシピ</h3>${kv([['原料ロット',s.lot.id],['生産指示',s.ord.id],['味',s.r.name],['1袋の量',s.r.g+' g'],['原料の固形分',f1(s.lot.solid)+' %'],['原料の還元糖',f1(s.lot.sugar,2)+' %']])}</section>
-    <section><h3>工程の実績</h3>${kv([['皮むきロス',v('peel',1,'%')],['選別の除去率',v('rej',1,'%')],['スライス厚み',v('th',3,'mm')],['ブランチング温度',v('bT',1,'℃')],['残り水',v('wet',1,'%')],['平均油温',v('oT',1,'℃')],['水分',v('moist',2,'%')],['揚げ色 L 値',v('color',1,'')],['含油率',v('oil',1,'%')],['味付け付着率',v('sea',2,'%')],['仕上がり質量',()=>s.chip?f1(s.chip,0)+' g':'―'],['入った袋の数',()=>s.bags]])}</section>
+    <section><h3>工程の実績</h3>${kv([['皮むきロス',v('peel',1,'%')],['選別の除去率',v('rej',1,'%')],['スライス厚み',v('th',3,'mm')],['ブランチング温度',v('bT',1,'℃')],['残り水',v('wet',1,'%')],['平均油温',v('oT',1,'℃')],['水分',v('moist',2,'%')],['揚げ色 L 値',v('color',1,'')],['含油率',v('oil',1,'%')],['味付け付着率',v('sea',2,'%')],['仕上がり質量',()=>s.chip?f1(s.chip,0)+' g':'―'],['入った袋の数',()=>s.bags]])}</section>${anmPass(s)}
     <section><h3>通過履歴</h3>${kv(EQ.filter(e=>TOUT[e.id]!=null||e.id==='weigh').map(e=>[e.name,()=>s.rec[e.id]?clock(s.rec[e.id]):'―']))}</section>`}
-  else if(sel.type==='bag'){const b=sel.bag;h=`<div class="ttl"><h2>袋</h2>${close}</div><p>${b.id}　${b.r.name} ${b.r.g} g</p><section><h3>検査結果</h3>${b.res?verdict(b.res,b.res.why.join('、')):'検査前です。'}${kv([['検査質量（'+(b.r.g-P.limLo)+'〜'+(b.r.g+P.limHi)+' g）',()=>b.m?f1(b.m,2)+' g':'―'],['金属検出',()=>b.md||'―']])}</section>
+  else if(sel.type==='bag'){const b=sel.bag;h=`<div class="ttl"><h2>袋</h2>${close}</div><p>${b.id}　${b.r.name} ${b.r.g} g</p><section><h3>検査結果</h3>${b.res?verdict(b.res,b.res.why.join('、')):'検査前です。'}${kv([['検査質量（'+(b.r.g-P.limLo)+'〜'+(b.r.g+P.limHi)+' g）',()=>b.m?f1(b.m,2)+' g':'―'],['金属検出',()=>b.md||'―']])}</section>${anmPass(b,b.res,bagAnom(b))}
     <section><h3>計量・包装の実績</h3>${kv([['計量値',f1(b.set,2)+' g'],['使ったヘッド',b.heads.map(x=>(x[0]+1)+'（'+f1(x[1])+' g）').join('<br>')],['残存酸素',()=>b.o2?f1(b.o2,2)+' %':'―'],['シール温度',()=>b.sT?f1(b.sT)+' ℃':'―'],['フィルムロット',()=>b.film||'―'],['ケース',()=>b.cs?b.cs.id:'箱詰め前']])}</section><section><h3>中身の製造区画</h3>${slugBtns(b.src)}</section>`}
   else if(sel.type==='case'){const c=sel.cs;c.bags.forEach(b=>bagIdx.set(b.id,b));const src=[...new Set(c.bags.flatMap(b=>b.src))];h=`<div class="ttl"><h2>ケース</h2>${close}</div><p>${c.id}　${c.r.name} ${c.r.g} g × ${P.PER}袋</p><section><h3>検査結果</h3>${c.res?verdict(c.res,c.res.why)+kv([['入数',c.n+' / '+P.PER+' 袋'],['ケース質量',f1(c.m/1000,3)+' kg'],['判定時刻',clock(c.res.t)]]):'検査前です。'}</section>
-    <section><h3>ロット</h3>${kv([['生産指示',c.ord.id],['原料ロット',[...new Set(src.map(s=>s.lot.id))].join('、')],['フィルムロット',[...new Set(c.bags.map(b=>b.film))].join('、')]])}</section><section><h3>入っている袋</h3><div class="eqs">${c.bags.map(bagBtn).join('')}</div></section><section><h3>中身の製造区画</h3>${slugBtns(src)}</section>`}
+    <section><h3>ロット</h3>${kv([['生産指示',c.ord.id],['原料ロット',[...new Set(src.map(s=>s.lot.id))].join('、')],['フィルムロット',[...new Set(c.bags.map(b=>b.film))].join('、')]])}</section><section><h3>入っている袋</h3><div class="eqs">${c.bags.map(bagBtn).join('')}</div></section><section><h3>中身の製造区画</h3>${slugBtns(src)}</section>`+anmPass(c,null,c.bags.flatMap(b=>(b.anom||[]).map(m=>({...m,over:'該当：'+b.id}))).concat(src.flatMap(s=>(s.anom||[]).map(m=>({...m,over:'経由した製造区画：'+s.id})))))}
+  else if(sel.type==='alarm')h=anmHtml(sel.rec,close);
   else if(sel.type==='mes'){const a=SIM.orders.slice(-4).reverse();h=`<div class="ttl"><h2>上位システム（MES）</h2>${close}</div><p>味とグラム数を含む生産指示を各設備へ出し、計量と検査の実績を集めます。</p>${a.map(o=>`<section><h3>${o.id}　${o.r.name} ${o.r.g} g</h3>${kv([['計画',o.plan+' ケース'],['実績（合格）',()=>o.ok+' ケース'],['不合格',()=>o.ng+' ケース'],['良品袋／不良袋',()=>o.bagOk+' / '+o.bagNg],['原料投入',()=>o.rel+' / '+o.slugs+' 区画'],['進み',()=>o.rel<o.slugs?'投入中':o===W.ord||W.ord.n<o.n?'加工中':'包装まで完了']])}</section>`).join('')}
     <section><h3>検査実績の集計</h3>${kv([['良品袋',()=>SIM.okB],['不良袋',()=>SIM.ngB],['袋の良品率',()=>f1(SIM.okB/Math.max(1,SIM.okB+SIM.ngB)*100)+' %'],['合格ケース',()=>SIM.okC],['不合格ケース',()=>SIM.ngC]])}</section>${layer.info?'':need('info','情報の流れ')}`}
   panel.innerHTML=h;panel.scrollTop=0;bindSm();tickSm(performance.now());clearCab();const co=!!sel&&sel.type==='cab'&&layer.cab;orbit.minDistance=co?.9:4;if(co)showCab();refresh()}
@@ -2493,10 +2586,79 @@ let last=performance.now(),pt=0,frames=0;
 function frame(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;let ds=0;frames++;
   if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  shiftView(dt);orbit.update();sync(dt,ds);tickSm(now);renderer.render(scene,camera);drawLabels();
-  if(now-pt>200){pt=now;if(drawerOpen)refresh();hud()}requestAnimationFrame(frame)}
+  shiftView(dt);orbit.update();sync(dt,ds);anmFrame(now);tickSm(now);renderer.render(scene,camera);drawLabels();
+  if(now-pt>200){pt=now;if(drawerOpen)refresh();hud();anmTick()}requestAnimationFrame(frame)}
+const anmOpen=b=>select({type:'bag',bag:b});
+/* =====================================================================
+   8b. 異常系の画面（3モデル共通部）
+   ===================================================================== */
+const anmFmt=(r,v=r.peak)=>r.d.fmt(v),anmSt=r=>r.tEnd==null?'発報中':'復帰済み';
+const anmBtn=r=>`<button class="anm-id" data-al="${r.id}">${r.id}</button>`;
+const anmTag=r=>{const c=r&&(r.cause||[]).find(c=>c.al);return c?'：'+c.al.name:''};
+// 製品のパスポートに出す「不良の原因」と「通った異常区間」
+function anmPass(o,res,extra){const ms=extra||o.anom||[],cs=res&&res.cause||[];
+  return`<section class="anm-pass"><h3>異常と原因</h3>${cs.length?`<table class="kv anm-t"><tr><th>不良</th><th>由来（工程・区間・異常）</th></tr>${cs.map(c=>`<tr><td>${c.why}</td><td>${c.al?`<b>${c.al.eqName}</b>　${c.al.part}<br>${secText(c.sec)}<br>${c.al.name}（${anmFmt(c.al,c.m.val)}）${anmBtn(c.al)}`:'異常の記録なし（通常のばらつき・偶発）'}</td></tr>`).join('')}</table>`:''}
+  ${ms.length?`<p class="cap" style="margin-top:8px">通った異常区間（良否によらず記録）</p><table class="kv anm-t"><tr><th>異常</th><th>工程・区間・値</th></tr>${ms.map(m=>`<tr><td>${anmBtn(m.al)}<br>${m.al.name}</td><td>${m.al.eqName}　${m.al.part}<br>${secText(m.sec)}${m.over?`<br>${m.over}`:''}<br>${m.al.item} ${anmFmt(m.al,m.val)}</td></tr>`).join('')}</table>`:'<p>異常区間は通っていません。</p>'}</section>`}
+// 設備の詳細に出すアラーム欄
+const anmEqHtml=e=>`<section><h3>アラーム</h3><div class="log">${B(()=>ANM.rec.filter(r=>r.eq===e.id).slice(0,4).map(r=>`${r.id}　${clock(r.tDet)}　${r.name}　${r.part}　${anmFmt(r)}　${anmSt(r)}`).join('\n')||'この設備のアラームはありません。')}</div></section>`;
+// アラーム1件の詳細
+function anmHtml(r,close){const d=r.d;sel.asig=anmSig(r);return`<div class="ttl"><h2>${r.id}　${r.name}</h2>${close}</div><p>${r.eqName}　${r.part}</p><div class="eqs"><button class="btn" data-go="eq:${r.eq}">設備の詳細へ</button><button class="btn" data-alfly="${r.eq}">設備を3Dで見る</button></div>
+  <section style="margin-top:12px"><h3>検出の内容</h3>${kv([['状態',()=>anmSt(r)],['監視項目',r.item],['限界',r.lim],['最も外れた値',()=>anmFmt(r)],['異常の始まり',clock(r.t0)],['検出時刻',clock(r.tDet)],['復帰時刻',()=>r.tEnd==null?'―':clock(r.tEnd)],['発生のさせ方',r.src==='random'?'ランダム発生':'シナリオ選択']])}</section>
+  <section><h3>想定原因と処置（仮）</h3>${kv([['原因',d.cause],['処置',d.act],['製品への影響',d.effect]])}${r.note?`<p>${r.note}</p>`:''}</section>
+  <section><h3>異常区間</h3>${kv(r.sec.map((s,i)=>['区間 '+(i+1),()=>secText(s)]).concat([['区間を通った'+d.hitU,()=>r.hit]]))}</section>
+  <section><h3>この異常に由来する不良：${r.ng.length} ${d.ngU}</h3>${r.ng.length?`<div class="eqs">${r.ng.slice(-60).map(n=>`<button data-alp="${r.id}|${n.id}" title="${n.why.join('、')}">${n.id}</button>`).join('')}</div><p class="cap" style="margin-top:6px">押すと、その製品のパスポートを開きます。${r.ng.length>60?'直近の60件を表示しています。':''}</p>`:`<p>まだありません。${d.hint}</p>`}</section>`}
+const anmSig=r=>r.ng.length+'|'+r.sec.length+'|'+(r.tEnd!=null)+'|'+r.note;
+const anmGet=id=>ANM.rec.find(r=>r.id===id);
+function anmGoto(ev){const b=ev.target.closest('[data-al],[data-alp],[data-alfly]');if(!b)return;const q=b.dataset;
+  if(q.alfly)flyEq(q.alfly);
+  else if(q.al){const r=anmGet(q.al)||ANM_OLD(q.al);if(r)select({type:'alarm',rec:r})}
+  else{const[a,p]=q.alp.split('|'),r=anmGet(a)||(sel&&sel.rec),n=r&&r.ng.find(n=>n.id===p);if(n)anmOpen(n.o)}}
+// 一覧から消えた古い記録も、開いている製品のパスポートからはたどれる
+const ANM_OLD=id=>{if(!sel)return null;const o=sel.cell||sel.b||sel.bag||sel.slug,l=o?[...(o.anom||[]),...(o.src||[]).flatMap(s=>s.anom||[])]:sel.lot&&sel.lot.anom||[];const m=l.find(m=>m.al.id===id);return m?m.al:null};
+panel.addEventListener('click',anmGoto);
+// 操作パネルと発報中の帯
+const anmBox=document.createElement('div');anmBox.id='anm';view.append(anmBox);
+anmBox.innerHTML=`<div id="anmP" role="region" aria-label="異常シナリオとアラーム" hidden><div class="anm-h"><b>異常シナリオ</b><button class="btn" id="anmX" aria-label="異常シナリオを閉じる">✕</button></div>
+<div class="anm-f"><select id="anmS" aria-label="異常の種類">${Object.entries(SCN).map(([k,d])=>`<option value="${k}">${d.name}（${d.where}）</option>`).join('')}</select><select id="anmT" aria-label="発生箇所"></select><button id="anmGo">発生させる</button></div>
+<p id="anmD"></p><div class="anm-f"><button id="anmR" aria-pressed="false">ランダム発生：OFF</button><span class="cap">ON の間、${ANM_GAP[0]}〜${ANM_GAP[1]} 秒（画面の時間）ごとに発生</span></div>
+<div id="anmW" class="anm-w" aria-live="polite"></div><div class="anm-h2">アラーム一覧</div><div id="anmL"></div><p class="cap">異常の条件、限界値、影響の大きさは仮置きです。</p></div><div id="anmA" role="status"></div>`;
+const $a=id=>document.getElementById(id),anmB=$a('anmB');
+// パネルは設備を隠さないよう、レイヤー欄の下に置く。凡例を多く開いて高さが足りない時だけ、その右に出す
+const anmLy=document.getElementById('layers');
+function anmPlace(){const y=anmLy.offsetTop+anmLy.offsetHeight+8,side=!$a('anmP').hidden&&innerWidth>900&&view.clientHeight-38-y>=250;anmBox.classList.toggle('side',side);anmBox.style.top=side?y+'px':''}
+function anmShow(on){$a('anmP').hidden=!on;anmB.setAttribute('aria-expanded',on);anmTick()}
+anmB.onclick=()=>anmShow($a('anmP').hidden);$a('anmX').onclick=()=>{anmShow(false);anmB.focus()};
+const anmFill_=()=>{const d=SCN[$a('anmS').value];$a('anmT').innerHTML=d.tg.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('');$a('anmD').textContent=d.effect+' '+d.hint};
+$a('anmS').onchange=anmFill_;anmFill_();
+let anmMsg='';
+$a('anmGo').onclick=()=>{const s=$a('anmS').value,t=$a('anmT').value,f=inject(s,t,'manual');anmMsg=f?'':'同じ設備で同じ異常が続いています。復帰してから発生させてください。';if(f&&!playing)toggle();anmTick()};
+$a('anmR').onclick=()=>{anmRandom(!ANM.rand);const b=$a('anmR');b.setAttribute('aria-pressed',ANM.rand);b.textContent='ランダム発生：'+(ANM.rand?'ON':'OFF');if(ANM.rand&&!playing)toggle();anmTick()};
+// パネル内のキー操作を、レイヤー切替や再生のショートカットへ流さない
+anmBox.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$a('anmP').hidden){anmShow(false);anmB.focus()}}e.stopPropagation()});
+anmBox.addEventListener('click',ev=>{const s=ev.target.closest('[data-stop]');if(s){const f=ANM.faults.find(f=>f.rec&&f.rec.id===s.dataset.stop);if(f)anmStop(f);anmTick();return}
+  const b=ev.target.closest('[data-al]');if(!b)return;const r=anmGet(b.dataset.al);if(r){select({type:'alarm',rec:r});flyEq(r.eq)}});
+let anmK='',anmWk='',anmAk='';
+function anmTick(){anmPlace();const act=anmActive(),bn=$a('anmN');bn.textContent=act.length?act.length:'';anmB.classList.toggle('on',act.length>0);
+  const ak=act.map(r=>r.id).join();if(ak!==anmAk){anmAk=ak;$a('anmA').innerHTML=act.slice(0,3).map(r=>`<button data-al="${r.id}"><b>⚠ ${r.name}</b>　${r.eqName}　${r.part}　<span data-v="${r.id}"></span></button>`).join('')}
+  if(!$a('anmP').hidden){
+    const w=anmMsg||ANM.faults.filter(f=>!f.rec||f.rec.tDet==null).map(f=>`${f.d.name}（${EQM[anmEq(f)].name}）：${f.st==='wait'?f.d.wait:'発生。検出を待っています'}`).join(' ／ ');if(w!==anmWk){anmWk=w;$a('anmW').textContent=w}
+    const l=ANM.rec.slice(0,30),k=l.map(r=>r.id+(r.tEnd!=null)+ANM.faults.some(f=>f.rec===r&&f.st==='on')).join();
+    if(k!==anmK||!l.length){anmK=k;const h=l.length?l.map(r=>`<div class="anm-r${r.tEnd==null?' on':''}"><button data-al="${r.id}"><span class="anm-1"><b>${r.name}</b><i>${anmSt(r)}</i></span><span>${clock(r.tDet)}　${r.id}　${r.eqName}　${r.part}</span><span data-n="${r.id}"></span></button>${ANM.faults.some(f=>f.rec===r&&f.st==='on')?`<button class="btn" data-stop="${r.id}">復帰</button>`:''}</div>`).join(''):'<p class="cap">アラームはありません。</p>';if($a('anmL').innerHTML!==h)$a('anmL').innerHTML=h}
+    anmBox.querySelectorAll('[data-n]').forEach(s=>{const r=anmGet(s.dataset.n),t=`${r.item} ${anmFmt(r)}（限界 ${r.lim}）　由来の不良 ${r.ng.length} ${r.d.ngU}`;if(s.textContent!==t)s.textContent=t})}
+  anmBox.querySelectorAll('[data-v]').forEach(s=>{const r=anmGet(s.dataset.v),t=r?anmFmt(r):'';if(s.textContent!==t)s.textContent=t});
+  if(sel&&sel.type==='alarm'&&sel.asig!==anmSig(sel.rec)){const y=panel.scrollTop;render();panel.scrollTop=y}}
+$a('anmS').addEventListener('change',()=>{anmMsg='';anmTick()});$a('anmT').addEventListener('change',()=>{anmMsg='';anmTick()});
+/* 発生設備のハイライト：床の色、枠、上の警告灯。発報中だけ出す */
+const anmPad=new THREE.MeshStandardMaterial({color:0xE04848,emissive:0x8A1010,roughness:.7}),anmBar=new THREE.MeshBasicMaterial({color:0xD81E1E,transparent:true}),anmLamp=new THREE.MeshBasicMaterial({color:0xFF3B30}),anmCage={};
+function anmMake(e){const g=new THREE.Group(),b=new THREE.Box3().setFromObject(e.g).expandByScalar(.25);b.min.y=.12;const c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),t=.16,bar=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(unitBox,anmBar);m.position.set(x,y,z);m.scale.set(w,h,d);g.add(m)};
+  for(const i of[-.5,.5])for(const j of[-.5,.5]){bar(c.x,c.y+i*s.y,c.z+j*s.z,s.x,t,t);bar(c.x+i*s.x,c.y,c.z+j*s.z,t,s.y,t);bar(c.x+i*s.x,c.y+j*s.y,c.z,t,t,s.z)}
+  const l=new THREE.Mesh(new THREE.SphereGeometry(.55,18,12),anmLamp);l.position.set(b.max.x-.6,b.max.y+.6,b.max.z-.4);g.add(l);scene.add(g);return g}
+function anmFrame(now){const on=new Set(anmActive().map(r=>r.eq)),p=calm?1:.5+.5*Math.sin(now/170);anmBar.opacity=.45+.55*p;anmPad.emissiveIntensity=.3+.9*p;anmLamp.color.setHex(p>.5?0xFF3B30:0x7A1512);
+  for(const e of EQ){const a=on.has(e.id);if(a&&!anmCage[e.id])anmCage[e.id]=anmMake(e);if(anmCage[e.id])anmCage[e.id].visible=a;
+    if(a)e.pad.material=anmPad;else if(e.pad.material===anmPad)e.pad.material=sel&&sel.type==='eq'&&sel.id===e.id?M.padSel:M.pad}}
+const anmApi={ANM,SCN,inject,anmRandom,anmTrace,anmActive,anmStop,anmCage,anmPad,anmOpen,secText};
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.CHIP={SIM,P,EQ,EQM,ST,OIL,W,PK,CP,PL,cv,cabs,layer,sub,camera,orbit,bagView,caseView,slugTok,proj,flyView,flyEq,select,setLayer,step,setDrawer,SMD,NET,TR,SX,smOf,stLines,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
+window.CHIP={...anmApi,SIM,P,EQ,EQM,ST,OIL,W,PK,CP,PL,cv,cabs,layer,sub,camera,orbit,bagView,caseView,slugTok,proj,flyView,flyEq,select,setLayer,step,setDrawer,SMD,NET,TR,SX,smOf,stLines,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
 
 </script>
 </body>
