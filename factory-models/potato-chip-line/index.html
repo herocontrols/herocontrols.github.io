@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ポテチ工場モデル（ポテトチップスライン） — ファクトリーモデル — HEROCONTROLS</title>
+<meta name="description" content="ポテトチップスライン（洗浄〜スライス〜フライ〜味付け〜計量・包装〜検査〜ケース詰め）を、モノの流れ・制御盤の中身・電気・ソフト・情報の流れの5レイヤーで切り替えて見られる3D試作モデル。固体・液体・粉体の3つの流れも切り替えられます。">
+<link rel="canonical" href="https://herocontrols.jp/factory-models/potato-chip-line/">
+<meta property="og:title" content="ポテチ工場モデル — ファクトリーモデル — HEROCONTROLS">
+<meta property="og:description" content="ポテトチップスラインを5つのレイヤーで切り替えて見られる3D試作モデル。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/factory-models/potato-chip-line/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  .viewer-frame { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+  .viewer-frame iframe { display: block; width: 100%; height: 70vh; min-height: 420px; border: 0; }
+  .viewer-actions { margin-top: 12px; font-size: .92rem; }
+  .proto-note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 16px 20px; font-size: .92rem; line-height: 1.8; }
+  .flow-list { line-height: 2; font-size: .98rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">ファクトリーモデル</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/factory-models/">モデル一覧</a>
+      <a href="/">Ladder2MD</a>
+      <a href="/guide/">ガイド</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">Potato Chip Line</div>
+      <p class="hero-tagline">ポテチ工場</p>
+      <h1>ポテトチップスラインを、<br>5つのレイヤーで切り替えて見る。</h1>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="viewer-frame">
+        <iframe src="/factory-models/potato-chip-line/viewer.html" title="ポテチ工場 3Dモデルビューア" loading="lazy"></iframe>
+      </div>
+      <p class="viewer-actions">表示が重い・小さい場合は <a href="/factory-models/potato-chip-line/viewer.html">ビューアを全画面で開く</a> こともできます。ビューア内のボタンでレイヤーを切り替えます。固体（じゃがいも・チップス）／液体（フライ油）／粉体（フレーバー）の流れの切替と、味の切替（うすしお／コンソメ／のりしお）もビューア側で操作できます。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Process</div>
+        <h2>工程の並び</h2>
+      </div>
+      <p class="flow-list">原料投入 → 洗浄 → 皮むき → 選別 → スライス → 洗浄（でんぷん除去） → ブランチング → 脱水 → フライ → 脱油 → 味付け → 組み合わせ計量 → 包装（窒素充填） → 金属検出・重量検査 → ケース詰め → パレット積み</p>
+      <p>じゃがいもがチップスになり、袋詰めされてケースに入るまでを、一本のラインとしてつないだ構成です。このラインでは、固体（じゃがいも・チップス）・液体（フライ油の循環）・粉体（フレーバー）という、性質の違う3つの流れが合流します。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Layers</div>
+        <h2>見られるレイヤー</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>モノの流れ</h3>
+          <p>じゃがいもからチップス、袋詰め製品へと姿を変える流れと配置。固体／液体／粉体の切替もここで見られます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>制御盤の中身</h3>
+          <p>各工程を担当する盤と、その中身の構成。</p>
+        </div>
+        <div class="feat-item">
+          <h3>電気</h3>
+          <p>盤と装置をつなぐ動力・信号の配線。</p>
+        </div>
+        <div class="feat-item">
+          <h3>ソフト（FB＋状態）</h3>
+          <p>工程ごとのファンクションブロックと状態遷移の考え方。</p>
+        </div>
+        <div class="feat-item">
+          <h3>情報の流れ</h3>
+          <p>生産情報・検査結果がラインと上位のあいだを流れる経路。味の切替は生産指示として流れます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="proto-note">
+        <strong>このモデルについて</strong><br>
+        このページのモデルは、工場ラインの構成を検討するための試作（プロトタイプ）です。寸法・能力・台数などの数値は仮置きであり、実在する設備の仕様ではありません。
+      </div>
+      <p style="margin-top:20px"><a href="/factory-models/">← モデル一覧へ戻る</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="../../main.js" defer></script>
+</body>
+</html>
