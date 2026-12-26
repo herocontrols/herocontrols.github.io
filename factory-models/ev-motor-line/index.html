@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
+<title>モーター工場モデル（EV用モーター製造ライン） — ファクトリーモデル — HEROCONTROLS</title>
+<meta name="description" content="EV用モーター製造ライン（鉄心プレス・積層〜ヘアピン巻線〜ステーター電気検査〜シャフト加工・磁石挿入〜バランス修正〜着磁〜組立〜特性検査・NVH〜出荷）を、モノの流れ・制御盤の中身・電気・ソフト・情報の流れの5レイヤーで切り替えて見られる3D試作モデル。">
+<link rel="canonical" href="https://herocontrols.jp/factory-models/ev-motor-line/">
+<meta property="og:title" content="モーター工場モデル — ファクトリーモデル — HEROCONTROLS">
+<meta property="og:description" content="EV用モーター製造ラインを5つのレイヤーで切り替えて見られる3D試作モデル。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/factory-models/ev-motor-line/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  .viewer-frame { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+  .viewer-frame iframe { display: block; width: 100%; height: 84vh; min-height: 480px; border: 0; }
+  .wrap-wide { max-width: 1500px; width: 97vw; margin: 0 auto; padding: 0 8px; box-sizing: border-box; }
+  .viewer-actions { margin-top: 12px; font-size: .92rem; }
+  .proto-note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 16px 20px; font-size: .92rem; line-height: 1.8; }
+  .flow-list { line-height: 2; font-size: .98rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">ファクトリーモデル</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/factory-models/">モデル一覧</a>
+      <a href="/">Ladder2MD</a>
+      <a href="/guide/">ガイド</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">EV Motor Line</div>
+      <p class="hero-tagline">モーター工場</p>
+      <h1>ステーターとローターが合流してモーターになるまでを、<br>5つのレイヤーで切り替えて見る。</h1>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap-wide">
+      <div class="viewer-frame">
+        <iframe src="/factory-models/ev-motor-line/viewer.html" title="モーター工場 3Dモデルビューア" loading="lazy"></iframe>
+      </div>
+      <p class="viewer-actions">表示が重い・小さい場合は <a href="/factory-models/ev-motor-line/viewer.html">ビューアを全画面で開く</a> こともできます。ビューア内のボタンでレイヤーを切り替えます。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Process</div>
+        <h2>工程の並び</h2>
+      </div>
+      <p class="flow-list">鉄心プレス・積層 → 絶縁紙挿入 → ヘアピン成形・挿入 → 端部の拡げ・ひねり → 端部レーザー溶接・結線 → 端部の粉体絶縁 → 樹脂含浸・硬化 → ステーター電気検査 → ハウジング焼きばめ → ローター挿入・締結 → 冷却水路の気密検査 → 特性検査・NVH → 外観・刻印 → 出荷移載</p>
+      <p>ステーターライン（鉄心プレスから電気検査まで）とローターライン（シャフト加工 → 磁石挿入・樹脂固定 → 焼きばめ → バランス修正 → 着磁・磁束検査）の2系統が、組立・検査ラインで合流します。巻線はヘアピン巻線です。磁石は未着磁のまま入れて固定し、ローターに組んでから着磁します。バランス修正は独立した設備で全数行い、NVH（振動・騒音）は特性検査の試験台の中で測ります。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Layers</div>
+        <h2>見られるレイヤー</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>モノの流れ</h3>
+          <p>ステーターとローターの2系統が合流してモーターになる流れと配置。</p>
+        </div>
+        <div class="feat-item">
+          <h3>制御盤の中身</h3>
+          <p>各工程を担当する盤と、その中身の構成。</p>
+        </div>
+        <div class="feat-item">
+          <h3>電気</h3>
+          <p>盤と装置をつなぐ動力・信号の配線。</p>
+        </div>
+        <div class="feat-item">
+          <h3>ソフト（FB＋状態）</h3>
+          <p>工程ごとのファンクションブロックと状態遷移の考え方。</p>
+        </div>
+        <div class="feat-item">
+          <h3>情報の流れ</h3>
+          <p>検査結果がラインと上位のあいだを流れる経路。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="proto-note">
+        <strong>このモデルについて</strong><br>
+        このページのモデルは、工場ラインの構成を検討するための試作（プロトタイプ）です。寸法・能力・台数などの数値は仮置きであり、実在する設備の仕様ではありません。
+      </div>
+      <p style="margin-top:20px"><a href="/factory-models/">← モデル一覧へ戻る</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="../../main.js" defer></script>
+</body>
+</html>
