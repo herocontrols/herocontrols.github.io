@@ -1543,7 +1543,7 @@ const isWebK=e=>e.line==='C'||e.line==='A';
 const PD={};for(const e of EQ){e.cx=e.x+(e.id==='pack'?-1:0);PD[e.id]=designPanel(e)}
 
 /* =====================================================================
-   3. シミュレーション（描画から独立。step(dt) で進む）
+   3. シミュレーション（描画から独立。step(ds) で進める。中では tick を固定周期で呼ぶ）
    ===================================================================== */
 const LS={STOP:'停止',READY:'運転準備',TENSION:'張力確立',ACCEL:'加速',RUN:'定常運転',DECEL:'減速',CHANGE:'ロール交換',HOLD:'下流満杯待ち'};
 const LSC={STOP:'起動指令',READY:'全軸サーボON',TENSION:'張力が設定値に到達',ACCEL:'速度が設定値に到達',RUN:'原反残量が下限',DECEL:'速度ゼロ',CHANGE:'継ぎ完了',HOLD:'電極ロール置場に空き'};
@@ -1644,9 +1644,21 @@ const stn={
   insp:new Station('insp',cv.fi,c=>c.result.ok?cv.ok:cv.ng,P.INSP,1,judge),
   pack:new Station('pack',cv.ok,()=>null,P.PACK,1,c=>{if(SIM.pallet.length>=24){SIM.pallet.forEach(drop);SIM.pallet=[];SIM.pallets++}c.pal=SIM.pallet.length;SIM.pallet.push(c)})
 };
-function step(dt){SIM.t+=dt;stepAnom(dt);LC.step(dt);LA.step(dt);if(!MOT.hold.S)stepStack(dt);for(const k in cv)cv[k].step(dt);for(const k in stn)if(!MOT.hold[k])stn[k].step(dt);else if(k==='form')heldForm(dt);
+function tick(dt){SIM.t+=dt;stepAnom(dt);LC.step(dt);LA.step(dt);if(!MOT.hold.S)stepStack(dt);for(const k in cv)cv[k].step(dt);for(const k in stn)if(!MOT.hold[k])stn[k].step(dt);else if(k==='form')heldForm(dt);
   const n=cv.ng.take();if(n){SIM.bin.push(n);if(SIM.bin.length>6)drop(SIM.bin.shift())}
   SIM.bin.forEach((c,i)=>c.binI=i);stepMotion(dt)}
+/* 計算は必ず DT 秒ずつ進める。状態の切替と乱数を引く回数が刻みで変わるため、画面の速さや倍率を計算に持ち込まない。
+   DT に満たない端数は acc に残し、次の呼出しへ繰り越す */
+const DT=.05;let acc=0;
+function step(ds){if(ds>0)acc+=ds;while(acc>=DT-1e-9){acc=Math.max(0,acc-DT);tick(DT)}}
+// 描画用：端数 acc の分だけ時計・搬送・可動部の位置を先へ進めて f を呼び、終わったら元の値に戻す（計算結果には影響しない）
+function peekAhead(f){const sv=[],set=(o,k,v)=>{sv.push([o,k,o[k]]);o[k]=v},dp=acc*P.TC;set(SIM,'t',SIM.t+acc);
+  for(const L of[LC,LA]){const d=L.v/60*dp;if(!d)continue;set(L,'dist',L.dist+d);set(L,'rem',Math.max(0,L.rem-d));set(L.lot,'m',Math.min(P.ROLL,L.lot.m+d));for(const g of L.segs)set(g,'x',g.x+d)}
+  const c=stack.cell;if(c&&!MOT.hold.S&&stack.state==='PROC'&&stack.tt<P.STACK){const h=Math.min(acc,P.STACK-stack.tt),m=P.CELL_M*h/P.STACK;set(LC,'sup',LC.sup-m);set(LA,'sup',LA.sup-m);set(SIM.sep,'m',SIM.sep.m-m*1.2);set(stack,'dist',stack.dist+m);set(c,'grow',(stack.tt+h)/P.STACK)}
+  for(const k in cv){for(const o of cv[k].cells)set(o,'s',o.s);cv[k].step(acc)}
+  for(const a of MOT.ax){let x=a.pos;if(a.k==='cam')x=a.f(MOT.sx+MOT.sv*dp);else if(a.mv)x=a.mv.x0+profAt(a.mv.p,Math.min(a.mv.t+dp,a.mv.p.T))[0];
+    else if(a.stp!=null){const d=Math.min(Math.abs(a.v),a.stp*dp);x+=a.v*dp-Math.sign(a.v)*d*dp/2}else if(!a.po)x+=a.v*dp;set(a,'pos',x)}
+  try{f()}finally{while(sv.length){const[o,k,v]=sv.pop();o[k]=v}}}
 /* =====================================================================
    3b. 異常系（3モデル共通部）
    異常を仕込む → 実際の値が変わる → 監視値が限界を超えたら発報 → 区間と製品に記録 → 不良の原因をたどる
@@ -1663,7 +1675,10 @@ const newRec=f=>({id:null,code:f.code,name:f.d.name,eq:anmEq(f),eqName:EQM[anmEq
 function raise(f){const r=f.rec;if(!r||r.tDet!=null)return;r.tDet=SIM.t;if(r.hid)return;r.id='AL-'+pad(++ANM.n,4);ANM.rec.unshift(r);if(ANM.rec.length>100)ANM.rec.pop()}
 const peak=(r,v)=>{if(Math.abs(v)>Math.abs(r.peak))r.peak=v};
 // 異常区間を延ばす。ロットが替わったら新しい区間にする（u:'m' 長さ / 'id' 製品番号）
-function secAt(r,u,key,a,b){let s=r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};r.sec.push(s)}else s.to=b;return s}
+// 製品番号は、影響を受けた物だけを対象の種類（key）ごとに ids へ並べる。番号は飛ぶことがあるため、from〜to を影響範囲とみなさない
+function secAt(r,u,key,a,b){let s=u==='id'?r.sec.find(q=>q.u===u&&q.key===key):r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};if(u==='id')s.ids=[];r.sec.push(s)}else s.to=b;if(s.ids&&!s.ids.includes(b))s.ids.push(b);return s}
+// 番号が続く所だけを「〜」でまとめ、飛ぶ所は「、」で区切る
+const idRuns=ids=>{const o=[];let p=null;for(const id of ids){const m=id.match(/^(.*?)(\d+)$/);if(p&&m[1]===p[1]&&+m[2]===+p[2]+1)o[o.length-1][1]=id;else o.push([id,id]);p=m}return o.map(([a,b])=>a===b?a:a+'〜'+b).join('、')};
 // 製品・材料のパスポートへ「どの異常区間を通ったか」を書く
 function anmMark(o,r,sec,val,x){const a=o.anom=o.anom||[];let m=a.find(q=>q.al===r&&q.sec===sec);if(!m){m=Object.assign({al:r,sec,val,t:SIM.t},x);a.push(m);r.hit++}else if(Math.abs(val)>Math.abs(m.val))m.val=val;return m}
 // 番号順に流れる製品用。初めて印を付ける時だけ区間を延ばす
@@ -1685,9 +1700,9 @@ function stepAnom(dt){
 const anmStop=f=>{if(f.st==='wait')ANM.faults.splice(ANM.faults.indexOf(f),1);else f.st='rec'}; // 復帰操作（仮）
 function anmRandom(on){ANM.rand=on;ANM.next=on?3+arnd()*5:0;if(!on)ANM.faults=ANM.faults.filter(f=>!(f.st==='wait'&&f.src==='random'))}
 const anmActive=id=>ANM.rec.filter(r=>r.tEnd==null&&(id==null||r.eq===id));
-const secText=s=>s.u==='m'?`${s.key} の ${s.from.toFixed(0)}〜${s.to.toFixed(0)} m`:s.from===s.to?s.from:`${s.from}〜${s.to}`;
+const secText=s=>s.u==='m'?`${s.key} の ${s.from.toFixed(0)}〜${s.to.toFixed(0)} m`:idRuns(s.ids);
 // 製品1つの来歴を、参照を含まない形で取り出す（3モデル共通の形式）
-function anmTrace(o){const r=o.result||o.res,al=a=>({alarm:a.id,code:a.code,name:a.name,eq:a.eq,eqName:a.eqName,part:a.part,tDetect:clock(a.tDet)}),se=s=>({unit:s.u,lot:s.key,from:s.from,to:s.to,text:secText(s)});
+function anmTrace(o){const r=o.result||o.res,al=a=>({alarm:a.id,code:a.code,name:a.name,eq:a.eq,eqName:a.eqName,part:a.part,tDetect:clock(a.tDet)}),se=s=>({unit:s.u,lot:s.key,from:s.from,to:s.to,ids:s.ids?[...s.ids]:null,text:secText(s)});
   return{id:o.id,judged:!!r,ok:r?r.ok:null,passed:(o.anom||[]).map(m=>({...al(m.al),section:se(m.sec),value:m.val,valueUnit:m.al.unit})),causes:(r&&r.cause||[]).map(c=>c.al?{defect:c.why,...al(c.al),section:se(c.sec)}:{defect:c.why,alarm:null})}}
 /* ---- 電池ラインの異常 ---- */
 const ANM_GAP=[20,45];
@@ -1772,7 +1787,8 @@ class McAxis{constructor(e,i,o){Object.assign(this,{e,i,id:e.id+'.'+i,tag:PD[e.i
     this.start('fbStop',{Deceleration:this.k==='mast'?this.vset/(MOT.hold[this.g]?5:15):A,Jerk:0},'Stopping');this.mv=null;if(isPos(this))this.stp=A}
   // 停止が終わり、Execute を下ろした時に Standstill へ戻る
   unstop(){const f=this.fb.fbStop;if(this.st==='Stopping'&&f.out.Done){f.off();this.cur=null;this.set('Standstill','MC_Stop.Execute = FALSE')}}
-  rec(){const i=this.hi_*3;this.h[i]=this.pos;this.h[i+1]=this.v;this.h[i+2]=this.a;this.hi_=(this.hi_+1)%MHN;if(this.hn<MHN)this.hn++}
+  // グラフ用の記録。計算の周期より細かい間隔で残すため、1周期前の値 p,v,a との間を u（0〜1）で補間する
+  rec(u,p,v,a){const i=this.hi_*3;this.h[i]=p+(this.pos-p)*u;this.h[i+1]=v+(this.v-v)*u;this.h[i+2]=a+(this.a-a)*u;this.hi_=(this.hi_+1)%MHN;if(this.hn<MHN)this.hn++}
   timers(dt){if(this.tw>0&&(this.tw-=dt)<=0){this.fb.fbPower.out.Status=true;if(this.st==='Disabled')this.set('Standstill','MC_Power.Status = TRUE')}
     for(const f of this.fl)if(f.rel>0&&(f.rel-=dt)<=0)f.off();
     if(this.k==='wind'&&this.st==='Stopping'&&Math.abs(this.v)<1e-6)this.fb.fbStop.out.Done=true;
@@ -1840,8 +1856,8 @@ function mcCmd(dt){
 function stepMotion(dt){const dp=dt*P.TC;mcCmd(dt);mcHold(dt);
   {const k=1-Math.exp(-dt/.08),x0=MOT.sx;MOT.s1+=(stack.dist-MOT.s1)*k;MOT.sx+=(MOT.s1-MOT.sx)*k;MOT.sv=(MOT.sx-x0)/dp}
   for(const a of MOT.run){a.timers(dt);
-    if(a.po){const n=a.mv||a.stp!=null||a.q.length?Math.ceil(dt/.025):1,h=dt/n;for(let i=0;i<n;i++){if(n>1||a.mv||a.stp!=null||a.q.length)a.posStep(h,!!MOT.hold[a.g]);a.hs+=h;while(a.hs>=a.si){a.hs-=a.si;a.rec()}}continue}
-    const v0=a.v,p0=a.pos;
+    if(a.po){const n=a.mv||a.stp!=null||a.q.length?Math.ceil(dt/.025):1,h=dt/n;for(let i=0;i<n;i++){const p0=a.pos,v0=a.v,a0=a.a;if(n>1||a.mv||a.stp!=null||a.q.length)a.posStep(h,!!MOT.hold[a.g]);a.hs+=h;while(a.hs>=a.si){a.hs-=a.si;a.rec(1-a.hs/h,p0,v0,a0)}}continue}
+    const v0=a.v,p0=a.pos,a0=a.a;
     if(a.k==='mast')a.v=deg(a.L.v,a.D);
     else if(a.k==='feed')a.v=MOT.sv/(Math.PI*a.D)*360;
     else if(a.k==='cam'){a.pos=a.f(MOT.sx);a.v=a.v0?(a.pos-p0)/dp:0;a.v0=1}
@@ -1850,7 +1866,7 @@ function stepMotion(dt){const dp=dt*P.TC;mcCmd(dt);mcHold(dt);
       if(a.fb.fbGear.on)a.fb.fbGear.in[a.k==='gear'?'RatioNumerator':'GearRatio']=a.ratio;
       a.v=a.m.v*a.ratio}
     if(a.k!=='cam')a.pos+=a.v*dp;a.a+=((a.v-v0)/dp-a.a)*Math.min(1,dt/(a.k==='cam'?.03:.1));if(Math.abs(a.a)<1e-6)a.a=0;
-    a.hs+=dt;while(a.hs>=a.si){a.hs-=a.si;a.rec()}}}
+    a.hs+=dt;while(a.hs>=a.si){a.hs-=a.si;a.rec(1-a.hs/dt,p0,v0,a0)}}}
 /* ---- 軸エラーと電源断の模擬。同じ設備群を止め、復帰操作で再開する ---- */
 const MERR=0x4550; // 位置の追従誤差が監視値を超えた（TwinCAT NC のエラー番号）
 function mcFault(a,kind){if(MOT.hold[a.g])return false;const h=MOT.hold[a.g]={a,kind,ph:'stop',t:0,req:false};
@@ -2896,9 +2912,9 @@ function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;re
 new ResizeObserver(resize).observe(view);resize();
 let last=performance.now(),pt=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;let ds=0;
-  if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
+  if(playing){ds=dt*speed;step(ds)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  wkFov(dt);moveOffset(dt);if(WK.on)wkFrame(dt,now);else orbit.update();sync(dt,ds);anmFrame(now);smFollow();motFollow(now);renderer.render(scene,camera);drawLabels();
+  wkFov(dt);moveOffset(dt);if(WK.on)wkFrame(dt,now);else orbit.update();peekAhead(()=>sync(dt,ds));anmFrame(now);smFollow();motFollow(now);renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;refresh();hud();anmTick()}requestAnimationFrame(frame)}
 const anmOpen=c=>select({type:'cell',cell:c});
 /* =====================================================================
@@ -3157,7 +3173,7 @@ qBox.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)ret
   else if(k==='hint'){if(QST.hint<4){QST.hint++;QST.n++;qStat()}}else if(b.dataset.al)anmGoto(ev)});
 setInterval(()=>{qPlace();if(qOn())qStat()},250);qDraw();
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.RTOR={MOT,MED,MST,mcFault,mcReset,mSt,...anmApi,QST,qStart,qPrepare,qFit,qReveal,WK,wkSet,wkHit,wkFree,wkClear,wkGrid,wkAct,wkGoEq,wkGoCab,cellView,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step}; // 検討・デバッグ用
+window.RTOR={MOT,MED,MST,mcFault,mcReset,mSt,...anmApi,QST,qStart,qPrepare,qFit,qReveal,WK,wkSet,wkHit,wkFree,wkClear,wkGrid,wkAct,wkGoEq,wkGoCab,cellView,PD,cabs,related,pickCab,extG,renderer,proj,cabX,cabY,cabZ,layer,cabState:()=>({cabOn,csel,rel,sel,drawerOpen}),stCode,fbs,fbDef,FBD,SMC,FBT,trans,smModel,classModel,eqState,setDrawer,SIM,P,LINES,EQ,stn,camera,orbit,select,setLayer,step,get acc(){return acc},DT,peekAhead}; // 検討・デバッグ用
 
 </script>
 </body>
