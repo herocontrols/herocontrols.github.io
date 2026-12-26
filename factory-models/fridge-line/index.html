@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
+<title>冷蔵庫工場モデル（冷蔵庫製造ライン） — ファクトリーモデル — HEROCONTROLS</title>
+<meta name="description" content="冷蔵庫製造ライン（鋼板の切断・プレス・曲げ〜溶接ロボットによる箱組立〜真空成形〜発泡〜冷凍回路組立〜冷媒充填〜検査・梱包）を、モノの流れ・制御盤の中身・電気・ソフト・情報の流れの5レイヤーで切り替えて見られる3D試作モデル。">
+<link rel="canonical" href="https://herocontrols.jp/factory-models/fridge-line/">
+<meta property="og:title" content="冷蔵庫工場モデル — ファクトリーモデル — HEROCONTROLS">
+<meta property="og:description" content="冷蔵庫製造ラインを5つのレイヤーで切り替えて見られる3D試作モデル。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/factory-models/fridge-line/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  .viewer-frame { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+  .viewer-frame iframe { display: block; width: 100%; height: 84vh; min-height: 480px; border: 0; }
+  .wrap-wide { max-width: 1500px; width: 97vw; margin: 0 auto; padding: 0 8px; box-sizing: border-box; }
+  .viewer-actions { margin-top: 12px; font-size: .92rem; }
+  .proto-note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 16px 20px; font-size: .92rem; line-height: 1.8; }
+  .flow-list { line-height: 2; font-size: .98rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">ファクトリーモデル</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/factory-models/">モデル一覧</a>
+      <a href="/">Ladder2MD</a>
+      <a href="/guide/">ガイド</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">Refrigerator Line</div>
+      <p class="hero-tagline">冷蔵庫工場</p>
+      <h1>平らな鋼板が冷蔵庫になるまでを、<br>5つのレイヤーで切り替えて見る。</h1>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap-wide">
+      <div class="viewer-frame">
+        <iframe src="/factory-models/fridge-line/viewer.html" title="冷蔵庫工場 3Dモデルビューア" loading="lazy"></iframe>
+      </div>
+      <p class="viewer-actions">表示が重い・小さい場合は <a href="/factory-models/fridge-line/viewer.html">ビューアを全画面で開く</a> こともできます。ビューア内のボタンでレイヤーを切り替えます。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Process</div>
+        <h2>工程の並び</h2>
+      </div>
+      <p class="flow-list">鋼板 → 切断 → プレス絞り → ベンダー曲げ → 溶接ロボット（箱組立） → 内箱の真空成形 → 発泡 → 冷凍回路組立（圧縮機・ろう付け） → 冷媒充填 → ドア組立・取付 → 検査 → 梱包 → パレット積み</p>
+      <p>平らな鋼板が、切って・絞って・曲げて・溶接されて箱になり、断熱材が発泡され、冷凍回路が組み込まれて、冷蔵庫として完成するまでを一本のラインとしてつないだ構成です。工程間の搬送には AGV を使います。金属加工（プレス・ベンダー・溶接ロボット）が主役のラインです。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Layers</div>
+        <h2>見られるレイヤー</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>モノの流れ</h3>
+          <p>鋼板から外箱・内箱、完成品へと姿を変える流れと配置。AGV の搬送経路もここで見られます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>制御盤の中身</h3>
+          <p>各工程を担当する盤と、その中身の構成。</p>
+        </div>
+        <div class="feat-item">
+          <h3>電気</h3>
+          <p>盤と装置をつなぐ動力・信号の配線。</p>
+        </div>
+        <div class="feat-item">
+          <h3>ソフト（FB＋状態）</h3>
+          <p>工程ごとのファンクションブロックと状態遷移の考え方。</p>
+        </div>
+        <div class="feat-item">
+          <h3>情報の流れ</h3>
+          <p>生産情報・検査結果がラインと上位のあいだを流れる経路。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="proto-note">
+        <strong>このモデルについて</strong><br>
+        このページのモデルは、工場ラインの構成を検討するための試作（プロトタイプ）です。寸法・能力・台数などの数値は仮置きであり、実在する設備の仕様ではありません。
+      </div>
+      <p style="margin-top:20px"><a href="/factory-models/">← モデル一覧へ戻る</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="../../main.js" defer></script>
+</body>
+</html>
