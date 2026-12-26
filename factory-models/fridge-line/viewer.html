@@ -1517,8 +1517,17 @@ function stepAGV(dt){for(const k in AGV){const a=AGV[k];a.t+=dt;if(a.st==='GO'&&
 const agvS=a=>a.st==='GO'?Math.min(1,a.t/a.dur)*a.cv.len:a.st==='BACK'?(1-Math.min(1,a.t/a.dur))*a.cv.len:a.st==='ARR'?a.cv.len:0;
 // 下流から順に進める
 const ORDER=['ship','pack','test','vac','dfit','assy','cyc','foam','boxa','ubend','pipe','roll','press','coil','ltrim','lform','dgask','dfoam'];
-function step(dt){SIM.t+=dt;CO.next-=dt;stepAnom(dt);stepHeat(dt);for(const id of ORDER)MUL[id]?stepMul(id,dt):stepOne(id,dt);for(const k in LK)if(LK[k].cv)LK[k].cv.step(dt);cvNG.step(dt);stepAGV(dt);
+function tick(dt){SIM.t+=dt;CO.next-=dt;stepAnom(dt);stepHeat(dt);for(const id of ORDER)MUL[id]?stepMul(id,dt):stepOne(id,dt);for(const k in LK)if(LK[k].cv)LK[k].cv.step(dt);cvNG.step(dt);stepAGV(dt);
   if(cvNG.ready()){const u=cvNG.take();SIM.ngBin.push(u);u.at={k:'ng'};if(SIM.ngBin.length>3)dropFrom(SIM.units,SIM.ngBin.shift())}}
+/* 計算は必ず DT 秒ずつ進める。状態の切替と乱数を引く回数が刻みで変わるため、画面の速さや倍率を計算に持ち込まない。
+   DT に満たない端数は acc に残し、次の呼出しへ繰り越す */
+const DT=.05;let acc=0;
+function step(ds){acc+=ds;while(acc>=DT-1e-9){acc=Math.max(0,acc-DT);tick(DT)}}
+// 描画用：端数 acc の分だけ時計と搬送の位置を先へ進めて f を呼び、終わったら元の値に戻す（計算結果には影響しない）
+function peekAhead(f){const h=[...Object.values(ST),...Object.values(AGV)];for(const id in MC)for(const s of MC[id].slots)if(s)h.push(s);
+  const cs=[cvNG];for(const k in LK)if(LK[k].cv)cs.push(LK[k].cv);const q=cs.flatMap(c=>c.q),t0=SIM.t,ht=h.map(o=>o.t),qs=q.map(c=>c.s);
+  SIM.t+=acc;h.forEach(o=>o.t+=acc);cs.forEach(c=>c.step(acc));
+  try{f()}finally{SIM.t=t0;h.forEach((o,i)=>o.t=ht[i]);q.forEach((c,i)=>c.s=qs[i])}}
 /* =====================================================================
    3b. 異常系（3モデル共通部）
    異常を仕込む → 実際の値が変わる → 監視値が限界を超えたら発報 → 区間と製品に記録 → 不良の原因をたどる
@@ -1535,7 +1544,10 @@ const newRec=f=>({id:null,code:f.code,name:f.d.name,eq:anmEq(f),eqName:EQM[anmEq
 function raise(f){const r=f.rec;if(!r||r.tDet!=null)return;r.tDet=SIM.t;r.id='AL-'+pad(++ANM.n,4);ANM.rec.unshift(r);if(ANM.rec.length>100)ANM.rec.pop()}
 const peak=(r,v)=>{if(Math.abs(v)>Math.abs(r.peak))r.peak=v};
 // 異常区間を延ばす。ロットが替わったら新しい区間にする（u:'m' 長さ / 'id' 製品番号）
-function secAt(r,u,key,a,b){let s=r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};r.sec.push(s)}else s.to=b;return s}
+// 製品番号は、影響を受けた物だけを ids に並べる。治具ごとの異常では番号が飛ぶため、from〜to を影響範囲とみなさない
+function secAt(r,u,key,a,b){let s=r.sec[r.sec.length-1];if(!s||s.key!==key||s.u!==u){s={u,key,from:a,to:b};if(u==='id')s.ids=[];r.sec.push(s)}else s.to=b;if(s.ids&&!s.ids.includes(b))s.ids.push(b);return s}
+// 番号が続く所だけを「〜」でまとめ、飛ぶ所は「、」で区切る
+const idRuns=ids=>{const n=ids.map(i=>+i.match(/\d+$/)[0]),o=[];ids.forEach((id,i)=>{if(i&&n[i]===n[i-1]+1)o[o.length-1][1]=id;else o.push([id,id])});return o.map(([a,b])=>a===b?a:a+'〜'+b).join('、')};
 // 製品・材料のパスポートへ「どの異常区間を通ったか」を書く
 function anmMark(o,r,sec,val,x){const a=o.anom=o.anom||[];let m=a.find(q=>q.al===r&&q.sec===sec);if(!m){m=Object.assign({al:r,sec,val,t:SIM.t},x);a.push(m);r.hit++}else if(Math.abs(val)>Math.abs(m.val))m.val=val;return m}
 // 番号順に流れる製品用。初めて印を付ける時だけ区間を延ばす
@@ -1557,9 +1569,9 @@ function stepAnom(dt){
 const anmStop=f=>{if(f.st==='wait')ANM.faults.splice(ANM.faults.indexOf(f),1);else f.st='rec'}; // 復帰操作（仮）
 function anmRandom(on){ANM.rand=on;ANM.next=on?3+arnd()*5:0;if(!on)ANM.faults=ANM.faults.filter(f=>!(f.st==='wait'&&f.src==='random'))}
 const anmActive=id=>ANM.rec.filter(r=>r.tEnd==null&&(id==null||r.eq===id));
-const secText=s=>s.u==='m'?`${s.key} の ${s.from.toFixed(0)}〜${s.to.toFixed(0)} m`:s.from===s.to?s.from:`${s.from}〜${s.to}`;
+const secText=s=>s.u==='m'?`${s.key} の ${s.from.toFixed(0)}〜${s.to.toFixed(0)} m`:idRuns(s.ids);
 // 製品1つの来歴を、参照を含まない形で取り出す（3モデル共通の形式）
-function anmTrace(o){const r=o.result||o.res,al=a=>({alarm:a.id,code:a.code,name:a.name,eq:a.eq,eqName:a.eqName,part:a.part,tDetect:clock(a.tDet)}),se=s=>({unit:s.u,lot:s.key,from:s.from,to:s.to,text:secText(s)});
+function anmTrace(o){const r=o.result||o.res,al=a=>({alarm:a.id,code:a.code,name:a.name,eq:a.eq,eqName:a.eqName,part:a.part,tDetect:clock(a.tDet)}),se=s=>({unit:s.u,lot:s.key,from:s.from,to:s.to,ids:s.ids?[...s.ids]:null,text:secText(s)});
   return{id:o.id,judged:!!r,ok:r?r.ok:null,passed:(o.anom||[]).map(m=>({...al(m.al),section:se(m.sec),value:m.val,valueUnit:m.al.unit})),causes:(r&&r.cause||[]).map(c=>c.al?{defect:c.why,...al(c.al),section:se(c.sec)}:{defect:c.why,alarm:null})}}
 /* ---- 冷蔵庫ラインの異常 ---- */
 const ANM_GAP=[30,60];
@@ -2874,7 +2886,7 @@ cv0.addEventListener('pointerup',e=>{if(!dn||e.button!==0||Math.hypot(e.clientX-
 let hv=0;cv0.addEventListener('pointermove',e=>{if(e.buttons||performance.now()-hv<60)return;hv=performance.now();cv0.style.cursor=hit(e)?'pointer':'grab'});
 const kpi=document.getElementById('kpi'),res=document.getElementById('res');let lastRes=null;
 kpi.innerHTML=['工場時刻','合格','不合格','廃棄した板','出荷台へ','治具温度 1/2/3/4'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
-const sigOf=s=>s.type==='item'?[s.item.stg,!!s.item.res,!!s.item.liner,!!s.item.door,(s.item.anom||[]).filter(m=>m.al.id).length].join():s.type==='mes'?SIM.orders.length:0;
+const sigOf=s=>s.type==='item'?[s.item.stg,!!s.item.res,!!s.item.liner,!!s.item.door,(s.item.anom||[]).filter(m=>m.al.id).map(m=>m.sec.ids.length)].join():s.type==='mes'?SIM.orders.length:0;
 function hud(){[clock(SIM.t),SIM.ok+' 台',SIM.ng+' 台',SIM.scrap+' 枚',SIM.shipped+' 台',FM.T.map(t=>f1(t,0)).join('/')+' ℃'].forEach((v,i)=>{if(kb[i].textContent!==v)kb[i].textContent=v});
   if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、できあがった冷蔵庫がここに並びます。';SIM.finished.slice(0,8).forEach(u=>{const b=document.createElement('button');b.className=u.res.ok?'':'n';b.textContent=u.id.slice(3)+(u.res.ok?` 合格 ${u.no}台目`:u.res.scrap?` 廃棄 ${u.no}枚目`:` 不合格 ${u.no}台目`);b.title=u.m.name+(u.res.ok?'':'　'+u.res.why.join('、'));b.onclick=()=>select({type:'item',item:u});res.append(b)})}
   if(sel){const g=sigOf(sel),f=sel.sig!=null&&sel.sig!==g;sel.sig=g;if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}
@@ -2883,9 +2895,9 @@ new ResizeObserver(resize).observe(view);resize();
 const SHADOW_EVERY=3; // 再生中、動く物の影を描き直す間隔（フレーム）
 let last=performance.now(),pt=0,frames=0;
 function frame(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;let ds=0;frames++;
-  if(playing){ds=dt*speed;const n=Math.ceil(ds/.05);for(let i=0;i<n;i++)step(ds/n)}
+  if(playing){ds=dt*speed;step(ds)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
-  shiftView(dt);orbit.update();sync(dt,ds);anmFrame(now);tickSm(now);for(const[g,on]of sides)g.visible=on(camera.position);if(shadowDirty||playing&&++shadowN%SHADOW_EVERY===0){renderer.shadowMap.needsUpdate=true;shadowDirty=false}renderer.render(scene,camera);drawLabels();
+  shiftView(dt);orbit.update();peekAhead(()=>sync(dt,ds));anmFrame(now);tickSm(now);for(const[g,on]of sides)g.visible=on(camera.position);if(shadowDirty||playing&&++shadowN%SHADOW_EVERY===0){renderer.shadowMap.needsUpdate=true;shadowDirty=false}renderer.render(scene,camera);drawLabels();
   if(now-pt>200){pt=now;if(drawerOpen)refresh();hud();anmTick()}requestAnimationFrame(frame)}
 const anmOpen=u=>select({type:'item',item:u});
 /* =====================================================================
@@ -2957,7 +2969,7 @@ function anmFrame(now){const on=new Set(anmActive().map(r=>r.eq)),p=calm?1:.5+.5
     if(a)e.pad.material=anmPad;else if(e.pad.material===anmPad)e.pad.material=sel&&sel.type==='eq'&&sel.id===e.id?M.padSel:M.pad}}
 const anmApi={ANM,SCN,inject,anmRandom,anmTrace,anmActive,anmStop,anmCage,anmPad,anmOpen,secText};
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.FRG={...anmApi,SIM,P,EQ,EQM,ST,MC,AGV,FM,UB,PR,VC,LK,INS,cabs,layer,sub,camera,orbit,views,proj,flyView,flyEq,select,setLayer,step,setDrawer,SDEF,SMD,NET,TR,SX,SIG,smOf,stLines,stModel,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,flows,renderer,robots:()=>EQ.filter(e=>e.rob).map(e=>[e.id,e.rob]),camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
+window.FRG={...anmApi,SIM,P,EQ,EQM,ST,MC,AGV,FM,UB,PR,VC,LK,INS,cabs,layer,sub,camera,orbit,views,proj,flyView,flyEq,select,setLayer,step,setDrawer,SDEF,SMD,NET,TR,SX,SIG,smOf,stLines,stModel,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,flows,renderer,robots:()=>EQ.filter(e=>e.rob).map(e=>[e.id,e.rob]),camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get acc(){return acc},DT,peekAhead,get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
 
 </script>
 </body>
