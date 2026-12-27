@@ -185,7 +185,7 @@ details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:70
 </style>
 </head>
 <body>
-<header><h1>EVボディ工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きプロトタイプ値</span><span class="smp">時間を圧縮・一部の工程を省略／統合・異常系は7種の簡易シナリオ</span><button id="prem">前提と簡略化</button></header>
+<header><h1>EVボディ工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きプロトタイプ値</span><span class="smp">時間を圧縮・一部の工程を省略／統合・異常系は10種の簡易シナリオ</span><button id="prem">前提と簡略化</button></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
@@ -1322,16 +1322,20 @@ const P={
   edV:300,edMin:15,          // 電着電圧 V、電着の膜厚 µm
   t1:180,t2:150,tTol:10,     // 電着乾燥炉・上塗り乾燥炉の温度 ℃
   flow:250,baseMin:12,dustMax:3, // ベースの吐出量 mL/分、膜厚 µm、ゴミブツの数
-  pScratch:.02               // 偶発の塗り傷の発生率
+  pScratch:.02,              // 偶発の塗り傷の発生率
+  tMelt:750,vac:5,vacMax:10, // 溶湯の温度 ℃、鋳造時の型内の圧力 kPa と上限
+  tMold:200,moldTol:25,fillMin:98, // 金型温度 ℃ と許容差、湯回り率の下限 %
+  porMax:1,warpMax:1.5,dtMax:10,   // 鋳巣の最大径 mm、矯正後のゆがみ mm、冷却の左右差の上限 ℃
+  CRACK:6                    // 後ろ床の鋳物を置ける棚の数
 };
 const RCP=[
   {id:'W',name:'パールホワイト',col:0xE9EBEA,pri:0xDFE1E0,pn:'白'},
   {id:'B',name:'インディゴブルー',col:0x1F4795,pri:0x5A5F66,pn:'濃いグレー'},
   {id:'R',name:'レッド',col:0xA81420,pri:0x9BA0A5,pn:'グレー'},
   {id:'S',name:'シルバー',col:0xA3ABB1,pri:0x9BA0A5,pn:'グレー'}];
-const PT={F:'床パネル',S:'側面パネル',D:'ドア類パネル'}; // 代表の3種
+const PT={F:'前・中央の床パネル',S:'側面パネル',D:'ドア類パネル'}; // 代表の3種
 const COL={power:0xD9480F,PE:0x1C7ED6,TMP:0xC2255C,LC:0x0B8F5A,LVL:0x8A6D00,
-  pass:0xF2A900,order:0x7B3FE4,result:0x0A9C9C,chem:0x2F9E8F,edp:0x6B7280,paint:0xC2410C,seal:0xB58B3A,air:0x6BA9D6,hot:0xE0663A};
+  pass:0xF2A900,order:0x7B3FE4,result:0x0A9C9C,chem:0x2F9E8F,edp:0x6B7280,paint:0xC2410C,seal:0xB58B3A,melt:0xE85A08,water:0x2E86C8,vac:0x8C74C4,air:0x6BA9D6,hot:0xE0663A};
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 let seed=20241;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.28318*rnd());
@@ -1346,7 +1350,7 @@ const clock=t=>{const s=Math.floor(8*3600+t);return pad(Math.floor(s/3600)%24,2)
    sensors:[種別,名称,dx,y,信号]  PE:光電/近接 TMP:温度 LC:荷重・質量 LVL:圧力・流量・変位・電流
    dep:設備の奥行きの半分（表示用）
    ===================================================================== */
-const LZ={P:-46,S:-29,W:-12,E:14,T:40},ZP=LZ.P,ZS=LZ.S,ZW=LZ.W,ZE=LZ.E,ZT=LZ.T,EQ=[];
+const LZ={G:-66,P:-46,S:-29,W:-12,E:14,T:40},ZP=LZ.P,ZS=LZ.S,ZW=LZ.W,ZE=LZ.E,ZT=LZ.T,ZG=LZ.G,EQ=[];
 const eq=(id,line,name,x,size,dep,desc,motors,sensors,o={})=>EQ.push(Object.assign({id,line,name,x,z:LZ[line],size,dep,desc,motors,sensors,cx:x,cz:LZ[line]+dep+2.6,ly:size[1]+1.3},o));
 /* プレス */
 eq('coil','P','コイル・ブランキング',-52,[14,5.4],3,'鋼板コイルをほどき、レベラーで巻きぐせを取って、パネルに合う大きさの板（ブランク）に打ち抜く。',[['アンコイラ',3.7,-5.6,1.4,'I'],['レベラー',7.5,-3.2,1.4,'I'],['定尺送り',3,-1.4,1.4,'S'],['ブランキングプレス',15,1.6,4.2,'S']],[['LVL','コイル残径',-6.2,4.2,'AI@fbUncoil.rDia'],['LVL','ループ量（レーザ）',-2.4,2.7,'AI@fbUncoil.rLoop'],['PE','送り長さ（エンコーダ）',-.4,2.6,'DI*2:A相・B相'],['PE','板の先端',5.8,2.6,'DI@fbFeed.bEdge']]);
@@ -1361,7 +1365,7 @@ const RB=(n,kw,xs)=>xs.map((x,i)=>[n+' '+(i+1),kw,x,1.2,'R']);
 eq('side','S','サイドメンバー溶接',26,[13,5.4],5,'側面の外板と、柱などの骨格を治具に固定し、ロボットがスポット溶接でつなぐ。左右1組を作る。',[...RB('溶接ロボット',7.5,[-3.6,3.6]),['溶接電源',15,-5.2,1.2,'C'],['治具 回転',2.2,0,1,'S']],[['PE','部品の着座',-1.6,1.8,'DI*4:1・2・3・4@fbJig.wSeat'],['LVL','溶接電流',-2.8,3,'AI@fbWeld.rCurrent'],['LC','加圧力',2.8,3,'LC@fbWeld.rForce'],['PE','パネルの到着',1.6,1.8,'DI@fbStock.bPresent']],{cx:32.5});
 eq('hem','S','ドア類ヘミング',-12,[13,5.4],5,'ドア、ボンネット、後ろのドアの外板と内板を合わせる。シーリング剤を塗ってから、外板の縁をローラーで折り返して内板を挟む。',[...RB('ヘミングロボット',7.5,[-3.6,3.6]),['シーリング剤ポンプ',.75,-5.2,.9,'I'],['受け型 回転',2.2,0,1,'S']],[['PE','部品の着座',-1.6,1.8,'DI*4:1・2・3・4@fbJig.wSeat'],['LC','ローラーの荷重',2.8,3,'LC@fbHem.rForce'],['LVL','塗布量',-2.8,3,'AI@fbSeal.rFlow'],['PE','パネルの到着',1.6,1.8,'DI@fbStock.bPresent']],{cx:-6.2});
 /* 車体の本線 */
-eq('under','W','アンダーボディ溶接',42,[15,5.8],5.4,'床、骨格、車輪まわりの部品を治具に固定し、ロボット4台がスポット溶接で1つの床にする。1点ごとに電流と加圧力を記録する。',[...RB('溶接ロボット',7.5,[-5,-2.4,2.4,5]),['溶接電源',22,-6.6,1.2,'C'],['位置決め治具',2.2,0,1,'S']],[['PE','部品の着座',-1.6,1.4,'DI*6:1・2・3・4・5・6@fbJig.wSeat'],['LVL','溶接電流 1-4',-3.6,3.2,'AI*4:1・2・3・4@fbWeld.rCurrent'],['LC','加圧力 1-4',3.6,3.2,'LC*4:1・2・3・4@fbWeld.rForce'],['PE','パネルの到着',1.6,1.4,'DI@fbStock.bPresent']]);
+eq('under','W','アンダーボディ溶接',42,[15,5.8],5.4,'鋼の前・中央の床を治具に固定し、後ろからアルミの鋳物を合わせる。鋼とアルミは溶接しにくいので、接着剤とリベットでつなぐ。残りの鋼どうしは、ロボット4台がスポット溶接する。',[...RB('溶接ロボット',7.5,[-5,-2.4,2.4,5]),['溶接電源',22,-6.6,1.2,'C'],['位置決め治具',2.2,0,1,'S'],['鋳物のホイスト',3.7,6.4,1.2,'S']],[['PE','部品の着座',-1.6,1.4,'DI*6:1・2・3・4・5・6@fbJig.wSeat'],['LVL','溶接電流 1-4',-3.6,3.2,'AI*4:1・2・3・4@fbWeld.rCurrent'],['LC','加圧力 1-4',3.6,3.2,'LC*4:1・2・3・4@fbWeld.rForce'],['PE','パネルの到着',1.6,1.4,'DI@fbStock.bPresent'],['PE','鋳物の到着',5.8,1.4,'DI@fbCast.bPresent'],['LVL','リベットの打込み（荷重・変位）',4.8,3.2,'AI*2:荷重・変位@fbRivet.rForce']]);
 eq('frame','W','ボディ組付け',23,[15,8.2],5.4,'床の左右に側面を合わせ、屋根を載せる。門形の治具で全体を締めて位置を決め、そのまま仮付けの溶接をする。車体の寸法はここで決まる。',[...RB('溶接ロボット',7.5,[-5,-2.4,2.4,5]),['溶接電源',22,-6.6,1.2,'C'],['左右の治具 前進',3.7,0,1,'S']],[['PE','側面と屋根の着座',-1.6,1.4,'DI*6:左前・左後・右前・右後・屋根前・屋根後@fbJig.wSeat'],['LVL','治具の位置（左・右）',1.6,4.4,'AI*2:左・右@fbJig.rPos'],['LVL','溶接電流',-3.6,3.2,'AI*4:1・2・3・4@fbWeld.rCurrent'],['PE','側面の到着',3.2,1.4,'DI@fbStock.bPresent']]);
 eq('respot','W','増し打ち',3.5,[16,5.8],5.4,'治具を外した車体に、ロボット6台で打点を増やして強度を出す。安全柵の扉が開くと、ロボットの動力を切って止まる。',[...RB('溶接ロボット',7.5,[-5.6,-3.4,-1.2,1.2,3.4,5.6]),['溶接電源',30,-7.2,1.2,'C'],['搬送コンベヤ',2.2,0,.7,'I']],[['PE','車体の位置決め',-1.6,1.4,'DI*2:前・後@fbJig.wSeat'],['LVL','溶接電流 1-6',-4.4,3.2,'AI*6:1・2・3・4・5・6@fbWeld.rCurrent'],['LC','加圧力 1-6',4.4,3.2,'LC*6:1・2・3・4・5・6@fbWeld.rForce'],['LVL','チップの摩耗量',2.4,3.2,'AI@fbWeld.rTipWear']]);
 eq('hang','W','ドア類 建付け',-15,[14,5.8],5.4,'ドア、フェンダー、ボンネット、後ろのドアを取り付ける。後でガラスなどの重さが加わるため、下がる分を見込んで合わせる。',[...RB('取付ロボット',7.5,[-4.2,4.2]),['ナットランナ',.75,-1.6,4.2,'S'],['搬送コンベヤ',2.2,0,.7,'I']],[['PE','ドア類の到着',1.6,1.4,'DI@fbStock.bPresent'],['LC','締付けトルク',-2.4,3.4,'AI@fbScrew.rTorque'],['LVL','段差・すき間（レーザ）',2.4,3.4,'AI*2:段差・すき間@fbGap.rPv'],['PE','ペダル（作業完了）',-3.4,.5,'DI@fbGuide.bWorker']]);
@@ -1379,6 +1383,15 @@ boothEq('clear','上塗りブース クリア',-8,'つやと耐久性を出す�
 ovenEq('oven2','T','上塗り乾燥炉',-36.2,'中塗り、ベース、クリアの3層を、まとめて焼き付けて硬くする。',30);
 eq('final','T','塗装検査・磨き',-64.4,[12,6],5,'しま模様の照明を映して、ゴミや傷を探す。膜厚を測り、小さなゴミは磨いて直す。1台ごとに合否を決める。',[['検査コンベヤ',2.2,-4.6,.7,'I'],['照明の門 走行',1.5,0,5.4,'S'],['ポリッシャーの集じん機',1.5,4.4,.9,'I']],[['PE','検査カメラ',-1.6,4.8,'COM:判定結果@fbVision.bNg|DO:照明と撮影の合図'],['LVL','膜厚計',1.6,3,'AI*2:電着・総膜厚@fbFilm.rPv'],['LVL','つや・硬化の測定',3.2,3,'AI@fbGloss.rPv'],['PE','ペダル（作業完了）',-3,.5,'DI@fbGuide.bWorker']],{cx:-57.6});
 eq('ship','T','ボディ完成・払出し',-80,[14,5.4],5,'合格した塗装済みボディを、台車で待機場所へ移す。3台そろうと、最終組立へまとめて送る。',[['横送り台車',5.5,0,.8,'S'],['送出しコンベヤ',3.7,-4.6,.6,'I']],[['PE','ボディの到着',1.8,2.4],['PE','車体番号の読取り',-1.6,2.4,'COM:車体番号@fbCode.sCode'],['PE','待機場所の空き',-4.6,1.2,'DI*3:1・2・3@fbDock.wUsed']],{ix:-79.1,cx:-83});
+/* 後ろ床の鋳造（ギガキャスト）：搬送の軸は ZG。溶解と鋳造機は、取出しロボットの分だけ奥に置く */
+const ZGm=ZG-4.3;
+eq('melt','G','溶解・脱ガス',-58,[15,7],4.4,'アルミ合金の地金と、切り落とした湯口などの戻り材を溶かす。回転する羽根から細かいアルゴンの泡を出して水素と酸化物を浮かせ、ろ過してから鋳造機へ送る。',[['材料の投入機',3.7,-6.4,1.2,'I'],['脱ガスの回転羽根',2.2,1.6,5.4,'I'],['給湯ポンプ',5.5,5,.9,'I'],['保持炉のヒータ',45,-1,1.2,'H']],[['TMP','溶湯の温度（溶解・保持）',-3.4,3.4,'TI*2:溶解・保持@fbBath[1..2].rPv'],['LVL','湯面の高さ',3.4,3.2,'AI@fbDegas.rLevel'],['LVL','アルゴンの流量',.4,3.2,'AI@fbDegas.rArgon'],['TMP','過昇温検出',-1.8,2.4,'OH']],{z:ZGm,cz:ZGm+7,ox:-50});
+eq('gcast','G','大型鋳造（ギガプレス）',-36,[26,8.4],6.6,'後ろの床を、アルミの鋳物1個で作る。金型に離型剤を吹き、大きな力で型を締めて中の空気を抜き、溶湯を一気に押し込む。固まったら型を開き、ロボットが取り出す。',[['型締めの油圧ポンプ',30,7.6,.9,'I'],['射出の蓄圧ポンプ',22,-10.4,.9,'I'],['真空ポンプ',11,-7.2,.9,'I'],['離型剤スプレー 昇降',3.7,-5.4,5.4,'S'],['取出しロボット',7.5,-4.6,1.2,'R'],['金型温調のヒータ',36,5,1.2,'H']],[['LVL','型内の圧力（真空）',-3.2,3.4,'AI@fbVac.rPress'],['TMP','金型の温度（固定・可動）',-1.2,3.4,'TI*2:固定・可動@fbMold[1..2].rPv'],['LVL','射出の速度・圧力',-8.8,3.2,'AI*2:速度・圧力@fbShot.rSpeed'],['LC','型締力（タイバー）',9.2,3.4,'LC*4:1・2・3・4@fbClamp.rForce'],['TMP','温調の過昇温検出',4,2.6,'OH']],{z:ZGm,cz:ZGm+9.2,ix:-49,ox:-33,lz:0});
+eq('cool','G','鋳物の冷却',-12,[13,6.4],4.2,'取り出した熱い鋳物を水に沈めて冷やし、風で水を飛ばす。左右で冷え方が違うと、鋳物がゆがむ。',[['つり具 走行',2.2,-4.4,5.6,'S'],['つり具 昇降',5.5,-2.8,5.6,'S'],['冷却水の循環ポンプ',7.5,.8,.9,'I'],['水切りファン',3.7,4.6,1.2,'I']],[['PE','鋳物の到着',-4.6,1.6,'DI'],['TMP','冷却水の温度（左・右）',-1,3,'TI*2:左・右@fbQuench.rTemp'],['LVL','冷却水の流量（左・右）',1.6,3,'AI*2:左・右@fbQuench.rFlow']],{ix:-16.6,ox:-7.4});
+eq('gtrim','G','湯口・バリの切断',1.5,[12,5.6],4.6,'溶湯の通り道だった湯口と、型の合わせ目にはみ出したバリを、ロボットで切り落とす。切った分は溶解へ戻す。',[...RB('切断ロボット',7.5,[-3.4,3.4]),['切断のスピンドル',11,-4.8,1,'I'],['端材コンベヤ',1.5,0,.8,'I'],['集じん機',5.5,4.8,.9,'I']],[['PE','鋳物の着座',-1.6,1.6,'DI*4:1・2・3・4@fbJig.wSeat'],['LVL','スピンドルの負荷',-2.6,3,'AI@fbCut.rLoad'],['LVL','バリの高さ（レーザ）',2.6,3,'AI@fbDebur.rPv']]);
+eq('strt','G','ゆがみの矯正',13.5,[9.6,6.4],3.6,'レーザで鋳物のゆがみを測り、ずれた所をプレスで押して直す。直せる量には限りがあり、大きくゆがんだ物は次の検査で外す。',[['矯正プレス',15,0,5.2,'S'],['押す位置の移動',2.2,2.4,5.2,'S']],[['LVL','ゆがみ（レーザ 4点）',-2.4,3,'AI*4:左前・右前・左後・右後@fbWarp.rPos'],['LC','押す力（左・右）',1.6,3.6,'LC*2:左・右@fbPress.rForce'],['PE','鋳物の着座',-1,1.6,'DI*2:前・後']]);
+eq('xray','G','X線・寸法検査',24.5,[10,5.8],3.8,'鉛の壁で囲んだ部屋で X線を当て、中の空洞（鋳巣）と湯の回り残しを調べる。続けて寸法を測る。不合格の鋳物は溶かして戻す。',[['X線の管球 移動',1.5,-2.4,4.6,'S'],['検査コンベヤ',1.5,0,.7,'I'],['計測ヘッド 走行',1.5,2.6,4.6,'S']],[['LVL','X線の管電圧・管電流',-3.4,3,'AI*2:電圧・電流@fbXray.rKv'],['PE','X線の画像判定',-1.4,3,'COM:判定結果@fbXray.rPore|DO:撮影の合図'],['LVL','寸法のレーザ（左・右）',2.6,3,'AI*2:左・右@fbDim.rPv']],{ix:22.7,ox:26.5});
+eq('mach','G','機械加工・棚入れ',36.5,[12,5.8],3.8,'足まわりを付ける穴と、鋼の床に合わせる面だけを削る。仕上がった鋳物は棚に置き、AGV がアンダーボディ溶接へ運ぶ。',[['主軸',15,-1.4,4.4,'S'],['テーブルの旋回',5.5,-.2,1,'S'],['切削液ポンプ',3.7,-4.4,.9,'I'],['棚入れ装置 走行',3.7,4.6,5,'S']],[['PE','鋳物の着座',-2.4,1.6,'DI*4:1・2・3・4@fbJig.wSeat'],['LVL','主軸の負荷',.6,3.2,'AI@fbMill.rLoad'],['LVL','穴の位置（接触センサ）',1.8,3.2,'AI@fbMill.rProbe'],['PE','棚の在席',4.4,2.2,'DI*6:1・2・3・4・5・6@fbRack.wUsed']]);
 const EQM=Object.fromEntries(EQ.map(e=>[e.id,e]));
 const PRS=['draw','trim','bend','rest'];
 
@@ -1389,7 +1402,9 @@ const PRS=['draw','trim','bend','rest'];
 const SEQ={
  coil:[['FEED',1.8],['CUT',.8]],draw:[['POS',.6],['PRESS',1.9]],trim:[['POS',.6],['PRESS',1.7]],bend:[['POS',.6],['PRESS',1.7]],rest:[['POS',.6],['PRESS',1.7]],insp:[['SCAN',.9],['RACK',1.8]],
  side:[['CLAMP',1.4],['WELD',8]],hem:[['SEAL',3],['HEM',6.4]],
- under:[['CLAMP',1.6],['WELD',8.4]],frame:[['PART',0],['SET',3.6],['TACK',5]],respot:[['CLAMP',1],['WELD',9]],hang:[['PART',0],['FIT',4.8],['ADJ',3.4]],binsp:[['SCAN',5.4],['JUDGE',1.2]],
+ under:[['CLAMP',1.6],['JOIN',2.2],['WELD',6.2]],
+ melt:[['CHARGE',3.2],['DEGAS',4.8]],gcast:[['SPRAY',2.2],['CLOSE',1.6],['SHOT',1],['SOLID',4.2],['EJECT',2.8]],cool:[['QUENCH',4.8],['BLOW',2]],gtrim:[['CUT',5.4],['DEBUR',3]],strt:[['MEAS',2],['PRESS',5]],xray:[['XRAY',4.4],['CMM',3.2]],mach:[['MILL',6],['PART',0],['STORE',2.6]],
+ frame:[['PART',0],['SET',3.6],['TACK',5]],respot:[['CLAMP',1],['WELD',9]],hang:[['PART',0],['FIT',4.8],['ADJ',3.4]],binsp:[['SCAN',5.4],['JUDGE',1.2]],
  pre:[['DEG',3.6],['RINSE',1.8],['CONV',3.6],['WASH',2]],ed:[['DIP',2],['COAT',6],['LIFT',2.8]],
  sealer:[['SEAL',4.6],['UBC',3.6]],primer:[['COLOR',1.2],['SPRAY',7],['FLASH',1.4]],base:[['COLOR',1.8],['SPRAY',7],['FLASH',1.4]],clear:[['SPRAY',7],['FLASH',1.8]],
  final:[['LIGHT',4.6],['POLISH',3.4]],ship:[['PICK',4]]};
@@ -1407,7 +1422,7 @@ const SDEF={
  insp:loop({IDLE:'パネル待ち',SCAN:'外観検査',RACK:'棚入れ'},[['パネルが到着','bPartIn'],['判定完了','bVisionDone'],['棚入れ・排出完了','bRackDone']]),
  side:loop({IDLE:'パネル待ち',CLAMP:'治具で固定',WELD:'スポット溶接',OUT:'搬出待ち'},[['指示とパネルあり','bOrder AND bStockOk'],['固定完了','bClamped'],['全打点の完了','bWeldDone'],['AGVが到着','bAgvReady']]),
  hem:loop({IDLE:'パネル待ち',SEAL:'シーリング剤塗布',HEM:'ローラーヘミング',OUT:'搬出待ち'},[['指示とパネルあり','bOrder AND bStockOk'],['塗布完了','bSealDone'],['折返しの完了','bHemDone'],['AGVが到着','bAgvReady']]),
- under:loop({IDLE:'パネル待ち',CLAMP:'治具で固定',WELD:'スポット溶接',OUT:'搬出待ち'},[['指示とパネルあり','bOrder AND bStockOk'],['固定完了','bClamped'],['全打点の完了','bWeldDone'],OUTC],[['WELD','STOP','扉が開いた','bZoneOpen',1],['STOP','WELD','復帰操作','bZoneReset']],{STOP:'安全停止'}),
+ under:loop({IDLE:'部品待ち',CLAMP:'鋼の床を固定',JOIN:'鋳物の接合',WELD:'スポット溶接',OUT:'搬出待ち'},[['指示と部品あり','bOrder AND bStockOk AND bCastOk'],['固定完了','bClamped'],['接合完了','bRivetDone'],['全打点の完了','bWeldDone'],OUTC],[['WELD','STOP','扉が開いた','bZoneOpen',1],['STOP','WELD','復帰操作','bZoneReset']],{STOP:'安全停止'}),
  frame:loop({IDLE:'床の待ち',PART:'側面待ち',SET:'側面・屋根の合わせ',TACK:'仮付け溶接',OUT:'搬出待ち'},[['床が到着','bPartIn'],['側面あり','bStockOk'],['治具の締め完了','bClamped'],['仮付け完了','bWeldDone'],OUTC]),
  respot:loop({IDLE:'車体待ち',CLAMP:'位置決め',WELD:'増し打ち溶接',OUT:'搬出待ち'},[['車体が到着','bPartIn'],['固定完了','bClamped'],['全打点の完了','bWeldDone'],OUTC],[['WELD','STOP','扉が開いた','bZoneOpen',1],['STOP','WELD','復帰操作','bZoneReset']],{STOP:'安全停止'}),
  hang:loop({IDLE:'車体待ち',PART:'ドア類待ち',FIT:'ドア類の取付',ADJ:'建付けの調整',OUT:'搬出待ち'},[['車体が到着','bPartIn'],['ドア類あり','bStockOk'],['ロボット完了','bRobotDone'],['締付け・段差合格','bScrewDone AND bGapDone'],OUTC]),
@@ -1419,7 +1434,14 @@ const SDEF={
  base:loop({IDLE:'車体待ち',COLOR:'カートリッジ交換',SPRAY:'ベース 塗布',FLASH:'なじませ',OUT:'搬出待ち'},[['車体が到着','bPartIn'],['色の切替完了','bColorDone'],['塗布完了','bSprayDone'],['時間到達','tInState >= T#1S400MS'],OUTC]),
  clear:loop({IDLE:'車体待ち',SPRAY:'クリア 塗布',FLASH:'なじませ',OUT:'搬出待ち'},[['車体が到着','bPartIn'],['塗布完了','bSprayDone'],['時間到達','tInState >= T#1S800MS'],OUTC]),
  final:loop({IDLE:'車体待ち',LIGHT:'照明検査・膜厚',POLISH:'磨き・判定',OUT:'搬出待ち'},[['車体が到着','bPartIn'],['撮影・測定完了','bVisionDone AND bFilmDone'],['作業完了','bWorkDone'],OUTC]),
- ship:{st:{IDLE:'ボディ待ち',PICK:'横送り',CHANGE:'最終組立へ送出し'},tr:[['IDLE','CHANGE','3台そろう','bDockFull'],['IDLE','PICK','ボディが到着','bPartIn'],['PICK','IDLE','横送り完了','bShuttleDone'],['CHANGE','IDLE','送出し完了（4秒）','tInState >= T#4S']]}};
+ ship:{st:{IDLE:'ボディ待ち',PICK:'横送り',CHANGE:'最終組立へ送出し'},tr:[['IDLE','CHANGE','3台そろう','bDockFull'],['IDLE','PICK','ボディが到着','bPartIn'],['PICK','IDLE','横送り完了','bShuttleDone'],['CHANGE','IDLE','送出し完了（4秒）','tInState >= T#4S']]},
+ melt:loop({IDLE:'指示待ち',CHARGE:'材料投入・溶解',DEGAS:'脱ガス・ろ過',OUT:'給湯待ち'},[['指示あり','bOrder'],['湯の温度が範囲内','bTempOk'],['脱ガス完了','bDegasDone'],OUTC]),
+ gcast:loop({IDLE:'溶湯待ち',SPRAY:'離型剤の塗布',CLOSE:'型締め・真空',SHOT:'射出',SOLID:'冷却・凝固',EJECT:'型開き・取出し',OUT:'搬出待ち'},[['溶湯が到着','bPartIn'],['塗布完了','bSprayEnd'],['型締めと真空','bDieLocked AND bVacDone'],['充填完了','bShotDone'],['凝固時間に到達','bSolidDone'],['取出し完了','bRobotDone'],OUTC]),
+ cool:loop({IDLE:'鋳物待ち',QUENCH:'水で冷却',BLOW:'水切り',OUT:'搬出待ち'},[['鋳物が到着','bPartIn'],['冷却完了','bQuenchDone'],['時間到達','tInState >= T#2S'],OUTC]),
+ gtrim:loop({IDLE:'鋳物待ち',CUT:'湯口の切断',DEBUR:'バリ取り',OUT:'搬出待ち'},[['鋳物が到着','bPartIn'],['切断完了','bGateCut'],['バリ取り完了','bDeburDone'],OUTC]),
+ strt:loop({IDLE:'鋳物待ち',MEAS:'ゆがみの計測',PRESS:'押して矯正',OUT:'搬出待ち'},[['鋳物が到着','bPartIn'],['計測完了','bWarpDone'],['矯正完了','bStraightDone'],OUTC]),
+ xray:loop({IDLE:'鋳物待ち',XRAY:'X線検査',CMM:'寸法検査',OUT:'搬出待ち'},[['鋳物が到着','bPartIn'],['X線の判定完了','bXrayDone'],['寸法計測の完了','bDimDone'],OUTC],[['CMM','IDLE','不合格（溶解へ戻す）','bCastNg',1]]),
+ mach:loop({IDLE:'鋳物待ち',MILL:'穴・面の加工',PART:'棚の空き待ち',STORE:'棚入れ'},[['鋳物が到着','bPartIn'],['加工完了','bMillDone'],['棚に空きあり','bRackFree'],['棚入れ完了','bRackDone']])};
 const mdef=(hold,ins,outs,c)=>{const I=Object.keys(ins),O=Object.keys(outs),tr=[['HOLD',O[0],...c.out,1],['HOLD',I[0],...c.in]];I.forEach((k,i)=>tr.push([k,I[i+1]||'HOLD',...c[k]]));O.forEach((k,i)=>tr.push([k,O[i+1]||'HOLD',...c[k]]));return{st:{HOLD:hold,...ins,...outs},tr,I,O}};
 for(const id in MUL)SDEF[id]=mdef('焼付け中',{LOAD:'炉へ搬入'},{UNLOAD:'炉から搬出'},{out:['焼付け時間に到達','bCureEnd'],in:['車体と空きあり','bPartIn AND bInletFree'],LOAD:['搬入完了','bLoaded'],UNLOAD:['搬出完了','bUnloaded AND bNextFreeIn']});
 const SS=Object.fromEntries(Object.entries(SDEF).map(([id,d])=>[id,Object.fromEntries(Object.entries(d.st).map(([k,jp])=>[k,[jp,d.tr.filter(t=>t[0]===k).map(t=>t[2]).join('／')]]))]));
@@ -1441,7 +1463,7 @@ class Conv{ // 1列に並ぶ搬送。行き先がふさがっている間は、�
   take(){return this.q.shift()}}
 const YF=2,YB=1; // パネルの搬送高さ、車体（スキッド）の搬送高さ
 const inX=id=>MUL[id]?MUL[id].ix:EQM[id].ix||EQM[id].x+(id==='coil'?3.4:0),outX=id=>MUL[id]?MUL[id].ox:EQM[id].ox||EQM[id].x+(id==='coil'?3.4:0);
-const MC={};for(const e of EQ)MC[e.id]={item:null,slots:MUL[e.id]?MUL[e.id].x.map(()=>null):[],cur:-1,stock:null,n:0,die:null,el:0};
+const MC={};for(const e of EQ)MC[e.id]={item:null,slots:MUL[e.id]?MUL[e.id].x.map(()=>null):[],cur:-1,stock:null,stock2:null,n:0,die:null,el:0};
 const ovX=s=>s.pos; // 炉の中で進んだ距離
 const nearIn=id=>MC[id].slots.some(s=>s&&s.pos<GAP);
 const LK={},link=(a,b,y,v,gap,mid)=>{LK[a]={to:b,direct:!gap,cv:new Conv([[outX(a),EQM[a].z],...(mid||[]),[inX(b),EQM[b].z]],y,v,gap||0,gap?()=>!!MC[b].item||!!MUL[b]&&nearIn(b)&&MC[b].cur<0:null)}};
@@ -1449,16 +1471,21 @@ link('coil','draw',YF,22);link('draw','trim',YF,22);link('trim','bend',YF,22);li
 link('under','frame',YB,5.5,GAP);link('frame','respot',YB,5.5,GAP);link('respot','hang',YB,5.5,GAP);link('hang','binsp',YB,5.5,GAP);link('binsp','pre',YB,5.5,GAP,[[-47,ZW],[-47,ZE]]);
 link('pre','ed',YB,2,GAP);link('ed','oven1',YB,1,GAP);link('oven1','sealer',YB,5.5,GAP,[[47,ZE],[47,ZT]]);
 link('sealer','primer',YB,5.5,GAP);link('primer','base',YB,5.5,GAP);link('base','clear',YB,5.5,GAP);link('clear','oven2',YB,5.5,GAP);link('oven2','final',YB,5.5,GAP);link('final','ship',YB,5.5,GAP);
+link('melt','gcast',YB,9);link('gcast','cool',YB,9);link('cool','gtrim',YB,9);link('gtrim','strt',YB,9);link('strt','xray',YB,9);link('xray','mach',YB,9);LK.gcast.cv.pts.forEach(p=>p.z=ZG);
 // 不合格の車体の出口：車体検査は手直し場へ、塗装検査は補修場へ
 const NGC={binsp:{name:'車体の手直し場',cv:new Conv([[-32,ZW],[-43,ZW],[-43,-27]],YB,5.5,GAP),x:-43,z:-27,bin:[]},final:{name:'塗装の補修場',cv:new Conv([[-64.4,ZT],[-73.4,ZT],[-73.4,51]],YB,5.5,GAP),x:-73.4,z:51,bin:[]}};
 // 棚と AGV：パネルは棚から溶接の設備へ、側面とドア類は本線の横まで運ぶ
-const RKX={D:21.5,S:28,F:34.5},RACK={F:[],S:[],D:[]},RN={F:'床パネル',S:'側面パネル',D:'ドア類パネル'};
+const RKX={D:21.5,S:28,F:34.5},RACK={F:[],S:[],D:[],C:[]},RN={C:'後ろ床の鋳物',F:'床パネル',S:'側面パネル',D:'ドア類パネル'};
 const AGV={F:{rack:'F',to:'under',pts:[[34.5,-41],[34.5,-37],[42,-37],[42,ZW-7]]},S:{rack:'S',to:'side',pts:[[28,-41],[28,-37],[26,-37],[26,ZS-6.4]]},D:{rack:'D',to:'hem',pts:[[21.5,-41],[21.5,-37],[-12,-37],[-12,ZS-6.4]]},
+ K:{rack:'C',to:'under',sk:'stock2',pts:[[47.5,ZG+5],[51.6,ZG+5],[51.6,ZW]]},
  A:{from:'side',to:'frame',pts:[[16.6,ZS],[16.6,ZW-7.4],[23,ZW-7.4],[23,ZW-7]]},B:{from:'hem',to:'hang',pts:[[-2.6,ZS],[-2.6,ZW-7.4],[-15,ZW-7.4],[-15,ZW-7]]}};
 for(const k in AGV){const a=AGV[k];Object.assign(a,{st:'HOME',t:0,item:null,cv:new Conv(a.pts,.6,5,1)});a.dur=a.cv.len/9;if(a.from)LK[a.from]={to:a.to,agv:a}}
-const SIM={t:0,orders:[],units:[],panels:[],sides:[],doors:[],nU:0,nP:0,nS:0,nD:0,finished:[],ok:0,ng:0,scrap:0,shipped:0,dock:[],gone:[],why:{},lost:0};
+const SIM={t:0,orders:[],units:[],panels:[],sides:[],doors:[],nU:0,nP:0,nS:0,nD:0,finished:[],ok:0,ng:0,scrap:0,shipped:0,dock:[],gone:[],why:{},lost:0,casts:[],nC:0,scrapC:0};
 const CO={n:1,left:P.COIL,next:0,ty:'F',lot:0,ready:0}; // コイル、パネルの順番、車体の投入
 const DP={fx:0,bh:0,load:0,hist:[]},WD={fx:{},kA:{},hist:[]},JG={fx:null,hist:[]},ED={fx:0,V:0,T:28,hist:[],lv:88},OV={T:{oven1:180,oven2:150},fx:0,hist:{oven1:[],oven2:[]},ht:0},BO={flow:1,dust:false,f:0,dp:120,hist:[]},GT={open:null};
+/* 後ろ床の鋳造。T:溶湯 M:金型 V:型内の圧力。乱数は専用の系列を使い、既存ラインの計算結果を変えない */
+const GC={T:P.tMelt,M:P.tMold,V:101,W:4,mfx:0,vfx:0,qfx:0,seed:51713,vh:[],mh:[],wh:[]};
+const cgauss=()=>{const r=()=>{GC.seed=(GC.seed*1664525+1013904223)>>>0;return GC.seed/4294967296};return Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.28318*r())},cvar=(m,s)=>m+clamp(cgauss(),-3,3)*s;
 class Order{constructor(n){this.n=n;this.id='WO-'+pad(n,4);this.r=RCP[(n-1)%RCP.length];this.plan=P.LOT;this.rel=0;this.ok=0;this.ng=0;this.t=SIM.t}}
 function curOrder(){let o=SIM.orders[SIM.orders.length-1];if(!o||o.rel>=o.plan){o=new Order(SIM.orders.length+1);SIM.orders.push(o);events.push({k:'order'})}return o}
 curOrder();
@@ -1475,6 +1502,7 @@ function newPanel(){if(CO.lot<=0){CO.ty=['F','S','D'].reduce((a,b)=>nOf(b)<nOf(a
 const useStock=id=>{const p=MC[id].stock;MC[id].stock=null;dropFrom(SIM.panels,p);p.at=null;return p};
 function newBody(){const o=curOrder();o.rel++;CO.next=P.TAKT;const u={kind:'body',id:'BD-'+pad(++SIM.nU,5),ord:o,m:o.r,pn:useStock('under'),stg:0,d:{},rec:{},t0:SIM.t};SIM.units.push(u);return u}
 function newPart(kind,id){const k=kind==='side',u={kind,id:(k?'SD-':'DR-')+pad(k?++SIM.nS:++SIM.nD,5),pn:useStock(id),stg:0,d:{},rec:{},t0:SIM.t};SIM[kind+'s'].push(u);return u}
+const newCast=()=>{const u={kind:'cast',id:'GC-'+pad(++SIM.nC,5),stg:0,d:{},rec:{},t0:SIM.t};SIM.casts.push(u);return u};
 const nug=(kA)=>clamp(5.6+(kA-P.kA)*.75+gauss()*.06,3,6.2),amp=id=>P.kA+clamp(gauss()*.12,-.3,.3)+(WD.fx[id]||0);
 const keepN=(a,v,n=40)=>{a.push(v);if(a.length>n)a.shift()};
 /* 状態を抜けるときの実績。u は加工中の物 */
@@ -1484,7 +1512,15 @@ const DONE={
  trim:{PRESS:u=>{u.stg=2}},bend:{PRESS:u=>{u.stg=3;u.d.hole=clamp(gauss()*.08,-.25,.25)}},rest:{PRESS:u=>{u.stg=4;u.d.ang=clamp(gauss()*.15,-.45,.45)}},
  insp:{SCAN:u=>{u.d.ok=u.d.wr<=P.wrMax},RACK:u=>{}},
  side:{WELD:u=>{u.stg=1;u.d.nug=nug(amp('side'))}},hem:{SEAL:u=>{u.stg=1;u.d.seal=clamp(3+gauss()*.08,2.7,3.3)},HEM:u=>{u.stg=2;u.d.hem=clamp(gauss()*.08,-.25,.25)}},
- under:{WELD:u=>{u.stg=1;u.d.iU=amp('under');u.d.nugU=nug(u.d.iU);anmWeld(u,'under',u.d.iU)}},
+ melt:{CHARGE:u=>{u.d.cTm=GC.T},DEGAS:u=>{u.d.cH2=clamp(cvar(.1,.008),.07,.13)}},
+ gcast:{CLOSE:u=>{u.d.cVac=Math.max(2,cvar(P.vac,.5))+GC.vfx;keepN(GC.vh,u.d.cVac);anmCast('VAC',u,u.d.cVac-P.vac,P.vacMax-P.vac)},
+  SHOT:u=>{u.stg=1;u.d.cMold=GC.M;u.d.cVel=cvar(5,.06);u.d.cFill=99.6-Math.abs(cgauss())*.08-Math.max(0,P.tMold-P.moldTol-GC.M)*.11;keepN(GC.mh,GC.M);anmCast('MLD',u,GC.M-P.tMold,P.moldTol)},SOLID:u=>{u.d.cOut=cvar(250,3)}},
+ cool:{QUENCH:u=>{u.stg=2;u.d.cDt=Math.max(1,cvar(4,.7))+GC.qfx;u.d.cWarp=.9+Math.abs(cgauss())*.12+Math.max(0,u.d.cDt-P.dtMax)*.2;anmCast('QCH',u,u.d.cDt,P.dtMax)}},
+ gtrim:{CUT:u=>{u.stg=3},DEBUR:u=>{u.d.cBurr=Math.max(.02,cvar(.1,.02))}},
+ strt:{PRESS:u=>{u.stg=4;u.d.cRes=u.d.cWarp*.35+Math.abs(cgauss())*.03;keepN(GC.wh,u.d.cRes)}},
+ xray:{XRAY:u=>{u.d.cPor=.35+Math.abs(cgauss())*.06+Math.max(0,u.d.cVac-P.vacMax)*.06},CMM:u=>judgeC(u)},
+ mach:{MILL:u=>{u.stg=6;u.d.cBore=clamp(cvar(0,.02),-.06,.06)}},
+ under:{JOIN:u=>{const c=MC.under.stock2;MC.under.stock2=null;dropFrom(SIM.casts,c);c.at=null;u.cast=c;u.d.riv=clamp(cvar(0,.05),-.15,.15)},WELD:u=>{u.stg=1;u.d.iU=amp('under');u.d.nugU=nug(u.d.iU);anmWeld(u,'under',u.d.iU)}},
  frame:{SET:u=>{u.stg=2;u.side=MC.frame.stock;MC.frame.stock=null;dropFrom(SIM.sides,u.side);u.side.at=null;const f=JG.fx||{L:0,R:0};u.d.oL=clamp(gauss()*.25,-.7,.7)+f.L;u.d.oR=clamp(gauss()*.25,-.7,.7)+f.R;keepN(JG.hist,[u.d.oL,u.d.oR]);anmJig(u)},TACK:u=>{u.stg=3}},
  respot:{WELD:u=>{u.stg=4;u.d.iR=amp('respot');u.d.nugR=nug(u.d.iR);keepN(WD.hist,u.d.iR);anmWeld(u,'respot',u.d.iR)}},
  hang:{FIT:u=>{u.stg=5;u.door=MC.hang.stock;MC.hang.stock=null;dropFrom(SIM.doors,u.door);u.door.at=null},ADJ:u=>{u.d.flush=clamp(.4+Math.abs(gauss())*.2,.2,1);u.d.torque=clamp(24+gauss()*.4,22.5,25.5)}},
@@ -1503,7 +1539,12 @@ const WHY=['溶接強度の不足','寸法のずれ','電着膜厚の不足','�
 function judgeB(u){u.stg=6;const why=[];if(u.d.nug<P.nugMin)why.push(WHY[0]);if(u.d.dim>P.dimMax)why.push(WHY[1]);if(why.length)setRes(u,why,'binsp')}
 function judge(u){u.stg=15;const d=u.d,why=[];d.scratch=rnd()<P.pScratch;
   if(d.ed<P.edMin)why.push(WHY[2]);if(d.T2<P.t2-P.tTol)why.push(WHY[3]);if(d.T2>P.t2+P.tTol)why.push(WHY[4]);if(d.base<P.baseMin)why.push(WHY[5]);if(d.dust>P.dustMax)why.push(WHY[6]);if(d.scratch)why.push(WHY[7]);setRes(u,why,'final')}
-const START={coil:()=>newPanel(),under:()=>CO.next<=0&&MC.under.stock?newBody():null,side:()=>MC.side.stock?newPart('side','side'):null,hem:()=>MC.hem.stock?newPart('door','hem'):null};
+// 鋳物の判定。不合格は溶かして戻し、車体には使わない
+const CWHY=['鋳巣','湯回り不良','ゆがみ'];
+function judgeC(u){u.stg=5;const d=u.d,why=[];if(d.cPor>P.porMax)why.push(CWHY[0]);if(d.cFill<P.fillMin)why.push(CWHY[1]);if(d.cRes>P.warpMax)why.push(CWHY[2]);d.cDev=d.cRes+.1;u.why=why}
+function scrapCast(u){u.res={ok:false,scrap:true,why:u.why,t:SIM.t,from:'xray'};const m={[CWHY[0]]:'VAC',[CWHY[1]]:'MLD',[CWHY[2]]:'QCH'};anmCause(u,u.res,u.why.map(w=>[w,(u.anom||[]).filter(q=>q.al.code===m[w])]));SIM.scrapC++;u.no=SIM.scrapC;u.at=null;dropFrom(SIM.casts,u);SIM.finished.unshift(u);if(SIM.finished.length>60)SIM.finished.pop();events.push({k:'result',from:'xray',ok:false})}
+function stepCast(dt){const n=Math.sqrt(dt),s=ST.gcast.s;GC.T+=(P.tMelt-GC.T)*.4*dt+cgauss()*.4*n;GC.M+=(P.tMold+GC.mfx-GC.M)*.6*dt+cgauss()*.5*n;GC.V+=((s==='CLOSE'||s==='SHOT'?P.vac+GC.vfx:101)-GC.V)*Math.min(1,dt*4);GC.W+=(4+GC.qfx-GC.W)*Math.min(1,dt*2)}
+const START={melt:()=>newCast(),coil:()=>newPanel(),under:()=>CO.next<=0&&MC.under.stock&&MC.under.stock2?newBody():null,side:()=>MC.side.stock?newPart('side','side'):null,hem:()=>MC.hem.stock?newPart('door','hem'):null};
 const pull=id=>{if(START[id])return START[id]();const c=src[id];if(!c||!c.ready())return null;return c.take()};
 const fin=(id,s,it)=>{const f=DONE[id][s];if(f)f(it);it['t'+id]=SIM.t};
 function stepOne(id,dt){const o=ST[id],c=MC[id],q=SEQ[id],prs=PRS.includes(id);o.t+=dt;
@@ -1518,9 +1559,11 @@ function stepOne(id,dt){const o=ST[id],c=MC[id],q=SEQ[id],prs=PRS.includes(id);o
     if(canSend(id)&&(!g||!g.cv.q.some(x=>x.s<GAP))){c.item=null;send(id,u);setS(id,'IDLE')}return}
   if(id==='draw'&&o.s==='PRESS'&&c.item.d.thin>P.thinMax&&o.t>=.95){c.item.d.crack=true;anmMiss(c.item);setS(id,'STOP');return}
   if(o.s==='WELD'&&GT.open===id){c.el=o.t;const f=fOf('GATE');if(f)raise(f);setS(id,'STOP');return}
-  const i=q.findIndex(x=>x[0]===o.s);if(o.t<q[i][1]||o.s==='PART'&&!c.stock)return;
+  const i=q.findIndex(x=>x[0]===o.s);if(o.t<q[i][1]||o.s==='PART'&&(id==='mach'?RACK.C.length>=P.CRACK:!c.stock))return;
   fin(id,o.s,c.item);if(q[i+1])setS(id,q[i+1][0]);
   else if(id==='insp'){const u=c.item;c.item=null;c.n++;u.rec.insp=SIM.t;if(u.d.ok){RACK[u.k].push(u);u.at={k:'rack',id:u.k}}else anmScrap(u,'しわ（廃棄）','insp');setS(id,'IDLE')}
+  else if(id==='xray'&&c.item.why.length){scrapCast(c.item);c.item=null;c.n++;setS(id,'IDLE')}
+  else if(id==='mach'){const u=c.item;c.item=null;c.n++;u.rec.mach=SIM.t;RACK.C.push(u);u.at={k:'rack',id:'C'};events.push({k:'result',from:'xray',ok:true});setS(id,'IDLE')}
   else if(id==='ship'){const u=c.item;c.item=null;c.n++;u.rec.ship=SIM.t;u.at={k:'dock',i:SIM.dock.length};SIM.dock.push(u);SIM.shipped++;setS(id,'IDLE')}else setS(id,'OUT')}
 // 炉。先に入った車体から順に進み、前がつかえると間隔を保って待つ
 function stepMul(id,dt){const o=ST[id],c=MC[id],m=MUL[id];o.t+=dt;const a=c.slots.filter(Boolean).sort((p,q)=>q.t-p.t);let lim=m.tr;
@@ -1540,12 +1583,12 @@ function stepHeat(dt){const n=Math.sqrt(dt);
 function stepAGV(dt){for(const k in AGV){const a=AGV[k];a.t+=dt;
   if(a.rack&&a.st==='HOME'&&!a.item&&RACK[a.rack].length){a.item=RACK[a.rack].shift();a.item.at={k:'agv',a};a.st='GO';a.t=0}
   if(a.st==='GO'&&a.t>=a.dur){a.st='ARR'}
-  if(a.st==='ARR'&&!MC[a.to].stock){MC[a.to].stock=a.item;a.item.at={k:'stock',id:a.to};a.item=null;a.st='BACK';a.t=0}
+  if(a.st==='ARR'&&!MC[a.to][a.sk||'stock']){MC[a.to][a.sk||'stock']=a.item;a.item.at={k:'stock',id:a.to};a.item=null;a.st='BACK';a.t=0}
   else if(a.st==='BACK'&&a.t>=a.dur){a.st='HOME';a.t=0}}}
 const agvS=a=>a.st==='GO'?Math.min(1,a.t/a.dur)*a.cv.len:a.st==='BACK'?(1-Math.min(1,a.t/a.dur))*a.cv.len:a.st==='ARR'?a.cv.len:0;
 // 下流から順に進める
-const ORDER=['ship','final','oven2','clear','base','primer','sealer','oven1','ed','pre','binsp','hang','respot','frame','under','hem','side','insp','rest','bend','trim','draw','coil'];
-function tick(dt){SIM.t+=dt;CO.next-=dt;stepAnom(dt);stepHeat(dt);for(const id of ORDER)MUL[id]?stepMul(id,dt):stepOne(id,dt);for(const k in LK)if(LK[k].cv)LK[k].cv.step(dt);stepAGV(dt);
+const ORDER=['ship','final','oven2','clear','base','primer','sealer','oven1','ed','pre','binsp','hang','respot','frame','under','hem','side','insp','rest','bend','trim','draw','coil','mach','xray','strt','gtrim','cool','gcast','melt'];
+function tick(dt){SIM.t+=dt;CO.next-=dt;stepAnom(dt);stepHeat(dt);stepCast(dt);for(const id of ORDER)MUL[id]?stepMul(id,dt):stepOne(id,dt);for(const k in LK)if(LK[k].cv)LK[k].cv.step(dt);stepAGV(dt);
   for(const k in NGC){const g=NGC[k];g.cv.step(dt);if(g.cv.ready()){const u=g.cv.take();g.bin.push(u);u.at={k:'ng',g};if(g.bin.length>2)dropFrom(SIM.units,g.bin.shift())}}}
 /* 計算は必ず DT 秒ずつ進める。状態の切替と乱数を引く回数が刻みで変わるため、画面の速さや倍率を計算に持ち込まない。
    DT に満たない端数は acc に残し、次の呼出しへ繰り越す */
@@ -1610,7 +1653,7 @@ const SCN={
     ready:()=>['IDLE','OUT','CHANGE'].includes(ST.draw.s),run:()=>!!MC.draw.item,wait:'次の板を待っています',hitU:'枚',ngU:'枚',cause:'クッションの油圧弁の固着、荷重センサのゼロ点ずれ、潤滑油の不足',act:'クッション圧を測り直し、試し打ちで割れとしわがないことを確かめて再開',effect:'強すぎるとパネルが割れ、プレスが止まります。弱すぎるとしわになり、パネル検査で廃棄します。',hint:'割れでは約9秒止まります。しわは約20秒後にパネル検査で見つかります。',
     on(f){DP.fx=f.tg==='H'?390:-390},end:f=>ST.draw.s==='STOP'&&ST.draw.t>9,off(){DP.fx=0},done:()=>ST.draw.s!=='STOP',meas(f){f.out=false;if(ST.draw.s==='STOP')f.rec.note=`ラインの停止：${ST.draw.t.toFixed(1)} 秒`}},
   WLD:{name:'溶接電流の低下',where:'スポット溶接',tg:[['respot','増し打ち'],['under','アンダーボディ溶接']],eq:t=>t,part:()=>'溶接電源',item:'設定との差',unit:'kA',lim:'±0.8 kA',fmt:v=>sgn(v)+' kA',hold:1e9,dur:24,
-    ready:f=>ST[f.tg].s==='WELD'&&ST[f.tg].t<5,run:f=>!!MC[f.tg].item,wait:'次の溶接を待っています',hitU:'台',ngU:'台',cause:'電極チップの摩耗、二次ケーブルの劣化、冷却水の不足',act:'チップを削り直すか交換し、試し打ちのナゲット径を確かめる',effect:'溶けて固まる部分（ナゲット）が小さくなります。車体検査で「溶接強度の不足」になり、手直し場へ出ます。',hint:'車体検査まで、画面の時間で約30秒（アンダーボディは約65秒）かかります。',
+    ready:f=>{const o=ST[f.tg];return o.s==='JOIN'||o.s==='WELD'&&o.t+(f.tg==='under'?durOf('under','JOIN'):0)<5},run:f=>!!MC[f.tg].item,wait:'次の溶接を待っています',hitU:'台',ngU:'台',cause:'電極チップの摩耗、二次ケーブルの劣化、冷却水の不足',act:'チップを削り直すか交換し、試し打ちのナゲット径を確かめる',effect:'溶けて固まる部分（ナゲット）が小さくなります。車体検査で「溶接強度の不足」になり、手直し場へ出ます。',hint:'車体検査まで、画面の時間で約30秒（アンダーボディは約65秒）かかります。',
     on(f){WD.fx[f.tg]=-1.9},off(f){WD.fx[f.tg]=0},meas(f){f.out=false}},
   JIG:{name:'側面の位置ずれ',where:'ボディ組付け',tg:[['L','左の側面'],['R','右の側面']],eq:()=>'frame',part:t=>t==='L'?'左の治具':'右の治具',item:'基準からのずれ',unit:'mm',lim:'±1.2 mm',fmt:v=>sgn(v)+' mm',hold:1e9,dur:24,
     ready:()=>['IDLE','PART'].includes(ST.frame.s),run:()=>!!MC.frame.item,wait:'次の組付けを待っています',hitU:'台',ngU:'台',cause:'位置決めピンの摩耗、治具に付いた溶接の飛び散り、クランプの空気圧不足',act:'ピンを交換し、治具の位置を基準ゲージで合わせ直す',effect:'側面がずれたまま仮付けされます。車体検査で「寸法のずれ」になります。',hint:'車体検査まで、画面の時間で約50秒かかります。',
@@ -1626,7 +1669,18 @@ const SCN={
     on(f){OV.fx=f.tg==='L'?-32:32},off(){OV.fx=0},meas(f){const e=OV.T.oven2-P.t2;f.out=Math.abs(e)>P.tTol;if(!f.out)return;peak(f.rec,e);for(const s of MC.oven2.slots)if(s&&s.t<MUL.oven2.dwell)markId(f.rec,s.u,'車体',e)}},
   BTH:{name:'上塗りブースの異常',where:'上塗りブース ベース',tg:[['DUST','給気フィルタの破れ'],['FLOW','塗料の吐出不足']],eq:()=>'base',part:t=>t==='DUST'?'給気フィルタ':'塗装ロボットのベル',item:'正常値との比',unit:'%',lim:'80〜120 %',fmt:v=>v.toFixed(0)+' %',hold:1e9,dur:24,
     ready:()=>['IDLE','COLOR'].includes(ST.base.s),run:()=>!!MC.base.item,wait:'次の車体の塗装を待っています',hitU:'台',ngU:'台',cause:'フィルタの破れ・取付け不良、塗料カートリッジの詰まり、ベルの汚れ',act:'フィルタを交換してブースを清掃、またはベルを洗浄して吐出量を測り直す',effect:'フィルタが破れると、ほこりが付いて「ゴミブツ」になります。吐出が足りないと「ベース膜厚の不足」になります。',hint:'塗装検査まで、画面の時間で約85秒かかります。',
-    on(f){if(f.tg==='DUST')BO.dust=true;else BO.flow=.6},off(){BO.dust=false;BO.flow=1},meas(f){f.out=false}}};
+    on(f){if(f.tg==='DUST')BO.dust=true;else BO.flow=.6},off(){BO.dust=false;BO.flow=1},meas(f){f.out=false}},
+  VAC:{name:'型内の真空不足',where:'大型鋳造',tg:[['V','真空弁の漏れ']],eq:()=>'gcast',part:()=>'真空弁',item:'設定との差',unit:'kPa',lim:'+5 kPa',fmt:v=>sgn(v,0)+' kPa',hold:1e9,dur:14,
+    ready:()=>['IDLE','OUT','SPRAY'].includes(ST.gcast.s),run:()=>!!MC.gcast.item&&ST.gcast.s!=='OUT',wait:'次の鋳造を待っています',hitU:'個',ngU:'個',cause:'真空弁への溶湯のかみ込み、型の合わせ面のパッキンの劣化、真空ポンプの能力低下',act:'真空弁を清掃し、型を閉じて圧力の下がり方を確かめる',effect:'型の中に残った空気を巻き込み、鋳物の中に空洞（鋳巣）ができます。X線検査で外し、溶かして戻します。車体には使いません。',hint:'X線検査まで、画面の時間で約40秒です。棚の在庫が尽きると、アンダーボディ溶接が鋳物を待ちます。',
+    on(){GC.vfx=30},off(){GC.vfx=0},meas(f){f.out=false}},
+  MLD:{name:'金型温度のずれ',where:'大型鋳造',tg:[['F','固定型の温調'],['M','可動型の温調']],eq:()=>'gcast',part:t=>t==='F'?'固定型の温調':'可動型の温調',item:'設定との差',unit:'℃',lim:'−25 ℃',fmt:v=>sgn(v,0)+' ℃',hold:1e9,dur:14,
+    ready:()=>['IDLE','OUT','SPRAY'].includes(ST.gcast.s),run:()=>!!MC.gcast.item&&ST.gcast.s!=='OUT',wait:'次の鋳造を待っています',hitU:'個',ngU:'個',cause:'温調機のヒータの故障、温調油の配管の詰まり、離型剤の吹きすぎ',act:'温調の流量と温度を確かめ、捨て打ちをして型を温め直す',effect:'溶湯が型の端まで届く前に固まり、「湯回り不良」になります。検査で外し、溶かして戻します。',hint:'X線検査まで、画面の時間で約40秒です。',
+    on(){GC.mfx=-85},off(){GC.mfx=0},meas(f){f.out=false}},
+  QCH:{name:'冷却むら',where:'鋳物の冷却',tg:[['L','左のノズルの詰まり'],['R','右のノズルの詰まり']],eq:()=>'cool',part:t=>(t==='L'?'左':'右')+'の冷却ノズル',item:'左右の温度差',unit:'℃',lim:'10 ℃',fmt:v=>f1a(v)+' ℃',hold:1e9,dur:6,
+    ready:()=>['IDLE','OUT','BLOW'].includes(ST.cool.s),run:()=>ST.cool.s==='QUENCH',wait:'次の冷却を待っています',hitU:'個',ngU:'個',cause:'冷却ノズルの詰まり、循環ポンプの流量低下、沈めるまでの時間のばらつき',act:'ノズルを清掃し、左右の流量をそろえる',effect:'左右で縮み方が違い、鋳物が大きくゆがみます。矯正では直しきれず、寸法検査で外します。',hint:'寸法検査まで、画面の時間で約30秒です。',
+    on(){GC.qfx=30},off(){GC.qfx=0},meas(f){f.out=false}}};
+const f1a=v=>v.toFixed(1);
+function anmCast(code,u,v,lim){const f=fOf(code);if(!f||Math.abs(v)<=lim)return;mk1(code,u,v,'鋳物');raise(f)}
 const mk1=(code,u,v,name)=>{const f=fOf(code);if(!f)return;peak(f.rec,v);markId(f.rec,u,name,v);return f};
 function anmBh(u){const v=u.d.bh-P.bh;if(Math.abs(v)<=P.bhTol)return;const f=mk1('BHF',u,v,'パネル');if(f&&v<0)raise(f)}
 function anmMiss(u){const f=fOf('BHF');if(f)raise(f)}
@@ -1638,6 +1692,8 @@ function anmBooth(u){const f=fOf('BTH');if(!f)return;const v=f.tg==='DUST'?BO.dp
 // 測定値が外れた理由を、上流の記録からたどる
 function anmJudge(u){const own=(c,ok=()=>true)=>(u.anom||[]).filter(m=>m.al.code===c&&ok(m)),d=u.d,M={[WHY[0]]:()=>own('WLD',m=>d[m.al.eq==='under'?'nugU':'nugR']<P.nugMin),[WHY[1]]:()=>own('JIG'),[WHY[2]]:()=>own('EDV'),[WHY[3]]:()=>own('OVN',m=>m.val<0),[WHY[4]]:()=>own('OVN',m=>m.val>0),[WHY[5]]:()=>own('BTH',m=>m.al.part.includes('ベル')),[WHY[6]]:()=>own('BTH',m=>m.al.part.includes('フィルタ'))};
   anmCause(u,u.res,u.res.why.map(w=>[w,M[w]?M[w]():[]]))}
+// 棚には、運転開始前に作った鋳物の在庫がある
+for(let i=0;i<5;i++){const u=newCast();u.old=true;u.stg=6;Object.assign(u.d,{cTm:cvar(P.tMelt,1),cH2:cvar(.1,.005),cVac:cvar(P.vac,.4),cMold:cvar(P.tMold,1),cVel:cvar(5,.05),cFill:cvar(99.5,.05),cOut:cvar(250,2),cDt:cvar(4,.4),cWarp:cvar(1,.05),cBurr:cvar(.1,.01),cPor:cvar(.4,.03),cBore:cvar(0,.015)});u.d.cRes=u.d.cWarp*.35;u.d.cDev=u.d.cRes+.1;RACK.C.push(u);u.at={k:'rack',id:'C'}}
 // 初期状態：ラインに仕掛品がある「稼働途中」から始める
 for(let i=0;i<60000&&SIM.finished.length<2;i++)step(.05);
 events.length=0;for(const k in TR)delete TR[k];
@@ -1655,7 +1711,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
  float nw = 1.0 - 0.0576 / ( hi + 0.24 - 0.76 ); c *= nw / hi; float k = 1.0 - 1.0 / ( 0.15 * ( hi - nw ) + 1.0 ); return mix( c, vec3( nw ), k ); }`);
 renderer.toneMapping=THREE.CustomToneMapping;renderer.toneMappingExposure=1;
 view.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xC3CBD3);scene.fog=new THREE.Fog(0xC3CBD3,210,460);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xC3CBD3);scene.fog=new THREE.Fog(0xC3CBD3,235,480);
 const camera=new THREE.PerspectiveCamera(38,1,.3,500);
 const orbit=new THREE.OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.12;orbit.maxPolarAngle=1.52;orbit.minDistance=4;orbit.maxDistance=260;
 // 環境光：天井照明の並ぶ工場を小さく作り、反射と間接光の元にする
@@ -1663,8 +1719,8 @@ const orbit=new THREE.OrbitControls(camera,renderer.domElement);orbit.enableDamp
  bx(0xC9CED2,.62,0,4,0,40,12,30,THREE.BackSide);bx(0x9A9C98,.55,0,-1.9,0,40,.1,30);bx(0x6F7C88,.6,0,0,-14.8,40,3,.1);for(let i=-3;i<4;i++)for(const z of[-9,-3,3,9])bx(0xFFFBF2,9,i*5.4,9.7,z,3.4,.1,.7);for(let i=-2;i<3;i++)bx(0xDCEBFA,3.2,i*7,6.4,-14.7,5,2.4,.1);
  const p=new THREE.PMREMGenerator(renderer);scene.environment=p.fromScene(s,.03).texture;p.dispose()}
 scene.add(new THREE.HemisphereLight(0xffffff,0x8C9094,.22));
-const sun=new THREE.DirectionalLight(0xFFF7EC,1.12);sun.position.set(-50,85,45);sun.target.position.set(-20,0,3);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;sun.shadow.radius=2.2;
-Object.assign(sun.shadow.camera,{left:-92,right:92,top:74,bottom:-74,near:1,far:260});scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xFFF7EC,1.12);sun.position.set(-48,85,34);sun.target.position.set(-18,0,-8);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;sun.shadow.radius=2.2;
+Object.assign(sun.shadow.camera,{left:-95,right:95,top:82,bottom:-82,near:1,far:270});scene.add(sun,sun.target);
 /* ---- 質感：つなぎ目のない模様を実行時に作る ---- */
 const nz=(()=>{let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647,T=new Float32Array(65536).map(r);return(x,y,p)=>{const X=Math.floor(x),Y=Math.floor(y),f=x-X,g=y-Y,u=f*f*(3-2*f),v=g*g*(3-2*g),a=(i,j)=>T[(((X+i)%p+p)%p)+(((Y+j)%p+p)%p)*256&65535];return(a(0,0)*(1-u)+a(1,0)*u)*(1-v)+(a(0,1)*(1-u)+a(1,1)*u)*v}})();
 const fbm=(x,y,p,o=4)=>{let a=0,w=.5,t=0;for(let i=0;i<o;i++){a+=nz(x,y,p)*w;t+=w;x*=2;y*=2;p*=2;w*=.5}return a/t};
@@ -1734,7 +1790,7 @@ function bake(g){const by=new Map(),dyn=[];g.updateMatrix();
   dyn.forEach(d=>bake(d))}
 const _n3=new THREE.Matrix3(),dynK=o=>{o.userData.k=1;return o};
 /* ---- 床と建屋 ---- */
-const RM={x0:-97,x1:56,z0:-54,z1:62,h:15.5},roomG=new THREE.Group();scene.add(roomG);const sides=[];
+const RM={x0:-97,x1:61,z0:-79,z1:62,h:15.5},roomG=new THREE.Group();scene.add(roomG);const sides=[];
 {const W=RM.x1-RM.x0,D=RM.z1-RM.z0,cx=(RM.x0+RM.x1)/2,cz=(RM.z0+RM.z1)/2;
  const conc=pixTex(768,(u,v)=>{const a=fbm(u*5,v*5,5,4),b=fbm(u*2+3,v*2,2,2),c=nz(u*256,v*256,256),k=.6+.09*(a-.5)+.05*(b-.5)+.035*(c-.5),j=Math.min(u,v,1-u,1-v)<.0016?.72:1;return[k*j,k*j*1.0,k*j*.985]},true),
   concR=pixTex(256,(u,v)=>{const a=fbm(u*8,v*8,8,4),b=fbm(u*3,v*3+5,3,2),k=clamp(.34+.4*a+.25*(b-.4),.2,1);return[k,k,k]},false);
@@ -1745,10 +1801,10 @@ const RM={x0:-97,x1:56,z0:-54,z1:62,h:15.5},roomG=new THREE.Group();scene.add(ro
  // 通路（緑の塗り床と黄線）、危険範囲の縞
  const flat=(m,x0,z0,x1,z1,y=.004)=>{const o=box(roomG,m,(x0+x1)/2,y,(z0+z1)/2,x1-x0,.012,z1-z0,0);o.castShadow=false;return o},grn=mat(0x5E8573,{roughness:.55});
  const aisle=(x0,z0,x1,z1,al)=>{flat(grn,x0,z0,x1,z1);if(al!=='z')for(const z of[z0,z1])flat(M.line,x0,z-.11,x1,z+.11,.012);if(al!=='x')for(const x of[x0,x1])flat(M.line,x-.11,z0,x+.11,z1,.012)};
- aisle(-70,22.6,52,26,'x');aisle(-64,-38.8,52,-35.4,'x');aisle(52,-50,55,58,'z');aisle(-64,56.4,52,59.6,'x');
+ aisle(-70,22.6,56.6,26,'x');aisle(-64,-38.8,56.6,-35.4,'x');aisle(56.6,-75,59.6,59.6,'z');aisle(-64,56.4,56.6,59.6,'x');aisle(-70,-55.4,56.6,-52.2,'x');
  for(const[x,z,n,ax]of[[-60,22.8,8,'x'],[30,22.8,8,'x'],[-40,-38.6,8,'x']])for(let i=0;i<n;i++)flat(M.white,x+i*.9,z,x+i*.9+.45,z+3,.014);
  const txt=(s,x,z,w)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/6),new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.65,roughnessMap:grimeR,opacity:.95,map:canvasTex(1024,170,(q,W,H)=>{q.fillStyle='#1F3F73';q.font='700 104px '+JF;q.textBaseline='middle';q.fillText(s,8,H/2)})}));m.rotation.x=-Math.PI/2;m.position.set(x+w/2,.03,z);scene.add(m)};
- txt('プレス →',-61,-33.4,18);txt('← 車体溶接',34,.4,18);txt('前処理・電着・乾燥 →',-88,14,26);txt('← 塗装',38,51.6,16);txt('← 検査・払出し',-68,54.4,20);
+ txt('プレス →',-61,-33.4,18);txt('後ろ床の鋳造 →',-91,-54,18);txt('← 車体溶接',34,.4,18);txt('前処理・電着・乾燥 →',-88,14,26);txt('← 塗装',38,51.6,16);txt('← 検査・払出し',-68,54.4,20);
  // 壁：カメラが外へ出た側は描かない
  const wallT=canvasTex(1024,1024,(q,w,h)=>{const g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#C9CECF');g.addColorStop(1,'#D8DAD6');q.fillStyle=g;q.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){q.fillStyle='rgba(70,80,88,.17)';q.fillRect(x,0,5,h);q.fillStyle='rgba(255,255,255,.35)';q.fillRect(x+5,0,4,h)}
    q.fillStyle='#8FA3AE';q.fillRect(0,h*.8,w,h*.2);q.fillStyle='#5F727D';q.fillRect(0,h*.79,w,10);q.fillStyle='#4A5054';q.fillRect(0,h*.985,w,h*.015);q.fillStyle='#6C757A';q.fillRect(150,h*.15,w-300,h*.22);for(let i=0;i<4;i++){const s=q.createLinearGradient(0,h*.16,0,h*.36);s.addColorStop(0,'#F4FAFF');s.addColorStop(1,'#CFE0EC');q.fillStyle=s;q.fillRect(162+i*177,h*.162,168,h*.196)}});
@@ -1758,7 +1814,7 @@ const RM={x0:-97,x1:56,z0:-54,z1:62,h:15.5},roomG=new THREE.Group();scene.add(ro
  const shut=(g,x,w,h)=>{box(g,M.frame,x,h/2,.12,w+.8,h+.6,.2);for(let i=0;i<h/.32;i++)box(g,M.duct,x,.16+i*.32,.26,w,.3,.1);box(g,M.cover,x,h+.6,.5,w+.9,1,.9);for(const s of[-1,1])box(g,M.haz,x+s*(w/2+.75),1.4,.5,.3,2.8,.3)},
   man=(g,x)=>{box(g,M.frame,x,2.2,.08,2.3,4.4,.16);box(g,M.pale,x,2.15,.18,2,4.2,.1);box(g,M.glass,x,3.2,.24,1.1,1,.03);box(g,M.steel,x+.75,2.1,.3,.12,.35,.1);box(g,M.grn,x,4.85,.15,1.6,.55,.16)};
  wall(W,cx,RM.z0,0,c=>c.z>RM.z0,g=>{man(g,-30);man(g,44);box(g,M.red,-26,1.9,.4,1.3,1.8,.6);cyl(g,M.red,-24.8,.8,.7,.22,1.3,'y')});wall(W,cx,RM.z1,Math.PI,c=>c.z<RM.z1,g=>{shut(g,24,9,9);man(g,-30)});
- wall(D,RM.x0,cz,Math.PI/2,c=>c.x>RM.x0,g=>{shut(g,-28,14,9.5);shut(g,42,9,9)});wall(D,RM.x1,cz,-Math.PI/2,c=>c.x<RM.x1,g=>{man(g,10)});
+ wall(D,RM.x0,cz,Math.PI/2,c=>c.x>RM.x0,g=>{shut(g,-40.5,14,9.5);shut(g,29.5,9,9);shut(g,58,9,9)});wall(D,RM.x1,cz,-Math.PI/2,c=>c.x<RM.x1,g=>{man(g,22.5)});
  // 天井：トラスと照明。下から見上げた時だけ描く
  {const g=new THREE.Group();scene.add(g);const c=add(g,new THREE.PlaneGeometry(W,D),mat(0xB9BEC1,{roughness:.9,emissive:0x8A8E92,userData:{}}),cx,RM.h,cz,false);c.rotation.x=Math.PI/2;const n=9;for(let i=0;i<=n;i++){const x=RM.x0+W*i/n;for(const y of[13.4,15.2])box(g,M.alu,x,y,cz,.35,.25,D);for(let j=0;j<24;j++){const z=RM.z0+D*j/24,d=D/24;rod(g,M.alu,[x,j%2?13.4:15.2,z],[x,j%2?15.2:13.4,z+d],.07)}}
   for(let i=0;i<n;i++)for(let j=0;j<5;j++){const x=RM.x0+W*(i+.5)/n,z=RM.z0+D*(j+.5)/5;box(g,M.white,x,13.2,z,6,.18,.8);add(g,rbox(5.8,.08,.6,0),M.tube,x,13.08,z,false)}
@@ -1771,8 +1827,9 @@ const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),seg=(p,a,b)=>ease(clamp((p-a)/
    道具 gun:スポット溶接ガン bell:回転霧化の塗装機 noz:塗布ノズル hem:ローラー scan:レーザ計測器 grip:つかみ具 */
 const RL=3.15,RS=1.5,ROBM=mat(0xE8740C,{roughness:.34}),ROBW=mat(0xE4E7E6,{roughness:.36}),ROBD=mat(0x2B2F34,{roughness:.45,metalness:.2});
 const link2=(r0,r1,L,d)=>memo(`l${r0},${r1},${L},${d}`,()=>{const s=new THREE.Shape(),a=Math.acos((r0-r1)/L);s.absarc(0,0,r0,a,-a+Math.PI*2,false);s.absarc(L,0,r1,-a,a,false);const g=new THREE.ExtrudeGeometry(s,{depth:d-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelOffset:-.05,bevelSegments:1,curveSegments:9});g.translate(0,0,-(d-.12)/2);g.setIndex([...Array(g.attributes.position.count).keys()]);return g});
-const TCP={gun:1.42,bell:1.12,noz:1.12,hem:1.08,scan:1.5,grip:.95};
+const TCP={gun:1.42,bell:1.12,noz:1.12,hem:1.08,scan:1.5,grip:.95,cut:1.2};
 const TOOL={
+ cut(w){box(w,M.dark,0,-.64,0,.36,.34,.36,.04);cyl(w,M.motor,.32,-.6,0,.15,.5,'y');cyl(w,M.steel,0,-.92,0,.09,.3,'y');cyl(w,M.roll,0,-1.1,0,.3,.04,'y');box(w,M.line,-.02,-.98,-.2,.5,.2,.05,.01);hose(w,mat(0x2B62A8),[[-.1,-.5,.15],[-.45,-.2,.2],[-.3,.2,.2]],.035,6)},
  // C形のガン：変圧器、固定側の腕、サーボ加圧の腕、銅の電極、冷却水ホース
  gun(w){box(w,M.dark,0,-.62,0,.34,.3,.42,.03);box(w,M.pale,-.42,-.66,0,.46,.36,.36,.04);box(w,M.cu,-.16,-.86,0,.16,.2,.3);for(const s of[-1,1]){beam(w,M.cu,[-.1,-.8,s*.2],[-.02,-1.18,s*.34],.13,.1);cyl(w,M.brass,0,-1.3,s*.22,.055,.2);cyl(w,M.cu,0,-1.36,s*.1,.04,.12)}cyl(w,M.steel,0,-.96,.36,.09,.4,'y');hose(w,mat(0x2B62A8),[[-.5,-.5,.12],[-.8,-.25,.2],[-.5,.15,.2]],.035,6);hose(w,mat(0xB3352C),[[-.5,-.5,-.12],[-.85,-.2,-.2],[-.5,.15,-.2]],.035,6)},
  bell(w){turn(w,M.pale,0,-1.0,0,[[0,0],[.11,0],[.17,.1],[.17,.42],[.12,.56],[0,.56]]);turn(w,M.steel,0,-1.12,0,[[0,.02],[.12,0],[.06,.12],[0,.12]]);ring(w,M.dark,0,-.86,0,.23,.025,'y',16);for(let i=0;i<6;i++){const a=i*1.047;cyl(w,M.pale,Math.cos(a)*.23,-.94,Math.sin(a)*.23,.02,.18,'y')}cyl(w,M.amber,-.24,-.62,0,.1,.32,'y')},
@@ -1857,7 +1914,7 @@ const stand=(g,x,z)=>{for(const s of[-1,1]){box(g,M.alu,x+s*1.7,.84,z,.2,.14,3.2
 const mistM=new THREE.SpriteMaterial({toneMapped:false,transparent:true,depthWrite:false,opacity:.34,map:canvasTex(128,128,q=>{const g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(226,242,252,1)');g.addColorStop(.35,'rgba(210,234,248,.55)');g.addColorStop(1,'rgba(200,228,245,0)');q.fillStyle=g;q.fillRect(0,0,128,128)})});
 /* ---- 製品：板 → パネル → 車体 → 塗装 ----  車体は前が +x、スキッドの底が y=0。面はすべて関数から作る */
 const BMAT=(c,r,m,o)=>mat(c,Object.assign({roughness:r,metalness:m,side:THREE.DoubleSide,map:grimeC},o));
-const BM={biw:BMAT(0xA9B0B6,.4,.82),cut:BMAT(0xB4BABF,.36,.85),phos:BMAT(0x868D8B,.78,.3),edw:BMAT(0x474E50,.3,.1),ed:BMAT(0x596163,.55,.05),spot:mat(0x5F4632,{roughness:.6,metalness:.4}),spotN:mat(0x7A4E2C,{roughness:.5,metalness:.5}),seam:mat(0xD8C28C,{roughness:.55}),ubc:mat(0x24282B,{roughness:.85})};
+const BM={cast:BMAT(0xD2D6D8,.52,.62),biw:BMAT(0xA9B0B6,.4,.82),cut:BMAT(0xB4BABF,.36,.85),phos:BMAT(0x868D8B,.78,.3),edw:BMAT(0x474E50,.3,.1),ed:BMAT(0x596163,.55,.05),spot:mat(0x5F4632,{roughness:.6,metalness:.4}),spotN:mat(0x7A4E2C,{roughness:.5,metalness:.5}),seam:mat(0xD8C28C,{roughness:.55}),ubc:mat(0x24282B,{roughness:.85})};
 RCP.forEach(r=>{const mt=r.id==='S'||r.id==='B';r.Mp=BMAT(r.pri,.62,0);r.Mb=BMAT(r.col,.5,mt?.35:.05);r.Mc=BMAT(r.col,.1,mt?.4:.08);r.Mf=BMAT(r.col,.15,mt?.42:.08)});
 // 点列をなめらかにつなぐ
 const spl=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const p=pts[i],q=pts[i+1],a=pts[i-1]||p,b=pts[i+2]||q,h=q[0]-p[0],t=clamp((x-p[0])/h,0,1),m0=(q[1]-a[1])/((q[0]-a[0])||1)*h,m1=(b[1]-p[1])/((b[0]-p[0])||1)*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*p[1]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*q[1]+(t3-t2)*m1};
@@ -1893,24 +1950,40 @@ GB.roof=joinG([new Srf().grid(20,10,(u,v)=>{const x=lerp(.98,-2.62,u),y=topY(x),
 const SK=[0x3F4A55,.5,.6];
 GB.floor=parts((g,m)=>{box(g,m,-.05,.42,0,3.5,.05,2.5);for(const z of[-.95,-.55,-.15,.25,.65,1.05])box(g,m,-.05,.46,z-.05,3.2,.03,.12);for(const x of[-1.4,-.7,.1,.9,1.5])box(g,m,x,.51,0,.16,.12,2.5);for(const s of[-1,1]){box(g,m,-.1,.5,s*1.24,3.7,.22,.16);
   // 前後の骨格、足まわりの取付部、車輪の覆い
-  beam(g,m,[1.5,.52,s*.7],[2.1,.78,s*.66],.16,.16);box(g,m,2.88,.8,s*.64,1.65,.2,.15);box(g,m,-2.6,.78,s*.72,2.1,.16,.14);beam(g,m,[-1.4,.52,s*.76],[-1.75,.74,s*.72],.14,.16);
-  turn(g,m,2.52,.78,s*.98,[[.42,0],[.4,.4],[.28,.62],[.1,.66],[0,.66]],0,16);turn(g,m,-2.32,.8,s*.98,[[.3,0],[.28,.42],[.12,.52],[0,.52]],0,14);
-  for(let i=0;i<7;i++){const a=.25+i*.38,b=a+.38;beam(g,m,[AR+Math.cos(a)*.74,.44+Math.sin(a)*.74,s*1.12],[AR+Math.cos(b)*.74,.44+Math.sin(b)*.74,s*1.12],.42,.03);if(i<6)beam(g,m,[AF+Math.cos(a+.2)*.74,.44+Math.sin(a+.2)*.74,s*1.08],[AF+Math.cos(b+.2)*.74,.44+Math.sin(b+.2)*.74,s*1.08],.34,.03)}
+  beam(g,m,[1.5,.52,s*.7],[2.1,.78,s*.66],.16,.16);box(g,m,2.88,.8,s*.64,1.65,.2,.15);beam(g,m,[-1.4,.52,s*.76],[-1.75,.74,s*.72],.14,.16);
+  turn(g,m,2.52,.78,s*.98,[[.42,0],[.4,.4],[.28,.62],[.1,.66],[0,.66]],0,16);
+  for(let i=0;i<6;i++){const a=.25+i*.38,b=a+.38;beam(g,m,[AF+Math.cos(a+.2)*.74,.44+Math.sin(a+.2)*.74,s*1.08],[AF+Math.cos(b+.2)*.74,.44+Math.sin(b+.2)*.74,s*1.08],.34,.03)}
   box(g,m,3.45,1.12,s*.92,.5,.1,.1);beam(g,m,[1.95,1.5,s*1.18],[3.4,1.14,s*.95],.1,.1)}
-  box(g,m,-2.65,.86,0,1.95,.05,1.7);box(g,m,-1.66,.66,0,.05,.44,2.3);for(const x of[-3.3,-2.7,-2.1])box(g,m,x,.8,0,.12,.1,1.6);box(g,m,-3.6,.78,0,.07,.62,2.4);box(g,m,-3.66,.74,0,.12,.2,2.5);box(g,m,1.72,.98,0,.05,1.06,2.6);box(g,m,1.9,1.48,0,.34,.16,2.5);box(g,m,1.6,.7,0,.2,.3,1.1);box(g,m,3.74,.8,0,.12,.24,2.1);box(g,m,3.5,1.12,0,.1,.1,1.9);for(const s of[-1,0,1])box(g,m,3.5,.9,s*.8,.1,.4,.1);box(g,m,1.62,1.36,0,.1,.1,2.5)});
+  box(g,m,1.72,.98,0,.05,1.06,2.6);box(g,m,1.9,1.48,0,.34,.16,2.5);box(g,m,1.6,.7,0,.2,.3,1.1);box(g,m,3.74,.8,0,.12,.24,2.1);box(g,m,3.5,1.12,0,.1,.1,1.9);for(const s of[-1,0,1])box(g,m,3.5,.9,s*.8,.1,.4,.1);box(g,m,1.62,1.36,0,.1,.1,2.5)});
+/* 後ろ床の鋳物：薄い床板、縦横の骨、格子のリブ、足まわりの塔、車輪の覆いを1個の形にする */
+const slab=(g,m,x,y,z,w,h,d)=>box(g,m,x,y,z,w,h,d,0),rib=(g,m,a,b,h,w)=>{const o=beam(g,m,a,b,w,h);o.geometry=rbox(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])+.02,h,w,0)};
+GB.cast=parts((g,m)=>{slab(g,m,-2.62,.85,0,1.95,.035,1.6);
+  for(const s of[-1,1]){box(g,m,-2.6,.77,s*.76,2.1,.24,.13);rib(g,m,[-1.42,.53,s*.78],[-1.72,.74,s*.76],.2,.13);
+    // 足まわりの塔と、力を逃がす放射状のリブ
+    turn(g,m,-2.32,.8,s*.98,[[.32,0],[.27,.42],[.14,.5],[.07,.5],[.07,.46],[0,.46]],0,16);for(let i=0;i<8;i++){const a=i*.785+.2;rib(g,m,[-2.32+Math.cos(a)*.26,1.0,s*.98+Math.sin(a)*.2],[-2.32+Math.cos(a)*.46,.92,s*.98+Math.sin(a)*.27],.26,.03)}
+    for(let i=0;i<7;i++){const a=.25+i*.38,b=a+.38;beam(g,m,[AR+Math.cos(a)*.74,.44+Math.sin(a)*.74,s*1.12],[AR+Math.cos(b)*.74,.44+Math.sin(b)*.74,s*1.12],.42,.035)}
+    for(const x of[-3.3,-2.85,-1.95])cyl(g,m,x,.93,s*.6,.055,.14,'y')}
+  // 骨のあいだを斜めにつなぐ格子
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=-3.5+i*.45,X=x+.45,z=-.66+j*.44,Z=z+.44;rib(g,m,[x,.91,z],[X,.91,Z],.1,.028);rib(g,m,[X,.91,z],[x,.91,Z],.1,.028)}
+  for(const x of[-3.5,-3.05,-2.6,-2.15,-1.7])slab(g,m,x,.9,0,.035,.13,1.5);for(const x of[-3.3,-2.7,-2.1])box(g,m,x,.76,0,.12,.12,1.5);
+  box(g,m,-1.64,.64,0,.06,.46,2.3);slab(g,m,-1.55,.44,0,.2,.05,2.3);box(g,m,-3.6,.78,0,.07,.62,2.4);box(g,m,-3.66,.74,0,.12,.2,2.5);for(let i=0;i<7;i++)slab(g,m,-3.52,.8,-.96+i*.32,.12,.4,.03)});
+// 切る前に付いている湯口（ビスケットと湯道）と、端の湯だまり
+GB.gate=parts((g,m)=>{cyl(g,m,-.72,.62,0,.3,.42,'x');box(g,m,-.98,.6,0,.2,.2,1.7);for(let i=0;i<5;i++)rib(g,m,[-1.02,.6,-.72+i*.36],[-1.6,.62,-.9+i*.45],.09,.2);for(const s of[-1,1]){for(const x of[-3.2,-1.9])box(g,m,x,.8,s*1.42,.26,.1,.2);box(g,m,-3.86,.8,s*.6,.22,.1,.3)}});
+// 鋼とアルミをつなぐリベット
+const RVP=[];for(let i=0;i<13;i++)RVP.push([-1.5,.475,-1.08+i*.18]);for(const s of[-1,1])for(let i=0;i<5;i++)RVP.push([-1.42-i*.06,.6+i*.05,s*.88]);
 const doorL=(D,s)=>new Srf().cols(doorSeg(D),5,s,.008).geo(),hand=(D,s)=>parts((g,m)=>{const x=D[0]+.3,y=beltY(x)-.16;box(g,m,x,y,s*(zAt(x,y)+.035),.3,.05,.05);const z=(X,Y)=>s*(zAt(X,Y)-.07);box(g,m,(D[0]+D[1])/2,1.05,z(0,1.05),D[1]-D[0]-.24,.9,.05);box(g,m,(D[0]+D[1])/2,beltY(0)-.05,z(0,1.5),D[1]-D[0]-.16,.1,.09)});
 GB.dL=joinG([doorL(DF,1),hand(DF,1),doorL(DB,1),hand(DB,1),new Srf().cols(fendSeg,5,1).geo()]);GB.dR=joinG([doorL(DF,-1),hand(DF,-1),doorL(DB,-1),hand(DB,-1),new Srf().cols(fendSeg,5,-1).geo()]);
 GB.hood=joinG([new Srf().grid(14,10,(u,v)=>{const x=lerp(3.72,1.98,u),y0=Math.min(topY(x)-.05,beltY(x)-.03),z=zAt(x,y0)-.02,q=v*2-1;return[x,y0+.09*(1-q*q)+(Math.abs(Math.abs(q)-.5)<.12?.02:0),q*z]}).geo(),parts((g,m)=>{for(const s of[-1,1])beam(g,m,[2.1,1.5,s*.7],[3.5,1.2,s*.55],.12,.05);box(g,m,2.15,1.52,0,.12,.05,2)})]);
 const HP3=spl([[0,2.4],[.3,2.18],[.62,1.68],[.8,1.38],[1,.98]]),HX=spl([[0,-2.6],[.3,-3.06],[.62,-3.6],[.8,-3.74],[1,-3.72]]);
 const hat=(u,q)=>{const y=HP3(u),x=HX(u),z=zAt(Math.max(x,-3.7),y)-.04;return[x-.05*(1-q*q),y+.04*(1-q*q)*(1-u),q*z]};
 GB.hatch=(()=>{const S=new Srf();for(const[a,b,c,d,n,m]of[[0,.09,-1,1,2,10],[.09,.55,-1,-.86,8,1],[.09,.55,.86,1,8,1],[.55,1,-1,1,8,10]])S.grid(n,m,(u,v)=>hat(lerp(a,b,u),lerp(d,c,v)));return S.geo()})();
-GB.clo=joinG([GB.dL,GB.dR,GB.hood,GB.hatch]);GB.all=joinG([GB.floor,GB.sL,GB.sR,GB.roof,GB.clo]);
+GB.clo=joinG([GB.dL,GB.dR,GB.hood,GB.hatch]);GB.all0=joinG([GB.floor,GB.sL,GB.sR,GB.roof,GB.clo]);GB.all=joinG([GB.all0,GB.cast]);
 GB.skid=parts((g,m)=>{for(const s of[-1,1]){box(g,m,0,.1,s*.62,6.6,.2,.2);beam(g,m,[3.3,.1,s*.62],[3.6,.26,s*.62],.2,.12)}for(const x of[-2.6,-.9,1,2.7]){box(g,m,x,.14,0,.18,.12,1.6);for(const s of[-1,1])cyl(g,m,x,.28,s*.72,.06,.2,'y')}});
 // 溶接の打点：U 床まわり S 開口まわり
-const WP={U:[],S:[]};for(let i=0;i<13;i++)for(const s of[-1,1])WP.U.push([-1.7+i*.27,.63,s*1.24]);for(const x of[-1.4,-.7,.1,.9,1.5])for(const z of[-.8,-.3,.3,.8])WP.U.push([x,.58,z]);for(const s of[-1,1])for(let i=0;i<5;i++)WP.U.push([2.2+i*.32,.92,s*.64],[-3.4+i*.36,.87,s*.72]);
+const WP={U:[],S:[]};for(let i=0;i<13;i++)for(const s of[-1,1])WP.U.push([-1.7+i*.27,.63,s*1.24]);for(const x of[-1.4,-.7,.1,.9,1.5])for(const z of[-.8,-.3,.3,.8])WP.U.push([x,.58,z]);for(const s of[-1,1])for(let i=0;i<5;i++)WP.U.push([2.2+i*.32,.92,s*.64]);
 for(const s of[-1,1]){const P=(x,y)=>WP.S.push([x,y,s*(zAt(x,y)+.01)]);for(let i=0;i<20;i++)P(-1.55+i*.18,.46);for(const x of[-.05,-1.67,1.68])for(let i=0;i<6;i++){const y=.8+i*.24;if(y<topY(x)-.1)P(x,y)}for(let i=0;i<14;i++){const x=-2.5+i*.25;P(x,topY(x)-.07)}for(let i=0;i<7;i++){const a=.35+i*.4;P(AR+Math.cos(a)*.86,.44+Math.sin(a)*.86)}for(let i=0;i<4;i++){const x=1.05+i*.22;P(x,topY(x)-.08)}}
 const spotG=(a,r)=>joinG(a.map(p=>{const g=new THREE.IcosahedronGeometry(r,0);const n=g.attributes.position.count;g.setIndex([...Array(n).keys()]);g.translate(...p);return g}));
-GB.spU=spotG(WP.U,.03);GB.spS=spotG(WP.S,.028);GB.spN=60;
+GB.spU=spotG(WP.U,.03);GB.spS=spotG(WP.S,.028);GB.spN=60;GB.rv=spotG(RVP,.034);{const d=[2.65,-.42,0];GB.castV=GB.cast.clone().translate(...d);GB.gateV=GB.gate.clone().translate(...d)}
 // シーラーの線、床裏の塗膜
 GB.seam=parts((g,m)=>{for(const s of[-1,1]){box(g,m,-.05,.63,s*1.13,3.3,.03,.05);box(g,m,-2.65,.9,s*.85,1.8,.03,.05);beam(g,m,[2.0,1.42,s*1.0],[3.3,1.17,s*.9],.05,.04)}for(const x of[1.66,-1.62])box(g,m,x,.5,0,.05,.05,2.3);box(g,m,1.94,1.58,0,.05,.03,2.2)});
 GB.ubc=parts((g,m)=>{box(g,m,-.05,.385,0,3.5,.03,2.5);box(g,m,-2.65,.82,0,1.9,.03,1.6);for(const s of[-1,1])box(g,m,-.1,.37,s*1.3,3.6,.04,.14)});
@@ -1988,7 +2061,7 @@ for(const e of EQ){
       hmi(g,-3.4,dp+.4,.2);stack(g,w/2-.2,3.3,dp-.15);break}
     case'under':{cell([[-4.2,-3.2],[4.2,-3.2],[-4.2,3.2],[4.2,3.2]],'gun',{back:1});roll1(-7.4,7.4,0,2);
       e.pins=[-2.8,0,2.6].flatMap(x=>[-1,1].map(s=>{const p=G_();p.position.set(x,0,s*1.75);box(p,M.acc,0,.7,0,.4,1.3,.4);box(p,M.alu,0,1.42,-s*.16,.2,.18,.6);cyl(p,M.steel,0,1.58,-s*.4,.05,.22,'y');box(p,M.amber,0,1.2,s*.24,.2,.3,.1);p.s=s;return p}));
-      stand(g,0,-6.9);crane2(5.7,4.6,.95,.8);e.parts=G_();for(const s of[-1,1]){box(g,M.alu,s*3.2,.9,-5.0,2.2,.06,.7);for(let i=0;i<5;i++)box(g,M.steel,s*3.2-.8+i*.4,1.05,-5.0,.3,.24,.5)}hmi(g,-3.2,dp+.4,.2);stack(g,w/2-.2,3.3,dp-.15);break}
+      stand(g,0,-6.9);crane2(5.7,4.6,.95,.8);stand(g,9.6,0);for(const s of[-1,1])post(g,12.4,0,6.1,s*2.1,.26);box(g,M.acc,12.4,6.2,0,.3,.3,4.5);box(g,M.acc,7,6.2,0,10.8,.36,.3);box(g,M.steel,7,5.99,0,10.8,.07,.5,.01);for(const s of[-1,1])box(g,M.frame,5.7,6.85,s*.3,.16,1.1,.1);e.trol=G_();box(e.trol,M.dark,0,5.86,0,1,.24,.6);box(e.trol,M.line,0,5.6,0,.7,.36,.7);e.hk=dynK(new THREE.Group());e.trol.add(e.hk);box(e.hk,M.line,0,1.3,0,1.9,.12,.16);for(const s of[-1,1]){box(e.hk,M.line,s*.75,1.3,0,.12,.1,2.3);for(const q of[-1,1])box(e.hk,M.dark,s*.75,.95,q*1.12,.09,.7,.09)}e.hr=dynK(new THREE.Group());e.trol.add(e.hr);for(const s of[-1,1])box(e.hr,M.steel,s*.2,-.5,0,.05,1,.05,0);e.parts=G_();for(const s of[-1,1]){box(g,M.alu,s*3.2,.9,-5.0,2.2,.06,.7);for(let i=0;i<5;i++)box(g,M.steel,s*3.2-.8+i*.4,1.05,-5.0,.3,.24,.5)}hmi(g,-3.2,dp+.4,.2);stack(g,w/2-.2,3.3,dp-.15);break}
     case'frame':{cell([[-5.2,-3.6],[5.2,-3.6],[-5.2,3.6],[5.2,3.6]],'gun',{back:1});roll1(-7.4,7.4,0,2);
       for(const x of[-4.05,4.05]){for(const s of[-1,1]){post(g,x,0,7.4,s*4.2,.34)}box(g,M.acc,x,7.6,0,.44,.44,8.9,.05);for(const s of[-1,1])beam(g,M.frame,[x,6.4,s*4.2],[x,7.5,s*3],.16,.16)}for(const s of[-1,1])box(g,M.acc,0,7.6,s*4.2,8.5,.4,.36,.05);
       // 左右から寄せる治具の壁と、屋根を運ぶ昇降枠
@@ -2037,6 +2110,73 @@ for(const e of EQ){
       // しま模様の照明の門
       e.gantry=G_();for(let i=0;i<9;i++){const a=Math.PI*i/8,y=1.0+Math.sin(a)*4.1,z=Math.cos(a)*3.1;const q=box(e.gantry,M.alu,0,y,z,.9,1.3,.12);q.rotation.x=-(a-HP_)-HP_;for(const d of[-.28,0,.28]){const t=add(e.gantry,rbox(.1,1.2,.05,0),M.tube,d,y-Math.sin(a)*.1,z-Math.cos(a)*.1,false);t.rotation.x=q.rotation.x}}for(const s of[-1,1])box(e.gantry,M.dark,0,.3,s*3.1,1.2,.5,.4);for(const s of[-1,1])rail(g,[-5.4,.1,s*3.1],[5.4,.1,s*3.1],.03);
       e.men=[worker(e,-1.6,2.7,2.9,keep,0xE6E8EA),worker(e,1.8,-2.7,.2,keep,0xE6E8EA)];e.pol=G_();cyl(e.pol,M.pale,0,0,0,.16,.12,'y');cyl(e.pol,M.dark,0,.14,0,.1,.2,'y');box(e.pol,M.acc3,.2,.16,0,.4,.1,.12);base(4.4,.8,-4,1.2,1.4,.9,M.pale);hose(g,M.rub,[[4.4,1.5,-4],[3.6,3.6,-3.6],[2.4,3,-3]],.05,8);e.disp=screenOf(g,keep,3.6,4.6,4.12,1.7);hmi(g,-3.6,dp+.4,.2);stack(g,5.4,5.9,4);break}
+    case'melt':{const T=mat(0xC9CCC8,{roughness:.6}),fire=mat(0x8A5A44,{roughness:.9});
+      // 溶解炉：煙突、材料の投入口、バーナ、点検の床
+      base(-4.4,2.7,-.9,4.6,5.2,4.4,T);for(const y of[1.2,2.7,4.2])box(g,M.frame,-4.4,y,-.9,4.72,.16,4.52);for(const s of[-1,1])box(g,M.frame,-4.4+s*2.3,2.7,1.32,.18,5.2,.14);box(g,M.dark,-4.4,5.4,-.9,3.6,.3,3.4);cone(g,M.duct,-4.4,6.1,-1.3,.55,1.5,1.2);cyl(g,M.duct,-4.4,8.6,-1.3,.55,4,'y');for(const y of[7.2,9,10.5])cyl(g,M.steel,-4.4,y,-1.3,.64,.1,'y');
+      hatch(g,-5.3,1.5,1.32,1.4,1.3,fire);hatch(g,-3.5,1.5,1.32,1.4,1.3,fire,-1);for(const x of[-5.3,-3.5]){cyl(g,M.acc3,x,3.2,1.55,.26,.5);cyl(g,M.steel,x,3.2,1.9,.15,.24);pipeRun(g,M.line,[[x,3.2,2],[x,4.6,2],[x,4.6,1.4]],.06)}label(g,-4.4,4.55,1.34,1.6,.36,M.red);
+      // 材料の投入機：斜めのレールと籠
+      for(const s of[-1,1])beam(g,M.acc,[-7.1,.3,-.9+s*.8],[-6.4,6.6,-.9+s*.8],.16,.2);for(let i=0;i<6;i++)rod(g,M.steel,[-7.05+i*.12,.8+i*1.05,-1.7],[-7.05+i*.12,.8+i*1.05,-.1],.04);e.skip=G_();box(e.skip,M.line,0,0,0,1,.1,1.4);for(const s of[-1,1]){box(e.skip,M.line,s*.5,.4,0,.08,.8,1.4);box(e.skip,M.line,0,.4,s*.7,1,.8,.08)}for(let i=0;i<9;i++)box(e.skip,M.alu,-.28+(i%3)*.28,.2+Math.floor(i/3)*.18,(i%2?.2:-.2),.24,.13,.8,.02);
+      // 保持炉：湯面が見える開口、脱ガスの羽根、ろ過箱、給湯ポンプ、樋
+      base(1,1.35,-.9,5.6,2.5,4.2,T);box(g,M.frame,1,2.62,-.9,5.7,.14,4.3);for(const x of[-1.1,1,3.1])box(g,M.frame,x,1.35,1.23,.16,2.4,.1);hatch(g,-.05,1.3,1.22,1.5,1.2,fire);hatch(g,2.05,1.3,1.22,1.5,1.2,fire,-1);
+      e.bath=mat(0xC23A00,{emissive:0xFF3C00,emissiveIntensity:.85,roughness:.35});e.bath.userData.b=false;for(const x of[-.6,2])for(const s of[-1,1]){box(g,M.frame,x+s*.95,2.78,-.9,.14,.24,2.5);box(g,M.frame,x,2.78,-.9+s*1.25,2,.24,.14)}for(const x of[-.6,2])add(g,PL(1.8,2.4),e.bath,x,2.74,-.9,false).rotation.x=-HP_;
+      post(g,3.6,0,6.4,-2.8,.3);box(g,M.acc,2.7,6.3,-2.0,2.2,.3,.3);box(g,M.acc,2,6.3,-1.4,.3,.3,1.6);e.rotor=G_();e.rotor.position.set(2,4.2,-.9);box(e.rotor,M.dark,0,1.1,0,.6,.5,.6);cyl(e.rotor,M.motor,0,1.65,0,.24,.7,'y');cyl(e.rotor,M.steel,0,-.3,0,.09,2.6,'y');for(let i=0;i<4;i++){const q=box(e.rotor,M.dark,Math.cos(i*HP_)*.2,-1.35,Math.sin(i*HP_)*.2,.3,.06,.1,0);q.rotation.y=-i*HP_}
+      pipeRun(g,M.steel,[[4.6,.2,-3],[4.6,5.6,-3],[2.2,5.6,-2.4],[2.2,5.2,-1.1]],.05);valve(g,4.6,1.4,-3,.09);gauge(g,4.6,2.4,-2.9,.15);for(let i=0;i<3;i++){cyl(g,M.acc,5.6+i*.5,1.1,-3.4,.2,2,'y');cyl(g,M.brass,5.6+i*.5,2.2,-3.4,.07,.2,'y')}box(g,M.frame,6.1,1.5,-3.62,1.8,.1,.1);
+      base(4.9,1.5,-.9,1.6,2.8,2,T);cyl(g,M.acc3,4.9,3.3,-.9,.5,.9,'y');box(g,M.frame,4.9,3.78,-.9,1.2,.1,1.2);
+      for(const s of[-1,1])box(g,M.frame,9.2,3.55,-.9+s*.34,8.2,.4,.12);box(g,fire,9.2,3.4,-.9,8.2,.12,.6);const st=add(g,PL(8.1,.5),e.bath,9.2,3.5,-.9,false);st.rotation.x=-HP_;for(let i=0;i<4;i++)box(g,T,7.2+i*2,3.78,-.9,1.5,.08,.86,.02);for(const x of[7,9.8])post(g,x,0,3.3,-.9,.2);
+      // 地金の置場
+      for(let i=0;i<4;i++)for(let j=0;j<3;j++){for(let k=0;k<4;k++)box(g,M.alu,-9.6+(j%2?k*.42:.62),.3+i*.24,-2.6+(j*1.5)+(j%2?0:k*.3-.4),j%2?.36:1.7,.2,j%2?1.2:.26,.03)}for(let j=0;j<3;j++)box(g,M.wood,-9,.12,-2.6+j*1.5,2,.14,1.3);hmi(g,3.4,3,.2);stack(g,-2.4,5.4,1.1);break}
+    case'gcast':{const dm=mat(0x868F96,{metalness:.8,roughness:.4}),cv=M.cover;
+      for(const s of[-1,1]){box(g,M.dark,.2,.32,s*2,25.4,.56,.9,.04);box(g,M.steel,3.4,.64,s*2,12,.1,.4,.01)}for(let i=0;i<8;i++)box(g,M.dark,-11+i*3.2,.24,0,.5,.4,4);
+      // 固定盤と固定型
+      box(g,cv,-3.9,4,0,1.5,6.9,5.6,.1);for(const s of[-1,1])for(const y of[2,4,6])box(g,M.acc,-3.9,y,s*2.82,1.1,1.1,.06);box(g,dm,-2.35,4,0,1.6,4.9,4.3,.05);box(g,M.dark,-1.57,4,0,.06,3.4,3,0);for(let i=0;i<4;i++)for(const s of[-1,1])hose(g,s>0?M.ng:M.acc2,[[-2.6+i*.18,6.45,s*(.5+i*.35)],[-2.7,7.3,s*(1+i*.4)],[-3.9,7.6,s*(1.4+i*.3)]],.045,6);
+      // タイバー4本、型締めシリンダ
+      for(const s of[-1,1])for(const y of[1.35,6.65])cyl(g,M.roll,3,y,s*2.25,.27,15.6,'x');for(const s of[-1,1])for(const y of[1.35,6.65]){cyl(g,M.dark,-4.85,y,s*2.25,.45,.5,'x');cyl(g,M.dark,10.4,y,s*2.25,.45,.6,'x')}
+      box(g,cv,9.1,4,0,1.8,6.9,5.6,.1);turn(g,M.acc3,9.9,4,0,[[0,0],[1.5,0],[1.6,.1],[1.6,2],[1.4,2.2],[0,2.2]],'x',30);for(const s of[-1,1])box(g,M.acc,9.1,4,s*2.82,1.3,4.6,.06);
+      // 可動盤と可動型。型が開くと一緒に動く
+      e.mov=G_();box(e.mov,cv,1.5,4,0,1.4,6.9,5.5,.1);for(const s of[-1,1])box(e.mov,M.acc,1.5,4,s*2.77,1,4.4,.06);box(e.mov,dm,.1,4,0,1.5,4.9,4.3,.05);box(e.mov,M.dark,-.66,4,0,.06,3.4,3,0);for(let i=0;i<6;i++)for(const s of[-1,1])cyl(e.mov,M.steel,-.75,2.6+i*.55,s*1.75,.05,.2,'x');cyl(e.mov,M.roll,5.4,4,0,.95,6.6,'x');for(const s of[-1,1])box(e.mov,M.dark,1.5,.86,s*2,1.8,.34,.6);
+      // 射出：スリーブ、蓄圧器、シリンダ
+      cyl(g,M.steel,-6,2.3,0,.5,3,'x');box(g,M.dark,-6.6,2.85,0,.7,.2,.6);box(g,cv,-8.3,2.3,0,1.2,3.2,3,.06);turn(g,M.acc3,-12.8,2.3,0,[[0,0],[.75,0],[.85,.1],[.85,3.6],[.7,3.8],[0,3.8]],'x',26);for(const s of[-1,1])cyl(g,M.steel,-10,2.3,s*1.15,.12,4.2,'x');e.pl=G_();cyl(e.pl,M.roll,0,2.3,0,.22,3.2,'x');cyl(e.pl,M.brass,1.6,2.3,0,.42,.3,'x');
+      for(let i=0;i<3;i++){turn(g,M.acc,-12+i*1.15,.7,-3,[[0,0],[.45,0],[.45,4],[.3,4.35],[0,4.45]],0,20);cyl(g,M.steel,-12+i*1.15,5.3,-3,.12,.4,'y')}pipeRun(g,M.steel,[[-12,5.5,-3],[-9.7,5.5,-3],[-9.7,3.4,-1.4]],.08);
+      // 真空タンクと配管、上の点検床
+      turn(g,M.pale,-7.4,1.5,-3.4,[[0,0],[.6,.1],[.8,.35],[.8,3],[.6,3.25],[0,3.35]],'x',24);pipeRun(g,mat(COL.vac),[[-5.6,2.3,-3.4],[-5.6,7.9,-3.2],[-2.4,7.9,-2.2],[-2.4,6.5,-1.2]],.13,2.2);valve(g,-5.6,4.4,-3.3,.12);gauge(g,-5.9,5.3,-3.1,.16);
+      box(g,M.frame,9.1,7.55,0,2.2,.1,5.4);for(const s of[-1,1]){rod(g,M.line,[8,8.5,s*2.7],[10.2,8.5,s*2.7],.04);for(const x of[8,9.1,10.2])rod(g,M.line,[x,7.6,s*2.7],[x,8.5,s*2.7],.035)}for(let i=0;i<17;i++)rod(g,M.frame,[10.3,.5+i*.42,2.5],[10.3,.5+i*.42,3.1],.03);for(const z of[2.5,3.1])rod(g,M.frame,[10.3,.2,z],[10.3,8.4,z],.04);
+      // 離型剤のスプレー：上から型のあいだへ下ろす
+      for(const s of[-1,1])post(g,-3.9,7.4,9.7,s*1.6,.26);box(g,M.acc,-1.6,9.7,0,5.6,.34,.4);for(const s of[-1,1])box(g,M.acc,-3.9,9.7,s*.8,.3,.3,1.8);e.spray=G_();box(e.spray,M.steel,0,2.4,0,.26,4.2,.26);box(e.spray,M.alu,0,.2,0,.5,.4,2.8);for(let i=0;i<7;i++)for(const s of[-1,1])cyl(e.spray,M.brass,s*.34,-.05,-1.2+i*.4,.04,.26,'x');e.mist=dynK(new THREE.Group());e.spray.add(e.mist);for(const s of[-1,1])for(const z of[-.9,0,.9]){const q=new THREE.Sprite(mistM);q.position.set(s*.75,-.1,z);q.scale.set(1.5,1.5,1);q.raycast=()=>{};e.mist.add(q)}
+      // 取出しロボットと、鋳物を送るコンベヤ、柵
+      e.robs=[robot(e,-3.4,4.7,keep,'grip')];roll1(1.6,13,4.3,2.7);const Z=6.4;fence(e,[[-6.2,3.4],[-6.2,Z],[-5.2,Z]],3.2);fence(e,[[-3.2,Z],[5.6,Z],[5.6,5.8]],3.2);e.gate=G_();e.gate.position.set(-5.2,0,Z);box(e.gate,M.red,.07,1.55,0,.1,3,.12);box(e.gate,M.red,1.9,1.55,0,.1,3,.12);for(const y of[.1,1.5,3])box(e.gate,M.red,.98,y,0,1.9,.1,.1);add(e.gate,PL(1.74,2.8),M.net,.98,1.55,0,false);
+      label(g,9.1,6.6,2.86,1.2,.5,M.acc);label(g,-8.3,3.3,1.52,.6,.4,M.line);hatch(g,-8.3,1.8,1.52,.8,1.4);base(7.6,1.1,-3.7,3.4,2,1.3,M.pale);vent(g,7.6,1,-3.04,1.6,.6);e.disp=screenOf(g,keep,9.1,5.2,2.92,2.2);hmi(g,7.8,5.9,.2);stack(g,-3.9,7.5,2.4);break}
+    case'cool':{const L=5.6,D=4.4,H=2.5;for(const s of[-1,1]){box(g,M.steel,s*L/2,H/2+.1,0,.14,H,D);box(g,M.steel,0,H/2+.1,s<0?-D/2:0,s<0?L:.01,s<0?H:.01,.14)}box(g,M.steel,0,.5,D/2,L,.9,.14);for(let i=0;i<4;i++)for(const s of[-1,1])box(g,M.frame,-L/2+L*i/3,H/2,s*(D/2+.1),.16,H,.16);for(const s of[-1,1])box(g,M.frame,0,H+.08,s*(D/2+.04),L+.3,.14,.3);add(g,rbox(L-.2,H-1,.05,0),M.glass,0,H/2+.5,D/2,false);box(g,M.dark,0,.1,0,L-.2,.1,D-.2);
+      const lq=keep(add(g,rbox(L-.2,2.05,D-.2,0),liqM(0x7FB6D6,.36),0,1.18,0,false));lq.raycast=()=>{};e.liq=[lq];for(const s of[-1,1]){pipeRun(g,mat(COL.water),[[-2.4,.9,s*1.95],[2.4,.9,s*1.95]],.07);for(let i=0;i<7;i++)cyl(g,M.brass,-2.1+i*.7,.9,s*1.82,.045,.22)}
+      pipeRun(g,mat(COL.water),[[1.6,.7,-3.4],[1.6,2.9,-3.4],[1.6,2.9,-2],[1.6,1,-1.95]],.12);valve(g,1.6,1.8,-3.4,.1);base(-1.4,1,-3.4,3,1.7,1.3,M.pale);vent(g,-1.4,.9,-2.74,1.4,.6);turn(g,M.acc3,-1.4,1.85,-3.4,[[0,0],[.5,0],[.5,.4],[0,.4]],0,20);
+      for(const x of[-5.6,0,5.6])for(const s of[-1,1])post(g,x,0,5.7,s*3,.26);for(const s of[-1,1]){box(g,M.acc,0,5.9,s*3,11.6,.32,.3);rail(g,[-5.7,6.1,s*3],[5.7,6.1,s*3],.03)}
+      e.crane=G_();for(const s of[-1,1])box(e.crane,M.line,s*.7,6.28,0,.26,.28,6.3);box(e.crane,M.frame,0,6.55,0,1.7,.36,.9);e.hoist=dynK(new THREE.Group());e.crane.add(e.hoist);box(e.hoist,M.line,0,2.5,0,2.4,.16,.2);for(const s of[-1,1]){box(e.hoist,M.line,s*.9,2.5,0,.16,.14,2.9);for(const q of[-1,1]){box(e.hoist,M.steel,s*.9,1.35,q*1.4,.09,2.3,.09);box(e.hoist,M.dark,s*.9,.24,q*1.28,.12,.1,.34)}}e.rope=dynK(new THREE.Group());e.crane.add(e.rope);for(const s of[-1,1])box(e.rope,M.steel,s*.6,-.5,0,.06,1,.06,0);
+      e.steam=dynK(new THREE.Group());g.add(e.steam);for(const x of[-1.6,0,1.6])for(const z of[-.8,.8]){const q=new THREE.Sprite(mistM);q.position.set(x,3.1,z);q.scale.set(2.4,2.2,1);q.raycast=()=>{};e.steam.add(q)}
+      for(const s of[-1,1]){box(g,M.pale,4.5,2.9,s*2,2.2,.5,.6);vent(g,4.5,2.9,s*2-s*.31,1.8,.3);post(g,4.5,0,2.7,s*2.1,.18)}roll1(-6.4,-2.95,0,2.7);roll1(2.95,6.4,0,2.7);hmi(g,-5.2,3.4,.2);stack(g,5.6,6.1,3);break}
+    case'gtrim':{cell([[-3.5,-2.7],[3.5,2.7]],'cut',{nolc:1,back:1});roll1(-5.9,-1.9,0,2.7);roll1(1.9,5.9,0,2.7);box(g,M.dark,0,.4,0,2.9,.7,2.6,.04);for(const s of[-1,1])for(const x of[-1.1,1.1]){box(g,M.acc,x,.82,s*1.15,.3,.24,.3);pneu(g,x,1.0,s*1.6,.5,'y',.07)}
+      // 端材の受け箱：溶解へ戻す
+      box(g,M.frame,-1.7,.14,-3.5,2.6,.2,1.4);for(const s of[-1,1]){box(g,M.line,-1.7+s*1.25,.7,-3.5,.08,1,1.4);box(g,M.line,-1.7,.7,-3.5+s*.68,2.5,1,.08)}for(let i=0;i<14;i++){const q=box(g,M.alu,-2.6+(i*37%180)/100,.95+(i%3)*.12,-3.9+(i*53%80)/100,.5,.16,.24,.03);q.rotation.set(i*.6,i,i*.4)}
+      base(4.7,1.2,-3.7,1.4,2.2,1.1,M.pale);cyl(g,M.duct,4.7,2.8,-3.7,.35,1,'y');pipeRun(g,M.duct,[[4.7,3.2,-3.7],[4.7,4.6,-3.7],[0,4.6,-3.7],[0,3.6,-2.6]],.2);hmi(g,-3.2,dp+.4,.2);stack(g,w/2-.2,3.3,dp-.15);break}
+    case'strt':{for(const a of[-1,1])for(const s of[-1,1]){box(g,M.cover,a*2.5,2.9,s*1.95,.6,5.8,.6,.05);cyl(g,M.dark,a*2.5,5.95,s*1.95,.26,.2,'y')}box(g,M.cover,0,5.3,0,5.8,1,4.6,.07);box(g,M.acc,0,4.84,0,5.84,.1,4.64);label(g,0,5.35,2.31,1.6,.4,M.acc);turn(g,M.acc3,-1.1,5.8,-.6,[[0,0],[.5,0],[.55,.06],[.55,1],[.4,1.15],[0,1.15]],0,22);
+      base(0,.45,0,5.2,.7,3.4,M.acc4);for(const x of[-.85,.85])for(const s of[-1,1]){cyl(g,M.steel,x,.9,s*.9,.12,.3,'y')}roll1(-4.7,-2.8,0,2.7);roll1(2.8,4.7,0,2.7);for(const s of[-1,1])for(const x of[-1.6,1.6])box(g,M.roll,x,.9,s*1.25,1.6,.1,.12);
+      e.ram=[-1,1].map(s=>{const p=G_();p.position.set(0,3.3,s*.75);cyl(p,M.roll,0,.8,0,.17,1.6,'y');box(p,M.steel,0,-.1,0,.6,.2,.4);box(p,M.rub,0,-.23,0,.5,.07,.32);p.s=s;return p});for(const s of[-1,1])cyl(g,M.dark,0,4.6,s*.75,.32,.7,'y');
+      for(const x of[-1.9,1.9])for(const s of[-1,1]){box(g,M.dark,x,3.7,s*1.7,.26,.3,.3);beam(g,M.frame,[x,3.7,s*1.7],[x>0?2.4:-2.4,3.7,s*1.8],.1,.1)}e.las=[-1,1].map(s=>{const m=keep(new THREE.Mesh(PL(2.6,.9),fxM(0x36E07A,.32)));m.raycast=()=>{};m.rotation.y=HP_;m.position.set(s*1.2,2.4,0);m.s=s;g.add(m);return m});
+      e.disp=screenOf(g,keep,0,4.2,2.36,1.7);hmi(g,3.9,2.9,-.2);stack(g,2.5,6,1.95);break}
+    case'xray':{const X=w/2,wl=mat(0x8B9A84,{roughness:.6});
+      // 鉛の壁の部屋。正面は鉛ガラスの窓
+      box(g,wl,0,2.7,-2.4,w-.6,5.2,.3);box(g,wl,0,5.35,0,w-.4,.34,5.1);box(g,wl,0,.6,2.4,w-.6,1,.3);box(g,wl,0,4.75,2.4,w-.6,.9,.3);for(const x of[-X+.45,-.1,X-.45])box(g,wl,x,2.7,2.4,.6,5.2,.34);for(const x of[-2.45,2.3])add(g,rbox(4,3.2,.06,0),M.glass,x,2.7,2.4,false);for(const s of[-1,1]){for(const q of[-1,1])box(g,wl,s*(X-.45),2.7,q*2,.3,5.2,.9);box(g,wl,s*(X-.45),4.2,0,.3,2.2,3.2)}
+      box(g,wl,-.1,3.9,0,.24,2.6,4.6);e.shut=[-1,1].map(s=>{const p=G_();p.position.x=s*(X-.24);box(p,M.line,0,2,0,.12,2.4,3.1);box(p,M.dark,.0,2,0,.14,.3,2.6);return p});
+      for(const x of[-3.6,1.4]){box(g,M.line,x,4.8,2.57,.7,.6,.02,0);turn(g,M.dark,x,4.8,2.58,[[0,0],[.07,0],[.07,.01],[0,.01]],'z',14);for(let i=0;i<3;i++){const a=i*2.094+HP_;const q=box(g,M.dark,x+Math.cos(a)*.15,4.8+Math.sin(a)*.15,2.59,.16,.14,.01,0);q.rotation.z=a}}
+      // 管球と検出器のC形の腕、寸法の計測ヘッド
+      e.tube=G_();box(e.tube,M.acc,0,2.7,-1.95,.4,3.2,.3);box(e.tube,M.acc,0,4.2,-1,.4,.3,2.1);box(e.tube,M.pale,0,3.85,0,.7,.5,.7,.06);cone(e.tube,M.dark,0,3.5,0,.24,.14,.24);box(e.tube,M.dark,0,.62,0,1.4,.12,1.4);e.xr=keep(add(g,new THREE.ConeGeometry(.95,2.4,20,1,true),fxM(0x59C8FF,.3),-1.8,2.3,0,false));e.xr.raycast=()=>{};
+      e.head=G_();box(e.head,M.alu,0,4.4,0,.4,.24,4.2);for(const s of[-1,1]){box(e.head,M.dark,0,3.6,s*.9,.3,1.4,.3);box(e.head,M.acc3,0,2.9,s*.9,.36,.3,.36)}e.las=keep(new THREE.Mesh(PL(2.4,1.2),fxM(0xFF4030,.34)));e.las.rotation.y=HP_;e.las.raycast=()=>{};g.add(e.las);
+      e.lamp=lampM();e.lamp.userData.b=false;const lp=keep(cyl(g,e.lamp,-1.9,5.72,1.6,.2,.4,'y'));roll1(-X,X,0,2.7);e.disp=screenOf(g,keep,3.4,4.7,2.62,1.5);hmi(g,-3.4,3.2,.2);stack(g,X-.6,5.5,2);break}
+    case'mach':{const X=4;box(g,M.cover,-1.4,2.7,-2.2,7.4,5.2,.4);box(g,M.cover,-1.4,5.35,0,7.6,.34,4.8);for(const x of[-5,2.2])for(const s of[-1,1])box(g,M.cover,x,2.7,s*1.95,.36,5.2,.9);for(const x of[-5,2.2])box(g,M.cover,x,4.4,0,.36,1.8,3.2);box(g,M.acc,-1.4,5.0,2.3,7.5,.4,.12);box(g,M.cover,-1.4,.6,2.25,7.1,1,.2);for(const x of[-3.2,.4])win(g,x,2.75,2.25,3.4,3.2,.12);label(g,-1.4,5.0,2.38,1.5,.26,M.line);
+      // 旋回テーブル、門形の主軸
+      cyl(g,M.dark,0,.4,0,1.5,.7,'y');ring(g,M.haz,0,.72,0,1.44,.04,'y',30);for(const s of[-1,1])for(const x of[-.8,.8])box(g,M.acc,x,.86,s*.95,.26,.22,.26);for(const x of[-3.6,1.8])box(g,M.acc4,x,4.6,0,.3,.4,3.9);e.beam=G_();box(e.beam,M.acc4,-.9,4.55,0,5.6,.5,.5);e.spin=dynK(new THREE.Group());e.beam.add(e.spin);box(e.spin,M.pale,0,4.1,.4,.8,1.7,.6,.06);cyl(e.spin,M.motor,0,5.05,.4,.24,.5,'y');cyl(e.spin,M.steel,0,3.1,.4,.18,.5,'y');e.tool=dynK(new THREE.Group());e.tool.position.set(0,2.6,.4);e.spin.add(e.tool);cyl(e.tool,M.brass,0,.05,0,.1,.5,'y');box(e.tool,M.roll,0,-.18,0,.24,.1,.08,0);
+      e.mist=dynK(new THREE.Sprite(mistM));e.mist.scale.set(1,1,1);e.mist.raycast=()=>{};g.add(e.mist);roll1(-5.9,-1.7,0,2.7);base(-4.7,.8,-3.2,1.8,1.5,1,M.pale);box(g,M.ng,-2.4,.5,-3.2,1.6,.8,1);for(let i=0;i<8;i++){const q=box(g,M.steel,-3+(i*37%120)/100,.95,-3.4+(i*53%60)/100,.24,.02,.1,0);q.rotation.set(i,.7*i,i*.3)}
+      // 棚入れの門形装置
+      for(const x of[3.4,8.4,13.9])for(const s of[-1,1])post(g,x,0,6.3,s*2.4,.24);for(const s of[-1,1]){box(g,M.acc,6.7,6.5,s*2.4,14.8,.28,.28);rail(g,[-.6,6.7,s*2.4],[14,6.7,s*2.4],.03)}for(const s of[-1,1])beam(g,M.frame,[1.2,5.5,s*2.2],[1.2,6.4,s*2.4],.14,.14);e.gan=G_();box(e.gan,M.alu,0,6.84,0,.7,.28,5.2);e.ganZ=dynK(new THREE.Group());e.gan.add(e.ganZ);box(e.ganZ,M.steel,0,2.3,0,.2,3.2,.2);box(e.ganZ,M.alu,0,.7,0,2,.12,.16);for(const s of[-1,1]){box(e.ganZ,M.alu,s*.8,.7,0,.12,.1,2.2);for(const q of[-1,1])box(e.ganZ,M.dark,s*.8,.42,q*1.05,.1,.5,.1)}
+      hmi(g,-3.4,3.1,.2);stack(g,2.2,5.5,2);break}
     case'ship':{roll1(1,6.9,0,2);for(const x of[-3,3])rail(g,[x+1,.16,0],[x+1,.16,-15],.05);for(const x of[-2.4,.4,3.2])box(g,M.haz,x+1,.07,-15.4,.8,.02,.3,0);for(let i=0;i<3;i++){const z=-4.2*(3-i);for(const s of[-1,1])box(g,M.frame,.9,.45,z+s*.75,8.4,.16,.2);for(const x of[-3,-.2,2.6,4.8])for(const s of[-1,1])box(g,M.frame,x,.22,z+s*.75,.18,.4,.18);box(g,M.line,.9,.07,z+1.9,8.6,.01,.08,0)}
       e.cart=G_();box(e.cart,M.acc,0,.5,0,7.4,.24,1.4);box(e.cart,M.dark,0,.32,0,7.2,.16,1.3);for(const x of[-3,3])for(const s of[-1,1])cyl(e.cart,M.steel,x,.24,s*.5,.16,.12,'x');for(const s of[-1,1])box(e.cart,M.alu,0,.72,s*.4,7,.2,.16);fence(e,[[7.2,-2.6],[7.2,-15.6]],2.4);hmi(g,-2.8,dp+.4,.2);stack(g,6.7,1.2,1.4);break}
   }
@@ -2050,6 +2190,7 @@ const convG=new THREE.Group();scene.add(convG);{const g=convG,edge=(id,s)=>EQM[i
    box(o,M.belt,0,y-.07,0,L,.1,w-.2,.03);for(const s of[-1,1]){box(o,M.alu,0,y-.16,s*(w/2-.04),L,.24,.09);box(o,M.dark,0,y-.16,s*(w/2+.008),L-.1,.05,.02,0)}const n=Math.max(1,Math.round(L/3));for(let j=0;j<=n;j++){const x=-L/2+.15+(L-.3)*j/n;for(const s of[-1,1]){box(o,M.frame,x,.88,s*w*.4,.15,1.5,.15);foot(o,x,s*w*.4)}box(o,M.frame,x,.5,0,.09,.09,w*.76)}};
  for(const[a,b]of[['coil','draw'],['draw','trim'],['trim','bend'],['bend','rest'],['rest','insp']])belt([edge(a,1)-.2,ZP],[edge(b,-1)+.2,ZP],1.9,2.4,1);
  for(const[a,b]of[['under','frame'],['frame','respot'],['respot','hang'],['hang','binsp'],['sealer','primer'],['primer','base'],['base','clear'],['clear','oven2'],['oven2','final']])belt([edge(a,-1)+.1,EQM[a].z],[edge(b,1)-.1,EQM[b].z],1,2);
+ for(const[a,b]of[[-23.1,edge('cool',-1)+.1],[edge('cool',1)-.1,edge('gtrim',-1)+.1],[edge('gtrim',1)-.1,edge('strt',-1)+.1],[edge('strt',1)-.1,edge('xray',-1)+.1],[edge('xray',1)-.1,edge('mach',-1)+.1]])belt([a,ZG],[b,ZG],1,2.7);
  // 曲がり角は回転台
  const table=(x,z)=>{turn(g,M.frame,x,.02,z,[[0,0],[1.9,0],[1.9,.3],[1.5,.36],[1.5,.7],[0,.7]],0,32);ring(g,M.haz,x,.33,z,1.86,.04,'y',36);for(let i=0;i<7;i++){const q=-1.2+i*.4;cyl(g,M.roll,x+q,.88,z,.115,2*Math.sqrt(1.7-q*q*.6),'z',1)}};
  belt([edge('binsp',-1)+.1,ZW],[-45.1,ZW],1,2);table(-47,ZW);belt([-47,ZW+1.9],[-47,ZE-1.9],1,2);table(-47,ZE);
@@ -2059,6 +2200,7 @@ const convG=new THREE.Group();scene.add(convG);{const g=convG,edge=(id,s)=>EQM[i
    for(const y of[.9,1.75]){rod(g,M.ng,[n.x-4.3,y,n.z+s*5.8],[n.x+4.3,y,n.z+s*5.8],.05);for(const x of[-4.3,4.3])rod(g,M.ng,[n.x+x,y,n.z-s*1.6],[n.x+x,y,n.z+s*5.8],.05)}for(const x of[-4.3,0,4.3])rod(g,M.ng,[n.x+x,.02,n.z+s*5.8],[n.x+x,1.75,n.z+s*5.8],.05);for(const x of[-4.3,4.3])rod(g,M.ng,[n.x+x,.02,n.z-s*1.6],[n.x+x,1.75,n.z-s*1.6],.05)}
  // パネルの棚：種類ごとに段で受ける
  for(const k in RKX){const x=RKX[k];for(const a of[-1,1])for(const s of[-1,1]){box(g,M.acc,x+a*2.95,2.5,ZP+s*1.45,.16,5,.16);foot(g,x+a*2.95,ZP+s*1.45)}for(let i=0;i<9;i++)for(const a of[-1,1])box(g,M.alu,x+a*2.8,.86+i*.45,ZP,.24,.05,2.8);for(const s of[-1,1]){box(g,M.acc,x,5,ZP+s*1.45,6,.12,.12);box(g,M.acc,x,.35,ZP+s*1.45,6,.12,.12)}box(g,M.line,x,5.2,ZP+1.52,2.2,.34,.03,0)}
+ {const x=47.5;for(const a of[-1,0,1])for(const s of[-1,1]){box(g,M.acc,x+a*2.6,2.5,ZG+s*1.55,.16,5,.16);foot(g,x+a*2.6,ZG+s*1.55)}for(let i=0;i<3;i++)for(const a of[-1,0,1])for(const q of a?[-a*.14]:[-.14,.14])box(g,M.alu,x+a*2.6+q,.72+i*1.5,ZG,.24,.07,3);for(const s of[-1,1])for(const y of[.35,5])box(g,M.acc,x,y,ZG+s*1.55,5.4,.12,.12);box(g,M.line,x,5.2,ZG+1.62,2.4,.34,.03,0)}
  // AGV の走行路（磁気テープ）
  const lineM=new THREE.MeshBasicMaterial({toneMapped:false,color:0x4F9BD6});for(const k in AGV){const p=AGV[k].pts;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],q=box(g,lineM,(a[0]+b[0])/2,.022,(a[1]+b[1])/2,Math.abs(a[0]-b[0])+.2,.012,Math.abs(a[1]-b[1])+.2,0);q.castShadow=false}}}
 // AGV 本体：低床の車体、バンパ、駆動輪、レーザスキャナ、昇降台
@@ -2094,7 +2236,8 @@ const infoG=new THREE.Group();scene.add(infoG);
 function token(s){const o=new THREE.Sprite(passM);o.scale.set(1.5*s,1.12*s,1);o.renderOrder=5;infoG.add(o);return o}
 const views=new Map(),crackM=new THREE.MeshBasicMaterial({color:0x7A0E0E});
 function makeView(u){const g=new THREE.Group(),v={g,u,cur:null},me=(p,geo,m)=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};solidG.add(g);
-  if(u.kind==='body'){v.skid=me(g,GB.skid,M.acc);v.skid.layers.set(1);v.floor=me(g,GB.floor,BM.biw);v.sL=me(g,GB.sL,BM.biw);v.sR=me(g,GB.sR,BM.biw);v.roof=me(g,GB.roof,BM.biw);v.clo=me(g,GB.clo,BM.biw);v.all=me(g,GB.all,BM.biw);v.spU=me(g,GB.spU,BM.spot);v.spS=me(g,GB.spS,BM.spot);v.seam=me(g,GB.seam,BM.seam);v.ubc=me(g,GB.ubc,BM.ubc);for(const k of['spU','spS','seam','ubc'])v[k].castShadow=false}
+  if(u.kind==='body'){v.skid=me(g,GB.skid,M.acc);v.skid.layers.set(1);v.floor=me(g,GB.floor,BM.biw);v.rear=me(g,GB.cast,BM.cast);v.rv=me(g,GB.rv,BM.cut);v.rv.castShadow=false;v.sL=me(g,GB.sL,BM.biw);v.sR=me(g,GB.sR,BM.biw);v.roof=me(g,GB.roof,BM.biw);v.clo=me(g,GB.clo,BM.biw);v.all=me(g,GB.all,BM.biw);v.spU=me(g,GB.spU,BM.spot);v.spS=me(g,GB.spS,BM.spot);v.seam=me(g,GB.seam,BM.seam);v.ubc=me(g,GB.ubc,BM.ubc);for(const k of['spU','spS','seam','ubc'])v[k].castShadow=false}
+  else if(u.kind==='cast'){v.c=me(g,GB.castV,BM.cast);v.c.layers.set(1);v.gt=me(g,GB.gateV,BM.cast)}
   else if(u.kind==='side'){v.jig=me(g,GB.jigS,M.line);v.sL=me(g,GB.sL,BM.biw);v.sR=me(g,GB.sR,BM.biw)}
   else if(u.kind==='door'){v.jig=me(g,GB.jigD,M.line);v.clo=me(g,GB.clo,BM.biw)}
   else{v.p=me(g,PG[u.k][0],BM.cut);v.cr=me(g,crackG,crackM);v.cr.visible=false}
@@ -2109,15 +2252,24 @@ function dipPath(id,s,p){const pre=id==='pre',T1=-5.4,T2=5.4,A=EQM[id].ix-EQM[id
   if(pre){if(s==='DEG')return dip(A,YB,T1,p,.14,.36,.38,.55,.82);if(s==='RINSE')return[lerp(T1,0,seg(p,0,.35)),UPH+Math.sin(p*12)*.08,0];if(s==='CONV')return dip(0,UPH,T2,p,.02,.2,.22,.4,.82);if(s==='WASH')return[lerp(T2,Z,seg(p,.5,.84)),lerp(UPH,YB,seg(p,.84,1)),0];return[s==='OUT'?Z:A,YB,0]}
   if(s==='DIP')return[lerp(A,0,seg(p,.2,.52)),p<.54?lerp(YB,UPH,seg(p,0,.24)):lerp(UPH,DNH,seg(p,.54,1)),-tl((p-.54)/.46)];if(s==='COAT')return[0,DNH,Math.sin(p*9)*.025];if(s==='LIFT')return[lerp(0,Z,seg(p,.55,.86)),p<.6?lerp(DNH,UPH,seg(p,0,.35)):lerp(UPH,YB,seg(p,.86,1)),tl(p/.35)];return[s==='OUT'?Z:A,YB,0]}
 const rackY=i=>.92+Math.min(8,i)*.45,dockZ=i=>ZT-4.2*(3-i);
+const crackPos=i=>[47.5+(i%2?1.3:-1.3),.8+Math.floor(i/2)*1.5];
 function target(u){const o={x:0,y:YB,z:0,yaw:PI,tilt:0,w:0,snap:0},a=u.at,B=u.kind==='body',F=u.kind==='panel';if(F){o.yaw=0;o.y=YF}
   if(a.k==='cv'){a.cv.at(u.s,V3);o.x=V3.x;o.z=V3.z;if(B)o.yaw=cvYaw(a.cv,u.s);return o}
   if(a.k==='agv'){a.a.cv.at(agvS(a.a),V3);o.x=V3.x;o.z=V3.z;o.y=F?.86:.76;return o}
+  if(a.k==='rack'&&u.kind==='cast'){const q=crackPos(Math.max(0,RACK.C.indexOf(u)));o.x=q[0];o.y=q[1];o.z=ZG;return o}
   if(a.k==='rack'){o.x=RKX[a.id];o.z=ZP;o.y=rackY(Math.max(0,RACK[a.id].indexOf(u)));return o}
+  if(a.k==='stock'&&u.kind==='cast'){o.x=EQM.under.x+9.6;o.z=ZW;o.y=.97;if(ST.under.s==='JOIN'){const p=prog('under');o.snap=1;o.x=EQM.under.x+lerp(9.6,2.65,seg(p,.12,.52));o.y=lerp(.97,YB+.42,seg(p,.3,.6))+1.1*(seg(p,0,.14)-seg(p,.5,.66))}return o}
   if(a.k==='stock'){o.x=EQM[a.id].x;o.z=EQM[a.id].z-(EQM[a.id].line==='S'?6.4:6.9);o.y=.97;return o}
   if(a.k==='dock'||a.k==='gone'){o.x=-79.1-(a.k==='gone'?12.4:0);o.z=dockZ(a.i);o.y=.55;return o}
   if(a.k==='ng'){const g=a.g,i=g.bin.length-1-g.bin.indexOf(u);o.x=g.x;o.z=g.z+(g.z<0?-3.4:3.4)*Math.max(0,i);return o}
   const id=a.id,e=EQM[id],m=MUL[id],s=ST[id].s,p=prog(id);o.z=e.z;o.x=inX(id);o.snap=1;if(e.line==='E')o.yaw=2*PI;
   if(m){if(a.k==='slot'){const sl=m.dir,q=MC[id].slots[a.i];o.x=m.x0+sl*q.pos;if(MC[id].cur===a.i&&s==='UNLOAD')o.x=lerp(m.x0+sl*m.tr,m.ox,ease(p));return o}o.x=lerp(m.ix,m.x0,s==='LOAD'?ease(p):0);return o}
+  if(u.kind==='cast'){o.z=ZG;
+    if(id==='gcast'){const q=s==='EJECT'?p:s==='OUT'?1:0,h=[e.x-1.05,4,ZGm];if(q<=.3&&s!=='OUT'){o.x=h[0]+3.4*seg(q,.02,.28);o.y=h[1];o.z=h[2];o.tilt=-HP}else{const a=seg(q,.3,.58),b=seg(q,.56,.95);o.x=lerp(h[0]+3.4,e.ox,b);o.z=lerp(ZGm,ZG+.2,a)-.2*b;o.tilt=-HP*(1-b);o.y=lerp(4,YB,b)+.5*Math.sin(PI*b)}return o}
+    if(id==='cool'){const A=e.ix,Z=e.ox;if(s==='QUENCH'){o.x=lerp(A,e.x,seg(p,.12,.32));o.y=p<.32?lerp(YB,3.1,seg(p,0,.16)):p<.86?lerp(3.1,.5,seg(p,.32,.46)):lerp(.5,3.1,seg(p,.86,1));if(p>.46&&p<.86)o.y+=.05*Math.sin(p*40)}else if(s==='BLOW'){o.x=lerp(e.x,Z,seg(p,0,.55));o.y=lerp(3.1,YB,seg(p,.6,1))}else o.x=Z;return o}
+    if(id==='xray'){o.x=s==='XRAY'?e.ix:lerp(e.ix,e.ox,seg(s==='CMM'?p:1,0,.25));return o}
+    if(id==='mach'){if(s==='MILL')o.yaw=PI+PI*2*seg(p,.45,.58);if(s==='STORE'){const q=crackPos(RACK.C.length),t=seg(p,.22,.7);o.x=lerp(e.x,q[0],t);o.y=p<.5?lerp(YB,5.35,seg(p,0,.22)):lerp(5.35,q[1],seg(p,.7,1));o.yaw=3*PI}else if(s==='PART')o.yaw=3*PI;return o}
+    return o}
   if(id==='pre'||id==='ed'){const q=dipPath(id,s,p);o.x=e.x+q[0];o.y=q[1];o.tilt=q[2];return o}
   if(id==='insp'){const q=s==='RACK'?p:0,X=RKX[u.k],n=u.d.ok===false,Y=n?1.1:rackY(RACK[u.k].length);o.x=lerp(e.x-3.2,n?e.x-5.2:X,seg(q,.3,.68));o.z=e.z+(n?-2.6*seg(q,.3,.68):0);o.y=q<.5?lerp(YF,5.1,seg(q,.06,.34)):lerp(5.1,Y,seg(q,.68,.96));return o}
   const from=(t,z)=>{const q=seg(t,.3,.72);o.z=e.z-z*(1-q);o.y=lerp(.97,YB,q)+1.9*(seg(t,0,.3)-seg(t,.72,1))};
@@ -2147,7 +2299,7 @@ const EXT={
  draw:[...PEXT,['絞り油の噴霧弁','DC',-2.6,2,'DO:開']],trim:PEXT,bend:[...PEXT,['かす飛ばしのエア弁','DC',2.2,2,'DO:開']],rest:PEXT,
  insp:[['パネルの吸着弁','DC',1,5,'DO:吸着@fbRack.bGrip'],['走行・昇降のブレーキ','DC',-4,5.6,'RY:停止中に保持']],
  side:[JIGV(6,1),TIPW(-5.4),WCOM(-5),LOCK(-1),ROBO('溶接ロボット 制御装置',3.2)],hem:[JIGV(6,1),['シーリング剤の塗布弁','DC',-4.6,2,'DO:開@fbSeal.bValve'],LOCK(-1),ROBO('ヘミングロボット 制御装置',3.2)],
- under:[JIGV(8,1),TIPW(-6),WCOM(-6.4),LOCK(-1),LCURT(6.8),ROBO('溶接ロボット 制御装置',2)],frame:[JIGV(12,1),['屋根の吸着弁','DC',0,3.6,'DO:吸着'],TIPW(-6),WCOM(-6.4),LOCK(-1),LCURT(6.8),ROBO('溶接ロボット 制御装置',2)],
+ under:[JIGV(8,1),TIPW(-6),WCOM(-6.4),LOCK(-1),LCURT(6.8),ROBO('溶接ロボット 制御装置',2),['鋳物のつり具の弁','DC',6.2,4.6,'DO:つかむ@fbCast.bGrip'],['リベット工具の制御装置','COM',4.6,2.2,'COM:打込みの指令と実績@fbRivet.bFire']],frame:[JIGV(12,1),['屋根の吸着弁','DC',0,3.6,'DO:吸着'],TIPW(-6),WCOM(-6.4),LOCK(-1),LCURT(6.8),ROBO('溶接ロボット 制御装置',2)],
  respot:[JIGV(2,1),TIPW(-6.6),WCOM(-7),LOCK(-1),LCURT(7.2),['チップ研磨機','DC',2.6,1.8,'DO:回転@fbWeld.bDress'],ROBO('溶接ロボット 制御装置',2)],
  hang:[['ドア類の吸着弁','DC',4.2,3.2,'DO:吸着'],['部品の案内ランプ','DC',-2.6,2.8,'DO*4:左前・左後・右前・右後@fbGuide.wLamp'],LOCK(-1),ROBO('取付ロボット 制御装置',2)],binsp:[LOCK(-1),ROBO('計測ロボット 制御装置',1)],
  pre:[['液の補給弁','DC',4.6,2,'DO*3:脱脂液・化成液・水@fbConc.bFeed'],['クレーンのブレーキ','DC',-9.6,7,'RY*2:走行・昇降'],['水洗の弁','DC',.4,3,'DO*2:1・2@fbRinse.bValve']],
@@ -2156,9 +2308,16 @@ const EXT={
  sealer:[['シーラーの塗布弁','DC',-4.6,2,'DO*2:左・右@fbSeal.bValve'],['床裏塗料の塗布弁','DC',4.4,2,'DO*2:左・右'],ROBO('塗布ロボット 制御装置',1)],
  primer:[...BEXT(4),['下地色の切替弁','DC',1.4,1.8,'DO*3:白・濃いグレー・グレー@fbColor.wValve']],base:[...BEXT(4),['カートリッジのつかみ弁','DC',1.4,1.8,'DO*2:左・右@fbColor.wValve']],clear:BEXT(4),
  final:[['しま模様の照明','DC',0,4.8,'DO:点灯'],['合否の表示灯','DC',-4.6,4.8,'DO*2:合格・不合格']],
+ melt:[['アルゴンの流量制御弁','DC',.6,3.8,'AO:開度@fbDegas.rArgonRef'],['溶湯の出口の弁','DC',3.8,2,'DO:開@fbDegas.bTapOpen'],['溶解炉のバーナ制御','DC',-3.4,2.2,'DO:燃焼の許可|DI*2:燃焼中・失火'],['炉まわりのガス検知器','SAFE',-6,1.4,'AI:濃度|SAFE:警報の二重接点']],
+ gcast:[['真空弁','DC',-2.6,6.6,'DO*2:主弁・大気開放@fbVac.bValve'],['離型剤とエアの弁','DC',-1,6.4,'DO*2:離型剤・エア@fbSpray.wValve'],['射出の比例弁','DC',-10.4,3,'AO*2:速度・増圧@fbShot.rPressRef'],['型締めの比例弁','DC',8.6,2.4,'AO:開度@fbClamp.rValveRef'],['押出しピンの弁','DC',2,2,'DO*2:前進・後退'],LOCK(-5),LCURT(7),ROBO('取出しロボット 制御装置',-3)],
+ cool:[['つり具のブレーキ','DC',-4,5.6,'RY*2:走行・昇降'],['冷却水の弁','DC',1.6,1.4,'DO*2:左・右@fbQuench.wValve'],['水の補給弁','DC',2.6,2,'DO:開']],
+ gtrim:[JIGV(4,1),LOCK(-1),LCURT(5.2),ROBO('切断ロボット 制御装置',2)],
+ strt:[['鋳物の押さえ弁','DC',1,1.2,'DO*2:前・後'],['ゆがみ計のレーザ','DC',-1.8,3.6,'DO:点灯@fbWarp.bLaser'],LCURT(3.8)],
+ xray:[['遮へい扉の電磁ロック','DC',-4.2,2.6,'RY:X線の照射中は開かない'],['X線の表示灯','DC',-1.9,5.7,'DO:照射中@fbXray.bXrayOn'],['X線装置の安全接点','SAFE',-2.4,3.8,'SAFE:扉が閉じたときだけ照射を許す二重接点'],['合否の表示灯','DC',3.4,4.4,'DO*2:合格・不合格@fbJudge.bCastNg']],
+ mach:[JIGV(4,1),['切削液の弁','DC',-2.6,1.8,'DO:開@fbMill.bCoolant'],['主軸の工具クランプ弁','DC',-1.4,4.4,'DO:緩める'],['棚入れ装置のつかみ弁','DC',4.8,4.8,'DO:つかむ@fbRack.bGrip'],LOCK(-1)],
  ship:[['台車のブレーキ','DC',.6,.5,'RY:停止中に保持'],['送出し口の扉','DC',-5,2,'DO:開@fbDock.bDockOut']]};
-const HVAR={pre:['fbBath[1..2].bHeaterOn'],oven1:['fbZone[1..2].bHeaterOn','fbZone[3].bHeaterOn'],oven2:['fbZone[1..2].bHeaterOn','fbZone[3].bHeaterOn']};
-const HREG={pre:'液温のヒータ',oven1:'炉のヒータ',oven2:'炉のヒータ'};
+const HVAR={melt:['fbBath[1..2].bHeaterOn'],gcast:['fbMold[1..2].bHeaterOn'],pre:['fbBath[1..2].bHeaterOn'],oven1:['fbZone[1..2].bHeaterOn','fbZone[3].bHeaterOn'],oven2:['fbZone[1..2].bHeaterOn','fbZone[3].bHeaterOn']};
+const HREG={melt:'保持炉のヒータ',gcast:'金型温調のヒータ',pre:'液温のヒータ',oven1:'炉のヒータ',oven2:'炉のヒータ'};
 const IOT={DI:['デジタル入力',16,'di'],DO:['デジタル出力',16,'do'],AI:['アナログ入力',4,'ai'],AO:['アナログ出力',4,'ao'],TI:['温度入力',4,'ti'],LC:['ロードセル入力',4,'lc']};
 const pickUp=(a,v)=>a.find(x=>x>=v)||a[a.length-1];
 const BRK=[10,15,20,30,40,50,60,75,100,125,150,175,200,225],MAINB=[30,50,60,75,100,125,150,175,200,225,300,400,500,600],MCR=[20,25,35,50,65,80,100,125,150,180,220,300],SSRR=[15,25,45,75,100,150,200,250];
@@ -2324,8 +2483,8 @@ for(const e of EQ){const dz=design(e);layoutPanel(dz);routeWires(dz);const CW=dz
   // 筐体：台座、箱、天板のひさし、側面の換気口、吊りボルト、表示灯
   box(g,M.dark,0,.1,0,CW,.2,.78);box(g,M.cab,0,1.75,-.4,CW+.1,CH+.2,.06);for(const s of[-1,1]){box(g,M.cab,s*(CW/2+.03),1.75,0,.06,CH+.2,.8,.015);const q=new THREE.Group();q.rotation.y=s*HP_;q.position.set(s*(CW/2+.06),0,0);g.add(q);vent(q,0,2.85,.01,.42,.36);vent(q,0,.62,.01,.42,.36)}box(g,M.cab,0,3.36,0,CW+.16,.06,.9,.015);box(g,M.cab,0,.2,0,CW+.1,.06,.8);for(const s of[-1,1])for(const z of[-.28,.28])ring(g,M.steel,s*(CW/2-.12),3.45,z,.055,.018,0,14);
   {const x=CW/2-.22;cyl(g,M.alu,x,3.5,0,.03,.24,'y');[M.ok,M.amber,M.red].forEach((m,i)=>cyl(g,m,x,3.67+i*.13,0,.07,.12,'y'));cyl(g,M.dark,x,4.0,0,.07,.04,'y')}cyl(g,M.duct,-CW/2+.25,3.6,-.15,.09,.44,'y');
-  const inn=new THREE.Group();inn.userData.k=2;g.add(inn);const X0=-CW/2,Y0=.25+CH,Z0=-.32,X=x=>X0+x*MM,Y=y=>Y0-y*MM,Z=z=>Z0+z*MM;
-  const G=new Geo();G.box(X(6),Y(4),Z(-6),(dz.W-12)*MM,(PH-8)*MM,6*MM,0xF1EBD8);
+  const inn=new THREE.Group(),hitG=new THREE.Group();inn.userData.k=2;g.add(inn);const X0=-CW/2,Y0=.25+CH,Z0=-.32,X=x=>X0+x*MM,Y=y=>Y0-y*MM,Z=z=>Z0+z*MM;
+  const G=new Geo(),GK=new Geo();G.box(X(6),Y(4),Z(-6),(dz.W-12)*MM,(PH-8)*MM,6*MM,0xF1EBD8);
   const bx=(x,y,z,w,h,d,c)=>G.box(X(x),Y(y),Z(z),w*MM,h*MM,d*MM,c);
   // 配線ダクト（ふたを外した状態）：底と両側の櫛歯
   const DC=0xB4BCC8,DS=0xC6CDD7;for(const y of dz.duct){bx(14,y,0,dz.W-28,DUCT,3,DC);for(const s of[0,DUCT-3])for(let x=14;x<dz.W-22;x+=14)bx(x,y+s,3,9,3,48,DS)}
@@ -2333,16 +2492,17 @@ for(const e of EQ){const dz=design(e);layoutPanel(dz);routeWires(dz);const CW=dz
   bx(70,PH-26,0,dz.W-140,16,30,0x59626F); // ケーブルの入口
   dz.mid.forEach((y,r)=>{if(r===2)return;bx(66,y-17.5,0,dz.W-132,35,5,0xBFC5CC);for(const s of[-17.5,14.5])bx(66,y+s,5,dz.W-132,3,3,0xD9DDE2);for(let x=80;x<dz.W-90;x+=25)bx(x,y-3,5,14,6,.3,0x7D858F)});
   const lay=dz.D;dz.by.HUB1.nc=dz.C.filter(c=>c.a==='HUB1'||c.b==='HUB1').length;
-  for(const q of lay){const z0=q.z0;drawDev(q,(x,y,z,w,h,d,c)=>bx(q.x+x,q.y+y,z+z0,w,h,d,c),(x,y,z,r,d,c,n)=>G.knob(X(q.x+x),Y(q.y+y),Z(z+z0),r*MM,d*MM,c,n));
-    const o=new THREE.Mesh(unitBox,hitM);o.scale.set(q.w*MM,q.h*MM,(q.d+z0)*MM);o.position.set(X(q.x+q.w/2),Y(q.y+q.h/2),Z((q.d+z0)/2));inn.add(o);q.mesh=o}
-  inn.add(G.mesh(bodyM));
+  for(const q of lay){const z0=q.z0;drawDev(q,(x,y,z,w,h,d,c)=>bx(q.x+x,q.y+y,z+z0,w,h,d,c),(x,y,z,r,d,c,n)=>GK.knob(X(q.x+x),Y(q.y+y),Z(z+z0),r*MM,d*MM,c,n));
+    const o=new THREE.Mesh(unitBox,hitM);o.scale.set(q.w*MM,q.h*MM,(q.d+z0)*MM);o.position.set(X(q.x+q.w/2),Y(q.y+q.h/2),Z((q.d+z0)/2));hitG.add(o);q.mesh=o}
+  inn.add(hitG);hitG.visible=false;
+  inn.add(G.mesh(bodyM));const kn=GK.mesh(bodyM);inn.add(kn);
   const w3=p=>[X(p[0]),Y(p[1]),Z(p[2])],WG=new Geo(true);for(const c of dz.C){c.w3=c.pts.map(w3);WG.tube(c.w3,c.r*MM,COL[c.k])}
   const wm=new THREE.MeshBasicMaterial({toneMapped:false,vertexColors:true,transparent:true,opacity:1}),wires=WG.mesh(wm);inn.add(wires);
   // 扉：幅が広い盤は両開き
   const two=dz.W>=1400,leaves=[],doors=[];for(const s of two?[-1,1]:[-1]){const w=two?(CW+.1)/2:CW+.1,pv=dynK(new THREE.Group());pv.position.set(s*(CW/2+.05),0,.42);g.add(pv);doors.push(dynK(box(pv,M.door,-s*w/2,1.75,0,w-.012,CH+.2,.05)));for(const y of[.65,1.75,2.85])cyl(pv,M.steel,-s*.02,y,.035,.022,.16,'y');if(!two||s>0){const hx=-s*(w-.16);box(pv,M.dark,hx,1.7,.035,.1,.46,.03);box(pv,M.steel,hx,1.74,.065,.055,.3,.04);cyl(pv,M.steel,hx,1.54,.055,.025,.02);
       const px=-s*w*.5;box(pv,M.dark,px,2.5,.035,.66,.48,.04);add(pv,PL(.54,.36),M.scr,px,2.51,.057);[M.ok,M.red,M.amber].forEach((m,i)=>{const x=px-.24+i*.16;cyl(pv,M.steel,x,2.12,.035,.045,.03);cyl(pv,m,x,2.12,.06,.034,.05)});turn(pv,M.red,px+.26,2.12,.03,[[0,0],[.03,0],[.03,.05],[.06,.06],[.055,.09],[0,.1]],'z',14);cyl(pv,M.line,px+.26,2.12,.03,.075,.012);box(pv,M.pale,px,2.92,.028,.5,.1,.008,0);box(pv,M.dark,px,2.92,.033,.36,.025,.004,0);{const q=turn(pv,M.line,px,1.78,.027,[[0,0],[.085,0],[.085,.004],[0,.004]],'z',3);q.rotation.y=HP_}box(pv,M.dark,px,.7,.03,.36,.36,.012,0);for(let i=0;i<7;i++)box(pv,M.cab,px,.56+i*.047,.04,.34,.014,.02,0)}leaves.push({pv,s})}
   const hi=new THREE.LineSegments(new THREE.EdgesGeometry(unitBox),new THREE.LineBasicMaterial({color:0xF2A900,depthTest:false}));hi.visible=false;hi.renderOrder=6;g.add(hi);
-  cabs[e.id]={g,inn,leaves,doors,lay,hi,a:0,dz,wires,wm,CW,X,Y,Z,e}}
+  cabs[e.id]={g,inn,kn,leaves,doors,lay,hi,a:0,dz,wires,wm,CW,X,Y,Z,e}}
 // 機器の名札。盤を開いたときに初めて作る
 function mkTags(c){if(c.tags)return;const D=c.lay,cw=128,ch=40,nc=8,nr=Math.ceil(D.length/nc),tw=cw*nc,th=ch*nr;const t=canvasTex(tw,th,q=>{q.fillStyle='#fff';q.fillRect(0,0,tw,th);q.textAlign='center';q.textBaseline='middle';D.forEach((d,i)=>{const s=d.tag;let f=30;q.font='700 '+f+'px Consolas,monospace';const m=q.measureText(s).width;if(m>cw-8){f*=(cw-8)/m;q.font='700 '+f+'px Consolas,monospace'}q.fillStyle='#14203A';q.fillText(s,(i%nc+.5)*cw,(Math.floor(i/nc)+.54)*ch)})});
   const p=[],u=[],x=[];D.forEach((d,i)=>{const w=Math.min(46,Math.max(22,d.w-3)),h=w*ch/cw,cx=d.x+d.w/2,y=d.y+(d.k==='tbp'||d.k==='tbs'||d.k==='pe'?-h-5:d.k==='mccb'?d.h*.34-h/2:d.k==='amp'?d.h*.55-h:d.k==='inv'?d.h*.66-h/2:d.k==='ssr'?d.h*.5-h/2:d.k==='mc'?d.h*.27-h/2:d.k==='nf'?d.h*.45-h/2:d.k==='mcb'?d.h*.7-h/2:d.k==='ps'?46:d.io?8:d.k==='sr'?40:d.k==='oh'?70:d.k==='rr'?d.h*.5-h/2:d.k==='cpu'?32:d.k==='ry'?34:d.k==='hub'?6:40),z=(d.seg||d.k==='pe'?14:d.d+(d.k==='amp'?6:d.k==='mc'?11:3))+d.z0,o=p.length/3,a=i%nc,b=Math.floor(i/nc);
@@ -2356,7 +2516,21 @@ const instL=[];{const by=new Map();for(const e of EQ)for(const r of e.robs||[])f
  for(const a of by.values()){if(a.length<2)continue;const o=new THREE.InstancedMesh(a[0].geometry,STD,a.length);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};scene.add(o);a.forEach(m=>m.layers.set(1));instL.push([o,a])}}
 const skidI=new THREE.InstancedMesh(GB.skid,M.acc,80);skidI.castShadow=skidI.receiveShadow=true;skidI.frustumCulled=false;skidI.raycast=()=>{};skidI.count=0;solidG.add(skidI);
 scene.onBeforeRender=()=>{for(const[o,a]of instL){for(let i=0;i<a.length;i++)o.setMatrixAt(i,a[i].matrixWorld);o.instanceMatrix.needsUpdate=true}
- let n=0;for(const v of views.values())if(v.skid&&v.g.visible&&n<80)skidI.setMatrixAt(n++,v.skid.matrixWorld);skidI.count=n;skidI.instanceMatrix.needsUpdate=true};
+ let n=0;for(const v of views.values())if(v.skid&&v.g.visible&&n<80)skidI.setMatrixAt(n++,v.skid.matrixWorld);skidI.count=n;skidI.instanceMatrix.needsUpdate=true;
+ n=0;for(const v of views.values())if(v.c&&v.g.visible&&n<40)castI.setMatrixAt(n++,v.c.matrixWorld);castI.count=n;castI.instanceMatrix.needsUpdate=true;
+ for(const[o,a]of agvI){for(let i=0;i<a.length;i++)o.setMatrixAt(i,a[i].matrixWorld);o.instanceMatrix.needsUpdate=true}};
+const castI=new THREE.InstancedMesh(GB.castV,BM.cast,40);castI.castShadow=castI.receiveShadow=true;castI.frustumCulled=false;castI.raycast=()=>{};castI.count=0;solidG.add(castI);
+// AGV は全部同じ形なので、部品ごとに1回で描く
+const agvI=[];{const A=Object.values(agvG),n=A[0].children.length;if(A.every(g=>g.children.length===n&&g.children.every((m,i)=>m.isMesh&&m.material===A[0].children[i].material&&m.geometry.index.count===A[0].children[i].geometry.index.count)))for(let i=0;i<n;i++){const a=A.map(g=>g.children[i]),o=new THREE.InstancedMesh(a[0].geometry,a[0].material,a.length);o.castShadow=a[0].castShadow;o.receiveShadow=a[0].receiveShadow;o.frustumCulled=false;o.raycast=()=>{};a[0].parent.parent.add(o);a.forEach(m=>m.layers.set(1));agvI.push([o,a])}}
+/* 制御盤の外側は、全部の盤をまとめて描く。どれかの扉が開いている間だけ、扉を1枚ずつの描画に戻す。元の部品はクリックの判定に使う（レイヤー1） */
+const mergeW=ms=>{const K=Object.keys(ms[0].geometry.attributes),nv=ms.reduce((a,m)=>a+m.geometry.attributes.position.count,0),ni=ms.reduce((a,m)=>a+m.geometry.index.count,0),G=new THREE.BufferGeometry(),A={},I=new Uint32Array(ni),V=new THREE.Vector3(),nm=new THREE.Matrix3();for(const k of K)A[k]=new Float32Array(nv*ms[0].geometry.attributes[k].itemSize);let v=0,i=0;
+ for(const m of ms){m.updateWorldMatrix(true,false);nm.getNormalMatrix(m.matrixWorld);const g=m.geometry,n=g.attributes.position.count,s=g.index;for(const k of K){const q=g.attributes[k],z=q.itemSize;if(k==='position'||k==='normal')for(let j=0;j<n;j++){V.fromBufferAttribute(q,j);k==='position'?V.applyMatrix4(m.matrixWorld):V.applyMatrix3(nm).normalize();V.toArray(A[k],(v+j)*3)}else A[k].set(q.array.subarray?q.array.subarray(0,n*z):q.array,v*z)}for(let j=0;j<s.count;j++)I[i+j]=s.getX(j)+v;v+=n;i+=s.count}
+ for(const k of K)G.setAttribute(k,new THREE.BufferAttribute(A[k],ms[0].geometry.attributes[k].itemSize));G.setIndex(new THREE.BufferAttribute(I,1));return G};
+const cabL=[],cabM=[];let cabDoor=null,cabOpen=false;{const shell=new Map(),leaf=new Map(),door=[],put=(m,o)=>{const k=o.material;m.has(k)||m.set(k,[]);m.get(k).push(o)};
+ for(const id in cabs){const c=cabs[id];c.g.updateMatrixWorld(true);const D=new Set(c.doors);for(const o of c.g.children)if(o.isMesh)put(shell,o);for(const l of c.leaves)l.pv.traverse(o=>{if(!o.isMesh)return;cabL.push(o);D.has(o)?door.push(o):put(leaf,o)})}
+ const mk=(ms,mat,leafy)=>{const o=new THREE.Mesh(mergeW(ms),mat);o.castShadow=ms[0].castShadow;o.receiveShadow=ms[0].receiveShadow;o.matrixAutoUpdate=false;o.raycast=()=>{};scene.add(o);ms.forEach(m=>m.layers.set(1));if(leafy)cabM.push(o);return o};
+ for(const[k,a]of shell)mk(a,k);for(const[k,a]of leaf)mk(a,k,1);cabDoor=mk(door,M.door,1)}
+const cabSwap=on=>{if(on===cabOpen)return;cabOpen=on;cabM.forEach(o=>o.visible=!on);cabL.forEach(o=>o.layers.set(on?0:1));shadowDirty=true};
 /* 床の接地影：真下から設備の裾を写し、ぼかして床に重ねる */
 {const W=RM.x1-RM.x0,D=RM.z1-RM.z0,cx=(RM.x0+RM.x1)/2,cz=(RM.z0+RM.z1)/2,w=1024,h=Math.round(w*D/W),c=new THREE.OrthographicCamera(-W/2,W/2,D/2,-D/2,0,1.5);c.position.set(cx,.09,cz);c.up.set(0,0,1);c.lookAt(cx,9,cz);
  const hide=[roomG,matG,fluidG,infoG,...sides.map(s=>s[0]),...Object.values(agvG)],was=hide.map(o=>o.visible);hide.forEach(o=>{o.visible=false});const rt=new THREE.WebGLRenderTarget(w,h),bg=scene.background,fg=scene.fog,tm=renderer.toneMapping;scene.background=new THREE.Color(0);scene.fog=null;scene.overrideMaterial=new THREE.MeshBasicMaterial({toneMapped:false,color:0xffffff,side:THREE.DoubleSide,toneMapped:false});
@@ -2372,7 +2546,7 @@ const polyG=new THREE.Group(),refG=new THREE.Group();fluidG.add(polyG,refG);
 const flows=[];// on(): 流れの強さ（0 で停止・非表示）
 function flowPath(pts,grp,col,gap,speed,r,on){const v=pts.map(p=>p.isVector3?p:new THREE.Vector3(...p)),L=[0];for(let i=1;i<v.length;i++)L.push(L[i-1]+v[i].distanceTo(v[i-1]));flows.push({v,L,len:L[L.length-1],grp,col,gap,speed,r,on:on||(()=>1),ph:0})}
 {const segs={};const wire=(pts,k,t)=>{(segs[k]=segs[k]||[]);for(let i=1;i<pts.length;i++)segs[k].push([pts[i-1],pts[i],t])};
- const Y=6.6;for(const l of['P','S','W','E','T']){const es=EQ.filter(e=>e.line===l),z=es[0].cz,far=Math.max(...es.map(e=>e.cx)),pz=z/40+PWR[2];
+ const Y=6.6;for(const l of['G','P','S','W','E','T']){const es=EQ.filter(e=>e.line===l),z=es[0].cz,far=Math.max(...es.map(e=>e.cx)),pz=z/40+PWR[2];
    const head=[[PWR[0],4,pz],[PWR[0],Y,pz],[PWR[0],Y,z],[far,Y,z]];wire(head,'power',.15);flowPath(head,'elec','power',5,9,.2);
    es.forEach(e=>{const d=[[e.cx,Y,z],[e.cx,3.4,z]];wire(d,'power',.13);flowPath(d,'elec','power',3,5,.17)})}
  for(const e of EQ){const nz=e.z+e.near,lane=i=>e.cz-.7-i*.17;let i=0;
@@ -2388,17 +2562,21 @@ function flowPath(pts,grp,col,gap,speed,r,on){const v=pts.map(p=>p.isVector3?p:n
  pipe([[-6,4.4,6.8],[-6,6.4,6.8],[-6,6.4,11.4],[-6,3.9,11.6]],'poly','edp',is('ed','COAT'));
  for(const[id,x]of[['primer',21],['clear',-8]])pipe([[x,4.4,30.8],[x,6.6,30.8],[x,6.6,35.2],[x+.8,3.2,36.6]],'poly','paint',is(id,'SPRAY'),.16,1.1,4,.18);
  pipe([[30.6,2,36.1],[30.6,5.2,36.1],[31.8,5.2,36.4]],'poly','seal',is('sealer','SEAL'),.14,.7,2,.16);
+ // 溶湯、冷却水、離型の真空
+ {const gx=EQM.gcast.x,zz=ZGm-.9;flowPath([[-53.1,3.62,zz],[-45.2,3.62,zz],[-42.6,3.5,ZGm],[-42.6,2.7,ZGm]],'poly','melt',.8,3,.17,is('gcast','SPRAY','CLOSE'));flowPath([[-42.6,2.3,ZGm],[gx-2.2,2.3,ZGm],[gx-1.1,2.6,ZGm],[gx-1.1,5.2,ZGm]],'poly','melt',.5,9,.15,is('gcast','SHOT'));
+ const cx=EQM.cool.x;flowPath([[cx+1.6,.7,ZG-3.4],[cx+1.6,2.9,ZG-3.4],[cx+1.6,2.9,ZG-2],[cx+1.6,1,ZG-1.95],[cx-2.2,.9,ZG-1.7]],'poly','water',.8,3.4,.17,is('cool','QUENCH'));flowPath([[cx+1.6,.6,ZG-3.4],[cx+3.1,.6,ZG-3.4],[cx+3.1,.6,ZG+2.6],[cx+2.2,.9,ZG+1.8],[cx-2.2,.9,ZG+1.7]],'poly','water',.8,3.4,.17,is('cool','QUENCH'));
+ flowPath([[gx-2.4,6.3,ZGm-1],[gx-2.4,7.9,ZGm-2.2],[gx-5.6,7.9,ZGm-3.2],[gx-5.6,2.3,ZGm-3.4]],'ref','vac',.9,7,.2,is('gcast','CLOSE','SHOT'))}
  // 給気は常に流れる。空気は天井から床へ抜ける
  pipe([[9.5,5.6,29.8],[9.5,10.4,29.8],[9.5,10.4,38.6],[21,10.4,38.6],[21,9,39]],'ref','air',()=>1,.34,1.8,5,.24);pipe([[9.5,10.4,38.6],[6.5,10.4,38.6],[6.5,9,39]],'ref','air',()=>1,.34,1.8,5,.24);pipe([[6.5,10.4,38.6],[-8,10.4,38.6],[-8,9,39]],'ref','air',()=>1,.34,1.8,5,.24);
  for(const id of['oven1','oven2'])for(const x of[-7,4]){const e=EQM[id];flowPath([[e.x+x-3.4,5.6,e.z-.6],[e.x+x-3.4,4.6,e.z-2.4],[e.x+x-3.4,1.6,e.z-2.4],[e.x+x+3,1.6,e.z-2.4],[e.x+x+3,4.6,e.z-2.4],[e.x+x+1.2,5.6,e.z-.4]],'ref','hot',.9,3.4,.17,()=>1)}}
 /* ---- 情報の流れ ---- */
-const TOMES=['insp','under','respot','binsp','ed','oven2','final','ship'],arcs={},MT=[MX,4.7,MZ];
+const TOMES=['xray','insp','under','respot','binsp','ed','oven2','final','ship'],arcs={},MT=[MX,4.7,MZ];
 function arc(a,b,h,col,key){const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a),new THREE.Vector3((a[0]+b[0])/2,h,(a[2]+b[2])/2),new THREE.Vector3(...b));
   infoG.add(new THREE.Mesh(new THREE.TubeGeometry(c,48,.07,6),new THREE.MeshBasicMaterial({toneMapped:false,color:COL[col],transparent:true,opacity:.75})));arcs[key]=c;flowPath(c.getPoints(48),'info',col,7,6,.22)}
 const topOf=id=>{const e=EQM[id];return[e.x,e.size[1]+.6,e.z]};
-for(const id of['coil','side','hem','under','primer','base'])arc(MT,topOf(id),{side:14,hem:12,under:22}[id]||26,'order','o_'+id);
-for(const id of TOMES){const t=topOf(id);arc([t[0]-1.4,t[1],t[2]],[MX+2.4,4.7,MZ],{binsp:14,respot:18,under:26,insp:20}[id]||32,'result','r_'+id)}
-{const Y=8,p=(a,h=.13)=>flowPath(a,'info','pass',1.8,3.4,h);p([[-59,Y,ZP],[34.5,Y,ZP]]);p([[42,Y,ZW],[-47,Y,ZW],[-47,10.6,ZE],[47,10.6,ZE],[47,10.6,ZT],[-84,10.6,ZT]]);for(const k in AGV)p(AGV[k].pts.map(q=>[q[0],4.4,q[1]]),.11)}
+for(const id of['melt','coil','side','hem','under','primer','base'])arc(MT,topOf(id),{side:14,hem:12,under:22,melt:22}[id]||26,'order','o_'+id);
+for(const id of TOMES){const t=topOf(id);arc([t[0]-1.4,t[1],t[2]],[MX+2.4,4.7,MZ],{binsp:14,respot:18,under:26,insp:20,xray:24}[id]||32,'result','r_'+id)}
+{const Y=8,p=(a,h=.13)=>flowPath(a,'info','pass',1.8,3.4,h);p([[-59,Y,ZP],[34.5,Y,ZP]]);p([[-50,Y+2,ZGm],[-34,Y+2,ZGm],[-33,Y,ZG],[47.5,Y,ZG]]);p([[42,Y,ZW],[-47,Y,ZW],[-47,10.6,ZE],[47,10.6,ZE],[47,10.6,ZT],[-84,10.6,ZT]]);for(const k in AGV)p(AGV[k].pts.map(q=>[q[0],4.4,q[1]]),.11)}
 {const g={};flows.forEach(f=>{f.n=Math.max(1,Math.floor(f.len/f.gap));const k=f.grp+f.col;(g[k]=g[k]||{n:0,f:[],grp:f.grp,col:f.col}).f.push(f);g[k].n+=f.n});
  flows.groups=Object.values(g);const s=new THREE.SphereGeometry(1,8,6),sF=new THREE.SphereGeometry(1,16,12);for(const q of flows.groups){const fl=q.grp==='poly'||q.grp==='ref';const c=new THREE.Color(COL[q.col]);if(q.grp==='elec')c.lerp(new THREE.Color(0xffffff),.45);if(q.grp==='poly'||q.grp==='ref')c.lerp(new THREE.Color(0xffffff),.35);q.im=new THREE.InstancedMesh(fl?sF:s,fl?new THREE.MeshStandardMaterial({color:c,roughness:.25}):new THREE.MeshBasicMaterial({toneMapped:false,color:c}),q.n);q.im.frustumCulled=false;({elec:elecG,info:infoG,poly:polyG,ref:refG})[q.grp].add(q.im)}}
 const packets=[];
@@ -2425,24 +2603,26 @@ function syncItem(u,k){let v=views.get(u);const nw=!v;if(nw)v=makeView(u);const 
     // 皮膜と塗装：境目を動かして、塗れた所だけ色と質感を変える
     if(id==='pre'&&s==='CONV'){WX.pre.set(BM.biw,BM.phos,p<.42?-(LV-c.y):-9);m=WX.pre.m}else if(id==='ed'&&s==='COAT'){WX.ed.set(BM.phos,BM.edw,lerp(-.1,-3.2,p));m=WX.ed.m}
     else if(s==='SPRAY'){const w=WX[id],r=u.m;w.set(...(id==='primer'?[BM.ed,r.Mp]:id==='base'?[r.Mp,r.Mb]:[r.Mb,r.Mc]),lerp(4.1,-4.1,p));m=w.m}
-    v.all.visible=all;v.floor.visible=!all;v.sL.visible=v.sR.visible=sd;v.clo.visible=false;const rf=id==='frame'&&s==='SET'&&p>.22;v.roof.visible=sd||rf;v.roof.position.y=rf&&!sd?(1-seg(p,.5,.78))*3.2:0;
+    const pt=g>=8||id==='ed'&&s==='COAT';v.all.visible=all;v.all.geometry=pt?GB.all:GB.all0;v.floor.visible=!all;v.rear.visible=!!u.cast&&!pt;v.rv.visible=v.rear.visible&&g<5;if(v.rv.visible)v.rv.geometry=GB.rv;v.sL.visible=v.sR.visible=sd;v.clo.visible=false;const rf=id==='frame'&&s==='SET'&&p>.22;v.roof.visible=sd||rf;v.roof.position.y=rf&&!sd?(1-seg(p,.5,.78))*3.2:0;
     for(const q of all?['all']:['floor','sL','sR','roof'])v[q].material=m;
     const w1=id==='under'&&s==='WELD'||id==='under'&&s==='STOP',q1=w1?(s==='STOP'?clamp(MC.under.el/durOf('under','WELD'),0,1):p):0;if(w1)GB.spUc.setDrawRange(0,Math.floor(nU*q1)*60);v.spU.geometry=w1?GB.spUc:GB.spU;v.spU.visible=(g>=1||w1)&&g<8;
     const w2=id==='respot'&&(s==='WELD'||s==='STOP')||id==='frame'&&s==='TACK',q2=!w2?0:id==='frame'?p*.25:.25+.75*(s==='STOP'?clamp(MC.respot.el/durOf('respot','WELD'),0,1):p);if(w2){const G=id==='frame'?(GB.spSf=GB.spSf||GB.spS.clone()):GB.spSc;G.setDrawRange(0,Math.floor(nS_*q2)*60);v.spS.geometry=G}else v.spS.geometry=g===3?GB.spS3:GB.spS;v.spS.visible=(g>=3||w2)&&g<8;
     v.spU.material=v.spS.material=g>=7?BM.spotN:BM.spot;v.seam.visible=(g===10||id==='sealer'&&g===9&&s==='SEAL'&&p>.5)&&g<11;v.ubc.visible=g>=11||g===10&&(id!=='sealer'||s==='OUT'||p>.5);
     // 床を治具へ置くまで、スキッドは先に待っている
+    if(id==='under'&&s==='JOIN')v.rv.visible=false;
     if(id==='under'&&s==='CLAMP'){v.skid.position.set(c.x-inX('under'),YB-c.y,c.z-EQM.under.z)}else v.skid.position.set(0,0,0)}
+  else if(u.kind==='cast'){v.g.visible=g>=1&&!(id==='gcast'&&(s==='SPRAY'||s==='CLOSE'||s==='SHOT'||s==='SOLID'));v.gt.visible=g<3&&!(id==='gtrim'&&p>.72)}
   else if(u.kind==='side'){v.sL.position.z=c.w;v.sR.position.z=-c.w;v.jig.visible=!(a.k==='stock'&&ST.frame.s==='SET'&&prog('frame')>.06)}
   else if(u.kind==='door'){v.clo.scale.z=1+c.w*.5;v.jig.visible=!(a.k==='stock'&&ST.hang.s==='FIT'&&prog('hang')>.06)}
   else{const i=PRS.indexOf(id),st=Math.min(3,i>=0&&s==='PRESS'&&p>.5?i+1:g);if(v.p.geometry!==PG[u.k][st])v.p.geometry=PG[u.k][st];v.cr.visible=!!u.d.crack;const cut=id==='coil'&&s==='FEED'?Math.max(.04,p):1;v.g.scale.x=cut;if(id==='coil')v.g.position.x-=(1-cut)*2.9}
-  v.tok.visible=a.k!=='gone';v.tok.position.set(c.x,c.y+(u.kind==='panel'?1.1:3.5),c.z)}
+  v.tok.visible=a.k!=='gone';v.tok.position.set(c.x,c.y+(u.kind==='panel'?1.1:u.kind==='cast'?1.7:3.5),c.z)}
 /* ロボットの動き。点の列を順に回り、着いたところで溶接する */
 const T_W=new THREE.Color(1,1,1),T3=new THREE.Vector3(),T4=new THREE.Vector3();
 const wpt=(e,p,o)=>o.set(e.x-p[0],YB+p[1],e.z-p[2]);
 // ロボットごとに、同じ側で手の届く点を選ぶ
 const ptsFor=(e,r,src)=>{const s=Math.sign(r.z-e.z),a=src.filter(p=>{wpt(e,p,T3);const d=Math.hypot(T3.x-r.x,T3.z-r.z);return(Math.abs(p[2])<.35||Math.sign(T3.z-e.z)===s)&&d>1.5&&d<5.3}).sort((p,q)=>q[0]-p[0]||p[1]-q[1]);return a.length?a:src.slice(0,4)};
 const DOORP=[];for(const s of[-1,1])for(const[a,b,y]of[[-1.5,1.55,.62],[1.55,-1.5,1.5]])for(let i=0;i<=16;i++){const x=lerp(a,b,i/16);DOORP.push([x,y,s*(zAt(x,y)+.05)])}
-for(const[id,src]of[['under',WP.U],['frame',WP.S],['respot',WP.S],['side',WP.S],['hem',DOORP],['hang',DOORP],['sealer',WP.U.filter(p=>Math.abs(p[2])>.6)],['binsp',WP.S]])EQM[id].robs.forEach(r=>{r.pts=ptsFor(EQM[id],r,src)});
+for(const[id,src]of[['under',WP.U],['frame',WP.S],['respot',WP.S],['side',WP.S],['hem',DOORP],['hang',DOORP],['sealer',WP.U.filter(p=>Math.abs(p[2])>.6)],['binsp',WP.S],['gtrim',[[1,.3,-.6],[1,.3,0],[1,.3,.6],[-.6,.35,-1.3],[-.6,.35,1.3],[.6,.35,1.3],[.6,.35,-1.3],[-1.1,.4,.5],[-1.1,.4,-.5]]],['gcast',[[0,2,0]]]])EQM[id].robs.forEach(r=>{r.pts=ptsFor(EQM[id],r,src)});
 for(const e of EQ)if(e.robs)e.robs.forEach(r=>{r.home=new THREE.Vector3(r.x+(e.x-r.x)*.12,4.5,lerp(r.z,e.z,e.id==='primer'||e.id==='base'||e.id==='clear'?.3:.34))});
 const goHome=(r,k)=>r.go(r.home,k,.1);
 function weldBot(e,r,i,on,t,k,al,rate=2.2){if(!on){goHome(r,k*.5);if(e.flash[i])e.flash[i].visible=false;return}
@@ -2450,7 +2630,7 @@ function weldBot(e,r,i,on,t,k,al,rate=2.2){if(!on){goHome(r,k*.5);if(e.flash[i])
   const w=f<.5,q=e.flash[i];if(q){q.visible=w;if(w){q.position.copy(T3);q.position.z+=s*.12;q.scale.setScalar(.8+.9*Math.abs(Math.sin(anim*53+i*2)))}}}
 const arms=(w,on,i=0,b=.8)=>w.arms.forEach((q,j)=>q.rotation.x=on?-.05+.42*Math.sin(anim*6+j*2+i):b);
 function sync(dt,ds){const eS=Math.max(ds,dt*.4),k=1-Math.exp(-14*eS);anim+=ds;const E=EQM,s_=id=>ST[id].s,p_=id=>prog(id);
-  const live=new Set([...SIM.units,...SIM.panels,...SIM.sides,...SIM.doors]);for(const[u,v]of views)if(!live.has(u)){solidG.remove(v.g);infoG.remove(v.tok);dropFrom(pickables,v.g);dropFrom(pickables,v.tok);views.delete(u)}
+  const live=new Set([...SIM.units,...SIM.panels,...SIM.sides,...SIM.doors,...SIM.casts]);for(const[u,v]of views)if(!live.has(u)){solidG.remove(v.g);infoG.remove(v.tok);dropFrom(pickables,v.g);dropFrom(pickables,v.tok);views.delete(u)}
   for(const u of live)syncItem(u,k);
   for(const n in AGV){const a=AGV[n];a.cv.at(agvS(a),V3);agvG[n].position.set(V3.x,0,V3.z)}
   // プレス
@@ -2463,7 +2643,7 @@ function sync(dt,ds){const eS=Math.max(ds,dt*.4),k=1-Math.exp(-14*eS);anim+=ds;c
   const gate=id=>{const e=E[id],o=GT.open===id?1:0;e.ga=(e.ga||0)+(o-(e.ga||0))*Math.min(1,k*.6);e.gate.rotation.y=-1.5*e.ga};
   {const e=E.side,s=s_('side'),p=p_('side'),tu=p>.42&&p<.58;e.robs.forEach((r,i)=>weldBot(e,r,i,s==='WELD'&&!tu,ST.side.t,k,1.15));const v=MC.side.item&&views.get(MC.side.item);e.jig.rotation.y=v?v.cur.yaw:PI}
   {const e=E.hem,s=s_('hem'),p=p_('hem'),tu=p>.42&&p<.58,on=s==='SEAL'&&p>.5||s==='HEM'&&!tu;e.robs.forEach((r,i)=>{if(!on)return goHome(r,k*.5);const L=r.pts.length,b=ST.hem.t*3.1+i*4,n=Math.floor(b);wpt(e,r.pts[n%L],T3);wpt(e,r.pts[(n+1)%L],T4);r.go(T3.lerp(T4,b-n),Math.min(1,k*2),1.2)});const v=MC.hem.item&&views.get(MC.hem.item);e.jig.rotation.y=v?v.cur.yaw:PI}
-  {const e=E.under,s=s_('under');gate('under');if(s!=='STOP')e.robs.forEach((r,i)=>weldBot(e,r,i,s==='WELD',ST.under.t,k,.5));else e.flash.forEach(f=>f.visible=false);const c=s==='WELD'||s==='STOP'?1:s==='CLAMP'?seg(p_('under'),.75,1):0;e.pins.forEach(q=>q.position.z=q.s*(2.05-.4*c))}
+  {const e=E.under,s=s_('under');gate('under');const jn=s==='JOIN',jp=p_('under');if(s!=='STOP')e.robs.forEach((r,i)=>{if(jn&&r.x>e.x&&jp>.62){e.flash[i].visible=false;const n=Math.sign(r.z-e.z),q=(jp-.62)/.38*5,f=q-Math.floor(q);r.go(T3.set(e.x+1.5,YB+.6+.28*Math.abs(Math.cos(PI*f)),e.z+n*(1.0-.18*Math.floor(q))),Math.min(1,k*2),.55);return}weldBot(e,r,i,s==='WELD',ST.under.t,k,.5)});else e.flash.forEach(f=>f.visible=false);{const st=MC.under.stock2,v=jn&&jp<.68&&st&&views.get(st),x=v?v.cur.x-e.x:9.6,y=v?v.cur.y:2.6,q=v&&jp>.08?1:k*.4;e.trol.position.x+=(x-e.trol.position.x)*(v||e.hk.position.y>2.3?q:0);e.hk.position.y+=(y-e.hk.position.y)*q;const L=Math.max(.1,5.5-e.hk.position.y-1.3);e.hr.position.y=5.5;e.hr.scale.y=L}const c=s==='WELD'||s==='STOP'||jn?1:s==='CLAMP'?seg(p_('under'),.75,1):0;e.pins.forEach(q=>q.position.z=q.s*(2.05-.4*c))}
   {const e=E.frame,s=s_('frame'),p=p_('frame'),c=s==='TACK'?1:s==='SET'?seg(p,.74,.96):0;e.wall.forEach(q=>q.position.z=q.s*(3.5-1.5*c));const y=s==='SET'&&p>.22?YB+2.63+(1-seg(p,.5,.78))*3.2+3.4*seg(p,.9,1):6.6;e.lift.position.y+=(y-e.lift.position.y)*(s==='SET'?Math.min(1,k*2.2):k);e.robs.forEach((r,i)=>weldBot(e,r,i,s==='TACK',ST.frame.t,k,1.0))}
   {const e=E.respot,s=s_('respot');gate('respot');if(s!=='STOP')e.robs.forEach((r,i)=>weldBot(e,r,i,s==='WELD',ST.respot.t,k,1.05));else e.flash.forEach(f=>f.visible=false)}
   {const e=E.hang,s=s_('hang'),p=p_('hang');e.robs.forEach((r,i)=>{if(s!=='FIT'||p>.9)return goHome(r,k*.6);const st=MC.hang.stock,v=st&&views.get(st);if(!v)return;T3.set(e.x+(i?1.6:-1.6),v.cur.y+2.75,v.cur.z+(v.cur.z<e.z-2?.4:-.9));r.go(T3,Math.min(1,k*1.6),.15)});e.men.forEach((m,i)=>arms(m,s==='ADJ',i,.8))}
@@ -2479,16 +2659,28 @@ function sync(dt,ds){const eS=Math.max(ds,dt*.4),k=1-Math.exp(-14*eS);anim+=ds;c
     e.robs.forEach((r,i)=>{e.spr[i].visible=on;const n=r.z<e.z?-1:1;if(!on)return goHome(r,k*.5);const x=-clamp(lerp(4.1,-4.1,p),-3.7,3.7),q=.5-.5*Math.cos(ST[id].t*4.4+i*PI),lx=-x,yT=topY(clamp(lx,-3.75,3.75)),up=seg(q,.6,1);r.go(T3.set(e.x+x,YB+lerp(lerp(.75,Math.min(1.5,yT),Math.min(1,q/.6)),yT+.75,up),e.z+n*lerp(2.25,.75,up)),Math.min(1,k*1.8),lerp(1.45,.15,up))});e.air.position.y=-((anim*1.2)%1)*.0;e.air.children.forEach((c,i)=>c.visible=layer.mono&&sub.ref);e.air.visible=layer.mono&&sub.ref}
   {const e=E.final,s=s_('final'),p=p_('final'),on=s==='LIGHT',po=s==='POLISH';const x=on?lerp(4.6,-4.6,ease(p)):4.9;e.gantry.position.x+=(x-e.gantry.position.x)*k;e.men.forEach((m,i)=>arms(m,po,i,.7));e.pol.position.set(-1.6+(po?.35*Math.sin(anim*5):0),YB+(po?1.5:.9),po?1.62+.1*Math.cos(anim*5):2.2);e.pol.rotation.x=po?1.1:0;const u=MC.final.item;setScr(e.disp,'膜厚 合計',u&&(po||s==='OUT'||p>.6)?f1(u.d.ed+u.d.pri+u.d.base+u.d.clr,0)+' µm':'---',u&&u.res&&!u.res.ok?'#FF6A4D':'#5CF08A')}
   {const e=E.ship,s=s_('ship'),u=MC.ship.item,v=u&&views.get(u),z=s==='PICK'&&v?v.cur.z-e.z:0;e.cart.position.x=.9;e.cart.position.z+=(z-e.cart.position.z)*(s==='PICK'?1:k)}
+  // 後ろ床の鋳造
+  {const e=E.melt,s=s_('melt'),p=p_('melt'),h=s==='CHARGE'?Math.sin(PI*clamp(p*1.15,0,1)):0;e.skip.position.set(-7.25+.62*h,.55+5.5*h,-.9);const on=s==='DEGAS';e.rotor.position.y+=((on?4.2:5)-e.rotor.position.y)*k*.4;if(on)e.rotor.rotation.y+=ds*14;e.bath.emissiveIntensity=.8+.08*Math.sin(anim*3)+.05*Math.sin(anim*7.3)}
+  {const e=E.gcast,s=s_('gcast'),p=p_('gcast'),op=s==='EJECT'?seg(p,.02,.28):s==='CLOSE'?1-seg(p,0,.6):s==='SHOT'||s==='SOLID'?0:1;e.mov.position.x=3.4*op;const sh=s==='SHOT'?seg(p,0,.7):s==='SOLID'?1:s==='EJECT'?1-seg(p,.3,.9):0;e.pl.position.x=-8.6+1.7*sh;
+    const dn=s==='SPRAY'?seg(p,0,.25)-seg(p,.78,1):0;e.spray.position.set(.6,8.4-4.6*dn+(s==='SPRAY'&&p>.25&&p<.78?.9*Math.sin((p-.25)*24):0),0);e.mist.visible=s==='SPRAY'&&p>.24&&p<.8;
+    const r=e.robs[0],u=MC.gcast.item,v=u&&views.get(u);if(s==='EJECT'&&v&&p<.97){const a=seg(p,.16,.3)-0,c=v.cur;T3.set(c.x+.05,c.y+(p<.56?.1:.75),c.z+(p<.56?1.35:.2));if(p<.3)T3.z+=(1-a)*1.6;r.go(T3,Math.min(1,k*(p<.3?1.2:2.6)),lerp(1.45,.1,seg(p,.56,.8)))}else goHome(r,k*.5);
+    setScr(e.disp,s==='CLOSE'||s==='SHOT'?'型内の圧力':'金型の温度',s==='CLOSE'||s==='SHOT'?f1(GC.V,0)+' kPa':f1(GC.M,0)+' ℃',Math.abs(GC.M-P.tMold)>P.moldTol||GC.vfx?'#FF6A4D':'#5CF08A')}
+  {const e=E.cool,s=s_('cool'),p=p_('cool'),u=MC.cool.item,v=u&&views.get(u),on=v&&s!=='OUT'&&!(s==='BLOW'&&p>.97);const q=on?1:k*.35,x=on?v.cur.x-e.x:-4.6,y=on?v.cur.y:2.6;e.crane.position.x+=(x-e.crane.position.x)*q;e.hoist.position.y+=(y-e.hoist.position.y)*q;const b=e.hoist.position.y+2.5;e.rope.position.y=6.4;e.rope.scale.y=Math.max(.1,6.4-b);e.steam.visible=s==='QUENCH'&&p>.36&&p<.84;if(e.steam.visible)e.steam.children.forEach((c,i)=>{const t=(anim*.7+i*.37)%1;c.position.y=2.4+t*1.9;c.scale.setScalar(1.1+t*1.7)});e.liq[0].position.y=1.18+Math.sin(anim*2)*.012}
+  {const e=E.gtrim,s=s_('gtrim'),on=s==='CUT'||s==='DEBUR';e.robs.forEach((r,i)=>{e.flash[i].visible=false;if(!on)return goHome(r,k*.5);const L=r.pts.length,b=ST.gtrim.t*.9+i*2,n=Math.floor(b);wpt(e,r.pts[n%L],T3);wpt(e,r.pts[(n+1)%L],T4);r.go(T3.lerp(T4,seg(b-n,.45,1)),Math.min(1,k*2),.5);if(s==='CUT'&&b-n<.45){const f=e.flash[i];f.visible=true;f.position.copy(T3);f.scale.setScalar(.5+.4*Math.abs(Math.sin(anim*47+i)))}})}
+  {const e=E.strt,s=s_('strt'),p=p_('strt'),on=s==='PRESS';e.ram.forEach((r,i)=>{const h=on?Math.max(0,Math.sin(PI*2*p*1.5+(i?PI:0))):0;r.position.y=3.3-1.3*h;r.position.x=on?lerp(-.7,.7,Math.floor(p*3)/2):0});e.las.forEach(m=>{m.visible=s==='MEAS'||on&&p>.86;m.position.x=m.s*1.0+(s==='MEAS'?.9*Math.sin(p*9):0)});const u=MC.strt.item;setScr(e.disp,'ゆがみ',u&&u.d.cWarp!=null?f1(u.d.cRes??u.d.cWarp,2)+' mm':'--.--',u&&(u.d.cRes??0)>P.warpMax?'#FF6A4D':'#5CF08A')}
+  {const e=E.xray,s=s_('xray'),p=p_('xray'),on=s==='XRAY'&&p>.12,x=-1.8+(on?.75*Math.sin(p*13):0);e.tube.position.x=x;e.xr.visible=on;e.xr.position.x=x;e.lamp.color.setHex(on?0xF2A900:0x8793A6);e.lamp.emissive.setHex(on?0xF2A900:0);const hx=2+(s==='CMM'?lerp(-1.1,1.1,.5-.5*Math.cos(p*10)):0);e.head.position.x=hx;e.las.visible=s==='CMM'&&p>.25;e.las.position.set(hx,2.2,0);const sh=[s==='XRAY'&&p<.12||s==='IDLE',s==='OUT'];e.shut.forEach((d,i)=>{const y=sh[i]?2.3:0;d.position.y+=(y-d.position.y)*k*.7});const u=MC.xray.item;setScr(e.disp,u&&u.d.cDev!=null?'判定':'鋳巣の最大',u&&u.d.cPor!=null?(u.why?(u.why.length?'不合格':'合格'):f1(u.d.cPor,2)+' mm'):'--.--',u&&u.why&&u.why.length?'#FF6A4D':'#5CF08A')}
+  {const e=E.mach,s=s_('mach'),p=p_('mach'),on=s==='MILL',u=MC.mach.item,v=u&&views.get(u),q=p*8%1,i=Math.floor(p*8);const zx=on?[-.8,.8,.8,-.8,-.4,.5,.9,-.9][i%8]:-2.6,zz=on?[-.9,-.9,.5,.5,.1,-.5,.9,.2][i%8]:-.9;e.spin.position.x+=(zx-e.spin.position.x)*k*.6;e.beam.position.z+=(zz-e.beam.position.z)*k*.6;e.spin.position.y+=((on?-.75*Math.sin(PI*q)*(p>.45&&p<.6?0:1):0)-e.spin.position.y)*k;if(on)e.tool.rotation.y+=ds*30;e.mist.visible=on&&q>.25&&q<.8;e.mist.position.set(e.spin.position.x,1.9,e.beam.position.z+.4);
+    const st=s==='STORE'&&v&&p>.04&&p<.96;const gx=st?v.cur.x-e.x:s==='STORE'?e.gan.position.x:8.4,gy=st?v.cur.y+.1:4.9;e.gan.position.x+=(gx-e.gan.position.x)*(st?Math.min(1,k*3):k*.35);e.ganZ.position.y+=(gy-e.ganZ.position.y)*(st?Math.min(1,k*3):k*.35)}
   // 流れの粒
   for(const q of flows.groups){const vis=q.grp==='elec'?layer.elec:q.grp==='info'?layer.info:layer.mono&&sub[q.grp];if(!vis)continue;let i=0;O.rotation.set(0,0,0);for(const f of q.f){const on=f.on();f.ph+=ds*f.speed*on;for(let j=0;j<f.n;j++){flowAt(f,((j/f.n)*f.len+f.ph)%f.len,O.position);O.scale.setScalar(on?f.r:0);O.updateMatrix();q.im.setMatrixAt(i++,O.matrix)}}q.im.instanceMatrix.needsUpdate=true}
   while(events.length)firePacket(events.shift());
   for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.p+=ds/3;if(p.p>=1){infoG.remove(p.m);p.m.material.dispose();packets.splice(i,1)}else{p.c.getPoint(p.p,p.m.position);p.m.rotation.y+=ds*3}}
-  for(const id in cabs){const c=cabs[id],o=layer.cab&&sel&&sel.type==='cab'&&sel.id===id?1:0;c.a+=(o-c.a)*(1-Math.exp(-7*dt));if(o||c.a>.001)for(const l of c.leaves)l.pv.rotation.y=l.s*1.95*c.a}
+  let open=false;for(const id in cabs){const c=cabs[id];if(layer.cab)c.kn.visible=camera.position.distanceToSquared(c.g.position)<1600;const o=layer.cab&&sel&&sel.type==='cab'&&sel.id===id?1:0;c.a+=(o-c.a)*(1-Math.exp(-7*dt));if(o||c.a>.001)open=true;else if(c.a){c.a=0;for(const l of c.leaves)l.pv.rotation.y=0}if(o||c.a>.001)for(const l of c.leaves)l.pv.rotation.y=l.s*1.95*c.a}cabSwap(open);
 }
 function applyLayers(){matG.visible=layer.mono;solidG.visible=sub.solid;polyG.visible=sub.poly;refG.visible=sub.ref;elecG.visible=layer.elec;infoG.visible=layer.info;
   EQ.forEach(e=>e.sensors.forEach(s=>s.mesh.visible=layer.elec));
   const g=layer.elec||layer.info;for(const m of[M.cover,M.pale,M.acc]){if(m.transparent!==g){m.transparent=g;m.needsUpdate=true}m.opacity=g?.35:1;m.depthWrite=!g}shadowDirty=true;
-  for(const id in cabs){cabs[id].inn.visible=layer.cab;cabs[id].doors.forEach(d=>d.material=layer.cab?M.doorG:M.door)}
+  for(const id in cabs){cabs[id].inn.visible=layer.cab;cabs[id].doors.forEach(d=>d.material=layer.cab?M.doorG:M.door)}cabDoor.material=layer.cab?M.doorG:M.door;
   document.querySelectorAll('.ly').forEach(b=>{const on=layer[b.dataset.k];b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'表示中':'非表示'});
   document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',sub[b.dataset.sub]))}
 /* =====================================================================
@@ -2498,7 +2690,7 @@ const labels=document.getElementById('labels'),lbs=[];
 const addLb=(o,name,x,y,z,type)=>{const d=document.createElement('div');d.className='lb';d.append(name);const i=document.createElement('i');d.append(i);labels.append(d);lbs.push({o,d,i,name,p:new THREE.Vector3(x,y,z),type})};
 EQ.forEach(e=>addLb(e,e.name,e.x,e.ly,e.z+(e.lz||0),'eq'));EQ.forEach(e=>addLb(e,'制御盤',e.cx,4,e.cz,'cab'));
 utils.forEach(u=>addLb(null,u.name,...u.p,'util'));
-addLb(null,'上位システム（MES）',MX,5.8,MZ,'mes');addLb(null,'受電盤 三相200V',PWR[0],5,PWR[2],'pwr');for(const k in NGC)addLb(null,NGC[k].name,NGC[k].x,4.6,NGC[k].z,'util');for(const k in RKX)addLb(null,RN[k]+'の棚',RKX[k],6.1,ZP+1.4,'util');addLb(null,'側面 AGV',16.6,3,-24,'util');addLb(null,'ドア類 AGV',-2.6,3,-24,'util');
+addLb(null,'上位システム（MES）',MX,5.8,MZ,'mes');addLb(null,'受電盤 三相200V',PWR[0],5,PWR[2],'pwr');for(const k in NGC)addLb(null,NGC[k].name,NGC[k].x,4.6,NGC[k].z,'util');for(const k in RKX)addLb(null,RN[k]+'の棚',RKX[k],6.1,ZP+1.4,'util');addLb(null,'側面 AGV',16.6,3,-24,'util');addLb(null,'後ろ床の鋳物の棚',47.5,6.1,ZG+1.4,'util');addLb(null,'鋳物 AGV',51.6,3,-30,'util');addLb(null,'鋳物の受け台',51.6,3.4,ZW+1.6,'util');addLb(null,'ドア類 AGV',-2.6,3,-24,'util');
 const tags=Array.from({length:24},()=>{const d=document.createElement('div');labels.append(d);return d});
 const mkEls=Array.from({length:24},()=>{const d=document.createElement('div');d.style.display='none';labels.append(d);return d});
 let VW=1,VH=1;
@@ -2542,7 +2734,7 @@ function lineplot(q,w,h,d,n,set,rg,unit,mm){const v=d.length?d:[0];let lo=Math.m
 const isRun=id=>eqState(EQM[id]).run?1:0;
 const pct=v=>f1(v,0)+' %',TF=v=>v?'TRUE':'FALSE';
 const curU=id=>{const c=MC[id];return c.item||(c.cur>=0&&c.slots[c.cur]?c.slots[c.cur].u:null)},curId=id=>{const u=curU(id);return u?u.id:'なし'};
-const lastOf=k=>{let b=null;for(const u of [...SIM.units,...SIM.panels,...SIM.sides,...SIM.doors])if(u.d[k]!=null&&(!b||u.id>b.id&&u.kind===b.kind))b=u;return b};
+const lastOf=k=>{let b=null;for(const u of [...SIM.units,...SIM.panels,...SIM.sides,...SIM.doors,...SIM.casts,...RACK.C])if(u.d[k]!=null&&(!b||u.id>b.id&&u.kind===b.kind))b=u;return b};
 const D=(k,n,u='')=>()=>{const s=lastOf(k);return s?f1(s.d[k],n)+(u?' '+u:''):'―'};
 const now_=(id,k,n,u='')=>()=>{const o=curU(id);return o&&o.d[k]!=null?f1(o.d[k],n)+(u?' '+u:''):'―'};
 const agvTxt=a=>({HOME:'待機',GO:'運搬中',ARR:'荷降ろし待ち',BACK:'戻り'})[a.st];
@@ -2557,7 +2749,14 @@ const EV={
  insp:()=>[['しわの高さ（直近、上限 '+P.wrMax+'）',D('wr',2,'mm')],...Object.keys(PT).map(k=>[PT[k]+'の棚',()=>RACK[k].length+' 枚']),['廃棄したパネル',()=>SIM.scrap+' 枚'],cur('insp')],
  side:()=>[stk('side','受け台のパネル'),['溶接電流',()=>kaT('side')],['ナゲット径（直近、下限 '+P.nugMin+'）',D('nug',2,'mm')],['側面 AGV',()=>agvTxt(AGV.A)],cur('side')],
  hem:()=>[stk('hem','受け台のパネル'),['シーリング剤の幅（直近）',D('seal',2,'mm')],['縁の高さのずれ（直近）',D('hem',2,'mm')],['ドア類 AGV',()=>agvTxt(AGV.B)],cur('hem')],
- under:()=>[stk('under','受け台のパネル'),['溶接電流（設定 '+f1(P.kA)+'）',()=>kaT('under')],['ナゲット径（直近、下限 '+P.nugMin+'）',D('nugU',2,'mm')],['安全柵の扉',()=>GT.open==='under'?'開':'閉'],cur('under')],
+ melt:()=>[['溶湯の温度（設定 '+P.tMelt+'）',()=>f1(GC.T,1)+' ℃'],['溶湯の水素の量（直近）',D('cH2',3,'mL/100g')],cur('melt')],
+ gcast:()=>[['型内の圧力（鋳造時の上限 '+P.vacMax+'）',()=>f1(GC.V,0)+' kPa'],['金型の温度（'+P.tMold+'±'+P.moldTol+'）',()=>f1(GC.M,0)+' ℃'],['射出の速度（直近）',D('cVel',2,'m/秒')],['湯回り率（直近、下限 '+P.fillMin+'）',D('cFill',1,'%')],['取出し時の温度（直近）',D('cOut',0,'℃')],cur('gcast')],
+ cool:()=>[['左右の温度差（上限 '+P.dtMax+'）',()=>f1(GC.W,1)+' ℃'],['冷却後のゆがみ（直近）',D('cWarp',2,'mm')],cur('cool')],
+ gtrim:()=>[['残ったバリの高さ（直近）',D('cBurr',2,'mm')],cur('gtrim')],
+ strt:()=>[['矯正前のゆがみ（直近）',D('cWarp',2,'mm')],['矯正後のゆがみ（直近、上限 '+f1(P.warpMax)+'）',D('cRes',2,'mm')],cur('strt')],
+ xray:()=>[['鋳巣の最大径（直近、上限 '+f1(P.porMax)+'）',D('cPor',2,'mm')],['寸法のずれ（直近）',D('cDev',2,'mm')],['溶解へ戻した鋳物',()=>SIM.scrapC+' 個'],cur('xray')],
+ mach:()=>[['穴位置のずれ（直近）',D('cBore',3,'mm')],['鋳物の棚',()=>RACK.C.length+' / '+P.CRACK+' 個'],['鋳物 AGV',()=>agvTxt(AGV.K)],cur('mach')],
+ under:()=>[stk('under','受け台のパネル'),['受け台の鋳物',()=>MC.under.stock2?MC.under.stock2.id:'空き'],['リベットの高さのずれ（直近）',D('riv',2,'mm')],['溶接電流（設定 '+f1(P.kA)+'）',()=>kaT('under')],['ナゲット径（直近、下限 '+P.nugMin+'）',D('nugU',2,'mm')],['安全柵の扉',()=>GT.open==='under'?'開':'閉'],cur('under')],
  frame:()=>[stk('frame','受け台の側面'),['左の側面のずれ（直近）',D('oL',2,'mm')],['右の側面のずれ（直近）',D('oR',2,'mm')],['溶接電流',()=>kaT('frame')],cur('frame')],
  respot:()=>[['溶接電流（設定 '+f1(P.kA)+'）',()=>kaT('respot')],['ナゲット径（直近、下限 '+P.nugMin+'）',D('nugR',2,'mm')],['安全柵の扉',()=>GT.open==='respot'?'開':'閉'],cur('respot')],
  hang:()=>[stk('hang','受け台のドア類'),['締付けトルク（直近）',D('torque',1,'N·m')],['段差（直近）',D('flush',2,'mm')],cur('hang')],
@@ -2575,7 +2774,7 @@ const EV={
 /* ---- FB の構成 ----  t:型 i:実体名 on:働く状態 done:状態機械へ返す信号 rec:実績として渡す信号 io:現在値 */
 const DIE=id=>({t:'FB_DieManager',i:'fbDie',r:'次の板と金型の種類を比べ、違えば金型を替える',on:['CHANGE'],done:['bDieDiff','bDieOk'],io:[['nDie',()=>({F:1,S:2,D:3})[MC[id].die]||0]]}),
  PRESS_=(id,r)=>({t:'FB_TransferPress',i:'fbPress',r,on:['PRESS'],done:['bSheetOk','bPressDone'],rec:['rLoadMax'],io:id==='draw'?[['rLoad',()=>f1(DP.load,0)+' kN']]:[]}),FEEDR={t:'FB_ServoMove',i:'fbFeeder',r:'前の金型から板を受け取り、位置を決める',on:['POS'],done:['bFeederDone'],nod:1},SCRAP={t:'FB_InverterDrive',i:'fbScrap',r:'切りかすの搬出',on:['PRESS'],hz:30},
- STOCK=(on,r)=>({t:'FB_StockGate',i:'fbStock',r,on:[on],done:['bStockOk'],rec:['sPartId']}),JIG=(on,r)=>({t:'FB_JigClamp',i:'fbJig',r,on,done:['bClamped']}),ROB=(on,job,r,d)=>({t:'FB_RobotJob',i:'fbRobot',r,on:[on],done:['bRobotDone'],job,nod:d?0:1}),
+ STOCK=(on,r)=>({t:'FB_StockGate',i:'fbStock',r,on:[on],done:['bStockOk'],rec:['sPartId']}),JIG=(on,r)=>({t:'FB_JigClamp',i:'fbJig',r,on,done:['bClamped']}),ROB=(on,job,r,d)=>({t:'FB_RobotJob',i:'fbRobot',r,on:on?[on]:['CUT','DEBUR'],done:['bRobotDone'],job,nod:d?0:1}),
  WELD_=(on,id,k)=>({t:'FB_SpotWeld',i:'fbWeld',r:'1点ごとに電流と加圧力を守って溶接する',on:[on],done:['bWeldDone'],rec:['rNugget'],io:[['rCurrent',()=>kaT(id)],['rNugget',D(k,2,'mm')]]}),GATE_=id=>({t:'FB_SafetyGate',i:'fbGate',r:'安全リレーの状態を読み、扉が開いたら溶接を止める',on:['WELD','STOP'],done:['bZoneOpen','bZoneReset'],io:[['bZoneOpen',()=>TF(GT.open===id)]]}),
  CONV_={t:'FB_InverterDrive',i:'fbConv',r:'搬送コンベヤ',on:['OUT'],hz:35},
  OVEN=id=>[{t:'FB_OvenTrack',i:'fbOven',r:'車体ごとに炉の中の時間を数え、入口と出口の受渡しを決める',on:['LOAD','HOLD','UNLOAD'],done:['bInletFree','bLoaded','bCureEnd','bUnloaded'],io:[['nInside',()=>MC[id].slots.filter(Boolean).length+' 台']]},{t:'FB_TempZone',i:'fbZone[1..3]',r:'炉の3区間の温度制御',on:['LOAD','HOLD','UNLOAD'],done:['bTempOk'],nod:1,io:[['[2] rSet / rActual',()=>(id==='oven1'?P.t1:P.t2)+' / '+f1(OV.T[id],0)+' ℃']]},{t:'FB_CureLog',i:'fbCure',r:'車体の温度と時間を積算し、焼付けの度合いを記録する',on:['HOLD','LOAD','UNLOAD'],done:['bCureOk'],nod:1,rec:['rMeanTemp'],io:[['rMeanTemp',D(id==='oven1'?'T1':'T2',1,'℃')]]},{t:'FB_ExhaustControl',i:'fbExh',r:'溶剤の蒸気をためないよう、炉内を弱い負圧に保つ',on:['LOAD','HOLD','UNLOAD'],done:['bExhOk'],nod:1}],
@@ -2587,7 +2786,14 @@ const INS={
  insp:[{t:'FB_VisionCheck',i:'fbVision',r:'割れとしわをカメラで見る',on:['SCAN'],done:['bVisionDone'],rec:['rDefect'],io:[['rDefect',D('wr',2,'mm')]]},{t:'FB_RackManager',i:'fbRack',r:'種類に合う棚へ積み、AGV へ渡す番号を管理する',on:['RACK'],done:['bRackDone'],io:[['wFull',()=>'2#'+['D','S','F'].map(k=>RACK[k].length>=8?1:0).join('')]]},{t:'FB_InverterDrive',i:'fbConv',r:'検査コンベヤ',on:['SCAN'],hz:30}],
  side:[STOCK('IDLE','AGV から側面パネルを受け取る'),JIG(['CLAMP','WELD'],'骨格と外板を治具で締め、途中で裏返す'),ROB('WELD',61,'溶接ロボット2台への動作指示'),WELD_('WELD','side','nug')],
  hem:[STOCK('IDLE','AGV からドア類パネルを受け取る'),{t:'FB_JigClamp',i:'fbJig',r:'外板と内板を受け型に固定する',on:['SEAL','HEM'],done:['bClamped'],nod:1},{t:'FB_SealDispense',i:'fbSeal',r:'縁にシーリング剤を塗る',on:['SEAL'],done:['bSealDone'],rec:['rBeadAct'],io:[['rBeadAct',D('seal',2,'mm')]]},ROB('HEM',71,'ヘミングロボット2台への動作指示'),{t:'FB_RollerHem',i:'fbHem',r:'ローラーの荷重を保って縁を折り返す',on:['HEM'],done:['bHemDone'],rec:['rHemErr'],io:[['rHemErr',D('hem',2,'mm')]]}],
- under:[STOCK('IDLE','AGV から床パネルを受け取る'),JIG(['CLAMP','WELD','STOP'],'床の部品を位置決めして締める'),GATE_('under'),ROB('WELD',11,'溶接ロボット4台への動作指示'),WELD_('WELD','under','nugU')],
+ melt:[{t:'FB_InverterDrive',i:'fbCharge',r:'地金と戻り材の投入機',on:['CHARGE'],hz:35},{t:'FB_TempZone',i:'fbBath[1..2]',r:'溶解側と保持側の湯の温度を保つ',on:['CHARGE','DEGAS'],done:['bTempOk'],io:[['[2] rSet / rActual',()=>P.tMelt+' / '+f1(GC.T,0)+' ℃']]},{t:'FB_Degas',i:'fbDegas',r:'回転羽根からアルゴンの泡を出し、水素と酸化物を浮かせる',on:['DEGAS'],done:['bDegasDone'],rec:['rHydrogen'],io:[['rHydrogen',D('cH2',3,'mL/100g')]]}],
+ gcast:[{t:'FB_DieSpray',i:'fbSpray',r:'金型に離型剤を吹き、余分をエアで飛ばす',on:['SPRAY'],done:['bSprayEnd']},{t:'FB_DieClamp',i:'fbClamp',r:'型を閉じて大きな力で締め、固まったら開く',on:['CLOSE','SHOT','SOLID'],done:['bDieLocked','bDieOpen'],nod2:1},{t:'FB_VacuumDie',i:'fbVac',r:'射出の前に型の中の空気を抜く',on:['CLOSE','SHOT'],done:['bVacDone'],rec:['rVacAct'],io:[['rPress',()=>f1(GC.V,0)+' kPa'],['rVacAct',D('cVac',1,'kPa')]]},{t:'FB_ShotControl',i:'fbShot',r:'低速から高速へ切り替えて溶湯を押し込み、最後に圧力を上げる',on:['SHOT'],done:['bShotDone'],rec:['rShotVel'],io:[['rShotVel',D('cVel',2,'m/秒')]]},{t:'FB_SolidTimer',i:'fbSolid',r:'型の中で固まるまでの時間を数える',on:['SOLID'],done:['bSolidDone']},{t:'FB_TempZone',i:'fbMold[1..2]',r:'固定型と可動型の温度を保つ',on:['SPRAY','CLOSE','SHOT','SOLID','EJECT'],done:['bTempOk'],nod:1,io:[['[1] rSet / rActual',()=>P.tMold+' / '+f1(GC.M,0)+' ℃']]},ROB('EJECT',101,'取出しロボットへの動作指示',1)],
+ cool:[{t:'FB_ServoMove',i:'fbLift',r:'鋳物をつって水槽へ沈め、引き上げる',on:['QUENCH'],done:['bLiftDown'],nod:1},{t:'FB_QuenchBath',i:'fbQuench',r:'左右の流量をそろえて冷やし、温度差を監視する',on:['QUENCH'],done:['bQuenchDone'],rec:['rTempDiff'],io:[['rTempDiff',D('cDt',1,'℃')]]},{t:'FB_InverterDrive',i:'fbBlow',r:'水切りファン',on:['BLOW'],hz:50}],
+ gtrim:[{...JIG(['CUT','DEBUR'],'鋳物を回転台に固定する'),nod:1},ROB(0,111,'切断ロボット2台への動作指示'),{t:'FB_GateCut',i:'fbCut',r:'負荷を見ながら刃を進め、湯口を切り離す',on:['CUT'],done:['bGateCut']},{t:'FB_Deburr',i:'fbDebur',r:'残ったバリの高さを測り、削り終わりを決める',on:['DEBUR'],done:['bDeburDone'],rec:['rBurr'],io:[['rBurr',D('cBurr',2,'mm')]]},{t:'FB_InverterDrive',i:'fbDust',r:'切り粉の集じん',on:['CUT','DEBUR'],hz:45}],
+ strt:[{t:'FB_WarpMeasure',i:'fbWarp',r:'4点の高さをレーザで測り、ゆがみの量を出す',on:['MEAS'],done:['bWarpDone'],rec:['rWarp'],io:[['rWarp',D('cWarp',2,'mm')]]},{t:'FB_StraightenPress',i:'fbPress',r:'ゆがみに応じた力で3回押し、残りを測る',on:['PRESS'],done:['bStraightDone'],rec:['rWarpRes'],io:[['rWarpRes',D('cRes',2,'mm')]]}],
+ xray:[{t:'FB_XrayCheck',i:'fbXray',r:'扉が閉じてから X線を当て、鋳巣と湯回りを調べる',on:['XRAY'],done:['bXrayDone'],rec:['rPoreMax','rFillAct'],io:[['rPoreMax',D('cPor',2,'mm')],['rFillAct',D('cFill',1,'%')]]},{t:'FB_DimCheck',i:'fbDim',r:'基準の穴と合わせ面の位置を測る',on:['CMM'],done:['bDimDone'],rec:['rDevMax'],io:[['rDevMax',D('cDev',2,'mm')]]},{t:'FB_CastJudge',i:'fbJudge',r:'X線と寸法の結果から合否を決める。不合格は溶解へ戻す',on:['CMM'],done:['bCastNg'],io:[['bCastNg',()=>{const u=MC.xray.item;return TF(!!(u&&u.why&&u.why.length))}]]},{t:'FB_InverterDrive',i:'fbConv',r:'検査コンベヤ',on:['CMM','OUT'],hz:30}],
+ mach:[{...JIG(['MILL'],'鋳物を旋回テーブルに固定する'),nod:1},{t:'FB_MillCycle',i:'fbMill',r:'穴と合わせ面を削り、接触センサで穴の位置を測る',on:['MILL'],done:['bMillDone'],rec:['rBoreErr'],io:[['rBoreErr',D('cBore',3,'mm')]]},{t:'FB_CastRack',i:'fbRack',r:'棚の空きを数えて置き、AGV を呼ぶ',on:['STORE'],done:['bRackFree','bRackDone'],io:[['nUsed',()=>RACK.C.length+' / '+P.CRACK]]}],
+ under:[STOCK('IDLE','AGV から床パネルを受け取る'),{t:'FB_CastReceive',i:'fbCast',r:'後ろ床の鋳物を受け取り、つり具で合わせ位置へ送る',on:['IDLE','CLAMP','JOIN'],done:['bCastOk'],rec:['sCastId'],io:[['bPresent',()=>TF(!!MC.under.stock2)]]},JIG(['CLAMP','JOIN','WELD','STOP'],'床の部品を位置決めして締める'),GATE_('under'),{...ROB('WELD',11,'接合と溶接のロボット4台への動作指示'),on:['JOIN','WELD']},{t:'FB_RivetJoin',i:'fbRivet',r:'鋼とアルミの合わせ目にリベットを打ち、荷重と変位を確かめる',on:['JOIN'],done:['bRivetDone'],rec:['rHeadErr'],io:[['rHeadErr',D('riv',2,'mm')]]},WELD_('WELD','under','nugU')],
  frame:[STOCK('PART','AGV から左右の側面を受け取る'),JIG(['SET','TACK'],'左右の治具を寄せ、車体の形を決める'),ROB('TACK',21,'溶接ロボット4台への動作指示'),WELD_('TACK','frame','nugU')],
  respot:[JIG(['CLAMP','WELD','STOP'],'スキッドの位置を決めて固定する'),GATE_('respot'),ROB('WELD',31,'溶接ロボット6台への動作指示'),WELD_('WELD','respot','nugR'),CONV_],
  hang:[STOCK('PART','AGV からドア類を受け取る'),ROB('FIT',41,'取付ロボット2台への動作指示',1),{t:'FB_ScrewCheck',i:'fbScrew',r:'ちょうつがいのボルトの本数とトルクを確かめる',on:['ADJ'],done:['bScrewDone'],rec:['rTorqueAct'],io:[['rTorqueAct',D('torque',1,'N·m')]]},{t:'FB_GapCheck',i:'fbGap',r:'段差とすき間を測り、目標に入るまで直す',on:['ADJ'],done:['bGapDone'],rec:['rFlush'],io:[['rFlush',D('flush',2,'mm')]]},{t:'FB_WorkGuide',i:'fbGuide',r:'調整する場所をランプで案内する',on:['ADJ'],done:['bWorkDone'],nod:1,np:4}],
@@ -2617,12 +2823,13 @@ const SMD=Object.fromEntries(EQ.map(({id})=>{const d=SDEF[id],k=Object.keys(d.st
   else if(d.I){const{I,O}=d;h=284;n.HOLD=[220,142];const row=(a,y,up)=>{if(a.length===1){n[a[0]]=[220,y];lab['HOLD>'+a[0]]=[14,up?-66:66,4];lab[a[0]+'>HOLD']=[14,up?66:-66,4]}
       else{const A=up?[74,366]:[366,74];a.forEach((s,i)=>n[s]=[A[i],y]);lab['HOLD>'+a[0]]=[0,up?-56:60,up?4:4];lab[a[0]+'>'+a[1]]=[0,0,up?-7:16];lab[a[1]+'>HOLD']=[0,up?58:-58,4]}};row(I,32,1);row(O,252,0)}
   else{const X=k.filter(s=>s==='CHANGE'),Q=k.includes('STOP'),m=k.filter(s=>s!=='CHANGE'&&s!=='STOP'),y=X.length?142:40,g=Q&&X.length?136:100,c=m.length;
-    const p=c===3?[[74,y],[366,y],[220,y+g]]:c===4?[[74,y],[366,y],[366,y+g],[74,y+g]]:c===5?[[74,y],[366,y],[366,y+g],[366,y+2*g],[74,y+2*g]]:[[74,y],[366,y],[366,y+g],[366,y+2*g],[74,y+2*g],[74,y+g]];
+    const p=c===3?[[74,y],[366,y],[220,y+g]]:c===4?[[74,y],[366,y],[366,y+g],[74,y+g]]:c===5?[[74,y],[366,y],[366,y+g],[366,y+2*g],[74,y+2*g]]:c===7?[[74,y],[366,y],[366,y+g],[366,y+2*g],[366,y+3*g],[74,y+3*g],[74,y+1.5*g]]:[[74,y],[366,y],[366,y+g],[366,y+2*g],[74,y+2*g],[74,y+g]];
     m.forEach((s,i)=>n[s]=p[i]);h=Math.max(...p.map(q=>q[1]))+32;
     m.forEach((s,i)=>{const a=p[i],b=p[(i+1)%c];lab[s+'>'+m[(i+1)%c]]=a[1]===b[1]?[0,0,a[1]===y?-7:16]:a[0]===b[0]?[0,a[0]>200?-8:8,4,a[0]>200?'end':'start']:[0,a[0]>b[0]&&b[0]===220?64:-64,8]});
     if(X[0]){n.CHANGE=[220,34];lab['IDLE>CHANGE']=[12,-52,-4];lab['CHANGE>IDLE']=[12,64,10]}
     // 割れ検知は中央、安全停止は溶接の下に置く
-    if(Q&&X[0]){n.STOP=[220,y+g/2];lab['PRESS>STOP']=[0,-72,12];lab['STOP>IDLE']=[0,66,-4]}else if(Q){n.STOP=[366,y+2*g];h=y+2*g+32;lab['WELD>STOP']=[14,-46,4];lab['STOP>WELD']=[14,34,4]}}
+    if(Q&&X[0]){n.STOP=[220,y+g/2];lab['PRESS>STOP']=[0,-72,12];lab['STOP>IDLE']=[0,66,-4]}else if(Q){const b=n.WELD[1]+g;n.STOP=[366,b];h=b+32;lab['WELD>STOP']=[14,-46,4];lab['STOP>WELD']=[14,34,4]}
+    if(id==='xray')lab['CMM>IDLE']=[0,54,-12]}
   return[id,{h,n,e:d.tr.map(t=>[t[0],t[1],t[2],...lab[t[0]+'>'+t[1]]])}]}));
 const smdOf=e=>SMD[e.id];
 function smSvg(e){const d=smdOf(e),m=smOf(e),W=124,H=42,first=Object.keys(m)[0];
@@ -2643,17 +2850,18 @@ const BASES={
  FB_DriveBase:['駆動機器の共通',['bRun : BOOL','M_Drive()']],
  FB_MeasureBase:['計測・判定の共通',['rValue : REAL','M_Evaluate()']],
  FB_RecordBase:['実績記録の共通',['sId : STRING','M_Record()']]};
-const BASEOF={};for(const[b,l]of[['FB_SequenceBase','UnitStateMachine WorkGuide DockManager StockGate RobotJob DieManager RackManager SafetyGate DipHoist DipTimer OvenTrack ColorChange'],['FB_ControlBase','TempZone DieCushion RollerHem ConcControl ExhaustControl AirBalance'],['FB_DriveBase','InverterDrive ServoMove Uncoiler LengthFeed TransferPress JigClamp SpotWeld SealDispense RinseSpray EdRectifier BellAtomizer'],['FB_MeasureBase','ScrewCheck CodeMatch VisionCheck CrackGuard GapCheck DimCheck BodyJudge CureLog FilmCheck GlossCheck'],['FB_RecordBase','LotTrace']])l.split(' ').forEach(n=>BASEOF['FB_'+n]=b);
-const UNIT={coil:'FB_BlankingUnit',draw:'FB_DrawPressUnit',trim:'FB_TrimPressUnit',bend:'FB_BendPressUnit',rest:'FB_RestrikeUnit',insp:'FB_PanelCheckUnit',side:'FB_SideWeldUnit',hem:'FB_HemmingUnit',under:'FB_UnderbodyUnit',frame:'FB_FramingUnit',respot:'FB_RespotUnit',hang:'FB_DoorHangUnit',binsp:'FB_BodyCheckUnit',pre:'FB_PretreatUnit',ed:'FB_EdCoatUnit',oven1:'FB_EdOvenUnit',sealer:'FB_SealerUnit',primer:'FB_PrimerUnit',base:'FB_BaseCoatUnit',clear:'FB_ClearCoatUnit',oven2:'FB_TopOvenUnit',final:'FB_PaintCheckUnit',ship:'FB_BodyOutUnit'};
+const BASEOF={};for(const[b,l]of[['FB_SequenceBase','UnitStateMachine WorkGuide DockManager StockGate RobotJob DieManager RackManager SafetyGate DipHoist DipTimer OvenTrack ColorChange SolidTimer CastRack CastReceive'],['FB_ControlBase','TempZone DieCushion RollerHem ConcControl ExhaustControl AirBalance ShotControl StraightenPress'],['FB_DriveBase','InverterDrive ServoMove Uncoiler LengthFeed TransferPress JigClamp SpotWeld SealDispense RinseSpray EdRectifier BellAtomizer Degas DieSpray DieClamp QuenchBath GateCut Deburr MillCycle RivetJoin'],['FB_MeasureBase','ScrewCheck CodeMatch VisionCheck CrackGuard GapCheck DimCheck BodyJudge CureLog FilmCheck GlossCheck VacuumDie WarpMeasure XrayCheck CastJudge'],['FB_RecordBase','LotTrace']])l.split(' ').forEach(n=>BASEOF['FB_'+n]=b);
+const UNIT={melt:'FB_MeltUnit',gcast:'FB_GigaCastUnit',cool:'FB_QuenchUnit',gtrim:'FB_GateTrimUnit',strt:'FB_StraightenUnit',xray:'FB_CastCheckUnit',mach:'FB_CastMachineUnit',coil:'FB_BlankingUnit',draw:'FB_DrawPressUnit',trim:'FB_TrimPressUnit',bend:'FB_BendPressUnit',rest:'FB_RestrikeUnit',insp:'FB_PanelCheckUnit',side:'FB_SideWeldUnit',hem:'FB_HemmingUnit',under:'FB_UnderbodyUnit',frame:'FB_FramingUnit',respot:'FB_RespotUnit',hang:'FB_DoorHangUnit',binsp:'FB_BodyCheckUnit',pre:'FB_PretreatUnit',ed:'FB_EdCoatUnit',oven1:'FB_EdOvenUnit',sealer:'FB_SealerUnit',primer:'FB_PrimerUnit',base:'FB_BaseCoatUnit',clear:'FB_ClearCoatUnit',oven2:'FB_TopOvenUnit',final:'FB_PaintCheckUnit',ship:'FB_BodyOutUnit'};
 // 受渡し [出す側, 信号, [受ける側...]]   S:状態機械  T:ロット追跡  設備id:隣の装置  MES:上位システム
 const UPOF={};for(const a in LK)if(!LK[a].agv)UPOF[LK[a].to]=a;
-const BODY=id=>EQM[id].line==='P'?'stPanel':id==='side'?'stSide':id==='hem'?'stDoor':'stBody';
+const BODY=id=>EQM[id].line==='G'?'stCast':EQM[id].line==='P'?'stPanel':id==='side'?'stSide':id==='hem'?'stDoor':'stBody';
 // 部品の合流：受け取る設備 → [作る設備, 部品]
 const JOIN={under:['insp','stPanel'],side:['insp','stPanel'],hem:['insp','stPanel'],frame:['side','stSide'],hang:['hem','stDoor']};
 const RUNC=[['fbJig','bClamped',['fbRobot']]],PRX=[['fbFeeder','bFeederDone',['fbPress']]],SPX=[['fbAir','bAirOk',['fbBell']],['fbBell','bSprayDone',['fbRobot']]];
 const OVX=[['fbZone[1..3]','bTempOk',['fbCure']],['fbExh','bExhOk',['fbOven']],['fbCure','bCureOk',['T']]];
 const XN={ // 内蔵 FB どうしの受渡し
- draw:[...PRX,['fbCushion','bCushionOk',['T']],['fbCrack','bCrack',['fbPress']]],trim:PRX,bend:PRX,rest:PRX,side:RUNC,hem:[['fbJig','bClamped',['fbSeal','fbRobot']],['fbRobot','bRobotDone',['fbHem']]],under:[['fbJig','bClamped',['fbRobot']],['fbGate','bZoneOpen',['fbRobot']]],frame:RUNC,respot:[['fbJig','bClamped',['fbRobot']],['fbGate','bZoneOpen',['fbRobot']]],
+ draw:[...PRX,['fbCushion','bCushionOk',['T']],['fbCrack','bCrack',['fbPress']]],trim:PRX,bend:PRX,rest:PRX,side:RUNC,hem:[['fbJig','bClamped',['fbSeal','fbRobot']],['fbRobot','bRobotDone',['fbHem']]],under:[['fbJig','bClamped',['fbRobot','fbCast','fbRivet']],['fbGate','bZoneOpen',['fbRobot']]],
+ melt:[['fbBath[1..2]','bTempOk',['fbDegas']]],gcast:[['fbClamp','bDieLocked',['fbVac','fbShot']],['fbClamp','bDieOpen',['fbRobot']]],cool:[['fbLift','bLiftDown',['fbQuench']]],gtrim:[['fbJig','bClamped',['fbRobot']],['fbRobot','bRobotDone',['fbCut','fbDebur']]],strt:[['fbWarp','rWarp',['fbPress']]],xray:[['fbXray','rPoreMax',['fbJudge']],['fbXray','rFillAct',['fbJudge']],['fbDim','rDevMax',['fbJudge']]],mach:[['fbJig','bClamped',['fbMill']]],frame:RUNC,respot:[['fbJig','bClamped',['fbRobot']],['fbGate','bZoneOpen',['fbRobot']]],
  hang:[['fbGuide','bWorkDone',['fbGap']]],binsp:[['fbRobot','bRobotDone',['fbDim']],['fbDim','rDevMax',['fbJudge']],['fbCode','bCodeOk',['T']]],pre:[['fbHoist','bUnderOk',['fbDip']],['fbBath[1..2]','bTempOk',['fbDip']],['fbConc','bConcOk',['T']]],ed:[['fbHoist','bUnderOk',['fbRect']],['fbBath','bTempOk',['fbRect']],['fbConc','bConcOk',['T']]],
  oven1:OVX,oven2:OVX,sealer:[['fbVision','bVisionDone',['fbSeal']]],primer:SPX,base:SPX,clear:SPX,final:[['fbGloss','bGlossOk',['T']]],ship:[['fbCode','bCodeOk',['T']]]};
 const NET=Object.fromEntries(EQ.map(({id})=>{const up=UPOF[id],l=LK[id],n=[],B=BODY(id),J=JOIN[id];
@@ -2666,9 +2874,11 @@ const NET=Object.fromEntries(EQ.map(({id})=>{const up=UPOF[id],l=LK[id],n=[],B=B
   if(up)n.push(['S','bNextFree',[up]]);
   if(l){n.push(['T',B,[l.to]]);n.push([l.to,l.agv?'bAgvReady':'bNextFree',['S']])}
   if(id==='insp'){n.push(['T','stPanel',['under','side','hem']]);for(const q of['under','side','hem'])n.push([q,'bAgvReady',['fbRack']])}
+  if(id==='mach'){n.push(['T','stCast',['under']]);n.push(['under','bCastReady',['fbRack']])}
+  if(id==='under'){n.push(['mach','stCast',['fbCast']]);n.push(['fbCast','bCastReady',['mach']])}
   if(TOMES.includes(id))n.push(['T','stResult',['MES']]);
   return[id,n]}));
-const SIG={stOrder:'生産指示（色・台数）',stPanel:'パネルの番号と実績',stSide:'側面の番号と実績',stDoor:'ドア類の番号と実績',stBody:'車体の番号・色と実績',stResult:'加工・検査の実績',bOrder:'作る指示がある',bPartIn:'加工する物が来た',bRun:'運転指令',bNextFree:'次の設備が受け取れる',bAgvReady:'AGV が荷を降ろせる',
+const SIG={stCast:'後ろ床の鋳物の番号と実績',bCastReady:'鋳物の受け台が空いている',bCastOk:'鋳物が受け台にある',sCastId:'受け取った鋳物の番号',bRivetDone:'リベットの全点が完了',rHeadErr:'リベットの頭の高さのずれ mm',bDegasDone:'脱ガスとろ過の完了',rHydrogen:'溶湯の水素の量 mL/100g',bSprayEnd:'離型剤の塗布の完了',bDieLocked:'型が締まり、型締力が出た',bDieOpen:'型が開ききった',bVacDone:'真空引きの時間に到達',rVacAct:'型内の圧力 kPa',bShotDone:'溶湯の充填の完了',rShotVel:'射出の最高速度 m/秒',bSolidDone:'凝固時間に到達',bLiftDown:'鋳物が水に沈みきった',bQuenchDone:'冷却の完了',rTempDiff:'冷却中の左右の温度差 ℃',bGateCut:'湯口の切断の完了',bDeburDone:'バリ取りの完了',rBurr:'残ったバリの高さ mm',bWarpDone:'ゆがみの計測の完了',rWarp:'ゆがみ mm',bStraightDone:'矯正の完了',rWarpRes:'矯正後のゆがみ mm',bXrayDone:'X線の判定の完了',rPoreMax:'鋳巣の最大径 mm',rFillAct:'湯回り率 %',bCastNg:'鋳物が不合格',bMillDone:'機械加工の完了',rBoreErr:'穴位置のずれ mm',bRackFree:'棚に空きがある',stOrder:'生産指示（色・台数）',stPanel:'パネルの番号と実績',stSide:'側面の番号と実績',stDoor:'ドア類の番号と実績',stBody:'車体の番号・色と実績',stResult:'加工・検査の実績',bOrder:'作る指示がある',bPartIn:'加工する物が来た',bRun:'運転指令',bNextFree:'次の設備が受け取れる',bAgvReady:'AGV が荷を降ろせる',
  bCoilEnd:'コイルの残りがない',bFeedDone:'定尺送りの完了',rLen:'板の長さ mm',bCutDone:'打抜きの完了',bFeederDone:'板の位置決めの完了',bSheetOk:'板が正しい位置にある',bPressDone:'加圧と上昇の完了',rLoadMax:'最大荷重 kN',bDieDiff:'次の板と金型の種類が違う',bDieOk:'金型の交換とクランプの完了',bCushionOk:'しわ押さえ力が範囲内',rForceAct:'しわ押さえ力 kN',bCrack:'割れを検知',
  bVisionDone:'画像判定の完了',rDefect:'欠陥の大きさ・数・位置ずれ',bRackDone:'棚入れか排出の完了',bStockOk:'部品が受け台にある',sPartId:'受け取った部品の番号',bClamped:'治具の締め完了',bRobotDone:'ロボット動作の完了',bWeldDone:'全打点の完了',rNugget:'推定したナゲット径の最小 mm',bZoneOpen:'安全柵の扉が開いた',bZoneReset:'扉が閉じ、復帰ボタンが押された',
  bSealDone:'塗布の完了',rBeadAct:'塗布した幅・量',bHemDone:'縁の折返しの完了',rHemErr:'縁の高さのずれ mm',bScrewDone:'締付けの完了',rTorqueAct:'締付けトルク N·m',bGapDone:'段差・すき間が範囲内',rFlush:'段差 mm',bWorkDone:'手作業の完了',bCodeOk:'番号が一致',bDimDone:'寸法計測の完了',rDevMax:'寸法のずれの最大 mm',bJudged:'合否判定の完了',
@@ -2734,6 +2944,23 @@ const SX=Object.fromEntries(EQ.map(e=>{const o={};SDEF[e.id].tr.forEach(([a,b,,c
 /* 内蔵 FB。{d0}{d1}… は状態機械へ返す信号、{r0} は実績の信号に置き換える
    act:働く状態の処理 idle:それ以外の処理 st:状態を指定した処理 */
 const FDEF={
+ FB_Degas:{i:'rLevel~湯面の高さ mm|rArgon~アルゴンの流量 L/分|rArgonSet:REAL := 20.0~アルゴンの流量の設定 L/分（仮）|rH2~水素の測定値 mL/100g|tDegas:TIME := T#4S500MS~脱ガスの時間（圧縮）',o:'rFreqRef~回転羽根の周波数指令 Hz|rArgonRef~アルゴンの流量の指令 L/分|bTapOpen~出口の弁を開く',v:'tonDegas:TON~脱ガスの時間',act:'// 湯面が羽根より高いときだけ回す|IF rLevel > 400.0 THEN|  rFreqRef := 40.0;|  rArgonRef := rArgonSet;|END_IF|// 泡が出て、湯の温度も範囲内の間だけ数える|tonDegas(IN := bTempOk AND rArgon > rArgonSet * 0.8,|  PT := tDegas);|{r0} := rH2;|{d0} := tonDegas.Q;',idle:'rFreqRef := 0.0;|rArgonRef := 0.0;|tonDegas(IN := FALSE);|bTapOpen := FALSE;|{d0} := FALSE;',st:{OUT:'// 羽根を止め、鋳造機が呼んだら湯を出す|rFreqRef := 0.0;|rArgonRef := 0.0;|bTapOpen := TRUE;|{d0} := FALSE;'},post:'M_Drive();'},
+ FB_DieSpray:{i:'bArmDown~スプレーが型の間に入った|bArmUp~スプレーが上の端に戻った|tSpray:TIME := T#1S200MS~吹付けの時間（圧縮）',o:'rPosRef~昇降の位置指令 mm|wValve~離型剤とエアの弁（ビット）',v:'tonSpray:TON~吹付けの時間',act:'// 下りてから吹き、半分を過ぎたらエアに替える|tonSpray(IN := bArmDown OR tonSpray.Q, PT := tSpray);|rPosRef := SEL(tonSpray.Q, 0.0, 4600.0);|IF tonSpray.Q OR NOT bArmDown THEN|  wValve := 0;|ELSIF tonSpray.ET < tSpray / 2 THEN|  wValve := 2#01;|ELSE|  wValve := 2#10;|END_IF|{d0} := tonSpray.Q AND bArmUp;',idle:'rPosRef := 4600.0;|wValve := 0;|tonSpray(IN := FALSE);|{d0} := FALSE;',post:'M_Drive();'},
+ FB_DieClamp:{i:'rForce~型締力の合計 MN|rPos~可動型の位置 mm|bClear~ロボットとスプレーが型の外にある|rForceSet:REAL := 61.0~型締力の設定 MN（仮）',o:'rPosRef~可動型の位置指令 mm|rValveRef~型締めの比例弁 %',act:'// 型の間に物がないときだけ閉じる|IF bClear THEN|  rPosRef := 0.0;|  rValveRef := 100.0;|END_IF|{d0} := rPos < 0.1 AND rForce >= rForceSet * 0.98;|{d1} := FALSE;',idle:'rValveRef := 20.0;|{d0} := FALSE;',st:{EJECT:'// 固まった鋳物を可動型に付けたまま開く|rPosRef := 3400.0;|rValveRef := 40.0;|{d0} := FALSE;|{d1} := rPos > 3395.0;'},post:'M_Drive();'},
+ FB_VacuumDie:{i:'rPress~型内の圧力 kPa|rPressMax:REAL := 10.0~圧力の上限 kPa（仮）|tVac:TIME := T#800MS~真空引きの時間（圧縮）',o:'bValve~真空弁|bVacNg~真空の不足',v:'tonVac:TON~真空引きの時間',act:'// 型が締まってから弁を開く|bValve := {CL};|tonVac(IN := bValve, PT := tVac);|rPv := rPress;|M_Evaluate();|{r0} := rValue;|// 不足しても射出し、印を付けて X線検査で判定する|bVacNg := tonVac.Q AND {r0} > rPressMax;|{d0} := tonVac.Q;'.replace('{CL}','bDieLocked'),idle:'bValve := FALSE;|tonVac(IN := FALSE);|{d0} := FALSE;'},
+ FB_ShotControl:{i:'rSpeed~射出の速度 m/秒|rStroke~プランジャの位置 mm|rSpeedSet:REAL := 5.0~高速側の設定 m/秒（仮）|rStrokeEnd:REAL := 1100.0~充填が終わる位置 mm（仮）',o:'rPressRef~増圧の指令 MPa',act:'// 湯が型の入口に来るまでは低速、その後は高速|rSet := SEL(rStroke > 700.0, 0.3, rSpeedSet);|rPv := rSpeed;|M_Regulate();|{r0} := MAX({r0}, rSpeed);|{d0} := bDieLocked AND rStroke >= rStrokeEnd;',idle:'rSet := 0.0;|rOutput := 0.0;|rPressRef := 0.0;|{d0} := FALSE;',st:{CLOSE:'rSet := 0.0;|rOutput := 0.0;|{r0} := 0.0;|{d0} := FALSE;',SOLID:'// 縮む分を補うため、固まるまで圧力をかける|rOutput := 0.0;|rPressRef := 80.0;|{d0} := FALSE;'}},
+ FB_SolidTimer:{i:'tSolid:TIME := T#4S200MS~凝固時間（圧縮）',v:'tonSolid:TON~凝固の時間',act:'tonSolid(IN := TRUE, PT := tSolid);|{d0} := tonSolid.Q;',idle:'tonSolid(IN := FALSE);|{d0} := FALSE;'},
+ FB_QuenchBath:{i:'rTemp:ARRAY[1..2] OF REAL~冷却水の温度 左・右 ℃|rFlow:ARRAY[1..2] OF REAL~冷却水の流量 左・右 L/分|tQuench:TIME := T#2S~冷却の時間（圧縮）|rDiffLim:REAL := 10.0~左右差の限界 ℃（仮）',o:'wValve~冷却水の弁（ビット）|bUneven~冷却むら',v:'tonQuench:TON~冷却の時間',act:'wValve := 2#11;|// 流量が少ない側は水温が上がる|{r0} := MAX({r0}, ABS(rTemp[1] - rTemp[2]));|bUneven := {r0} > rDiffLim|  OR ABS(rFlow[1] - rFlow[2]) > 100.0;|tonQuench(IN := bLiftDown, PT := tQuench);|{d0} := tonQuench.Q;',idle:'wValve := 0;|tonQuench(IN := FALSE);|{d0} := FALSE;',st:{IDLE:'wValve := 0;|{r0} := 0.0;|bUneven := FALSE;|tonQuench(IN := FALSE);|{d0} := FALSE;'},post:'M_Drive();'},
+ FB_GateCut:{i:'rLoad~スピンドルの負荷 %|rLoadMax:REAL := 80.0~負荷の上限 %（仮）',o:'rSpeedRef~刃の回転 rpm|rFeed~送りの倍率 %',act:'// 負荷が高いときは送りを落とし、刃を守る|rSpeedRef := 6000.0;|rFeed := SEL(rLoad > rLoadMax, 100.0, 50.0);|{d0} := bRobotDone;',idle:'rSpeedRef := 0.0;|rFeed := 0.0;|{d0} := FALSE;',post:'M_Drive();'},
+ FB_Deburr:{i:'rPv~バリの高さ mm|rLimit:REAL := 0.3~残ってよい高さ mm（仮）',act:'{r0} := rPv;|{d0} := bRobotDone AND {r0} <= rLimit;',idle:'{d0} := FALSE;',post:'M_Drive();'},
+ FB_WarpMeasure:{i:'rPos:ARRAY[1..4] OF REAL~4点の高さ mm|bScanEnd~走査の終わり',o:'bLaser~レーザを点ける',act:'bLaser := TRUE;|// 4点の高い所と低い所の差をゆがみとする|rPv := MAX(rPos[1], rPos[2], rPos[3], rPos[4])|  - MIN(rPos[1], rPos[2], rPos[3], rPos[4]);|M_Evaluate();|{r0} := rValue;|{d0} := bScanEnd;',idle:'bLaser := FALSE;|{d0} := FALSE;'},
+ FB_StraightenPress:{i:'rForce:ARRAY[1..2] OF REAL~押す力 左・右 kN|rForceMax:REAL := 900.0~押す力の上限 kN（仮）|bStroke~1回の押しの終わり|rWarpNow~押した後のゆがみ mm',o:'nPush~押した回数',v:'rtStroke:R_TRIG~押し終わりの立上がり',pre:'rtStroke(CLK := bStroke);',act:'// ゆがみに応じて押すが、割れない力で止める|rSet := MIN(rWarp * 600.0, rForceMax);|rPv := (rForce[1] + rForce[2]) / 2.0;|M_Regulate();|IF rtStroke.Q THEN|  nPush := nPush + 1;|END_IF|{r0} := rWarpNow;|{d0} := nPush >= 3;',idle:'rSet := 0.0;|rOutput := 0.0;|nPush := 0;|{d0} := FALSE;'},
+ FB_XrayCheck:{i:'rKv~管電圧 kV|rPore~画像で見つけた鋳巣の径 mm|rFill~画像から出した湯回り率 %|bDoorShut~遮へい扉が閉じている|bImageEnd~全画像の判定の終わり',o:'bXrayOn~X線を当てる',act:'// 扉が閉じているときだけ照射する|bXrayOn := bDoorShut AND NOT bImageEnd;|IF rKv > 100.0 THEN|  rPv := rPore;|  M_Evaluate();|  {r0} := MAX({r0}, rValue);|  {r1} := rFill;|END_IF|{d0} := bImageEnd;',idle:'bXrayOn := FALSE;|{d0} := FALSE;',st:{IDLE:'bXrayOn := FALSE;|{r0} := 0.0;|{r1} := 0.0;|{d0} := FALSE;'}},
+ FB_CastJudge:{i:'rPoreLim:REAL := 1.0~鋳巣の限界 mm（仮）|rFillLim:REAL := 98.0~湯回り率の下限 %（仮）|rDevLim:REAL := 1.6~寸法の限界 mm（仮）',act:'// 測定が終わってから、3つの限界と比べる|{d0} := stUnit.tInState >= T#3S|  AND (rPoreMax > rPoreLim OR rFillAct < rFillLim|  OR rDevMax > rDevLim);',idle:'{d0} := FALSE;'},
+ FB_MillCycle:{i:'rLoad~主軸の負荷 %|rProbe~穴の位置のずれ mm|bPathEnd~加工経路の終わり',o:'rSpeedRef~主軸の回転 rpm|bCoolant~切削液の弁|bToolNg~工具の摩耗・折れ',act:'// 固定を確かめてから削る|rSpeedRef := SEL(bClamped, 0.0, 12000.0);|bCoolant := bClamped;|bToolNg := rLoad > 90.0;|{r0} := rProbe;|{d0} := bPathEnd AND NOT bToolNg;',idle:'rSpeedRef := 0.0;|bCoolant := FALSE;|{d0} := FALSE;',post:'M_Drive();'},
+ FB_CastRack:{i:'wUsed~棚の在席（ビット）|bPlaced~棚に置いた',o:'nUsed~棚にある数|bGrip~つかむ|bCall~AGV を呼ぶ',v:'i:INT~棚の番号',pre:'// 在席センサから、棚にある数を数える|nUsed := 0;|FOR i := 1 TO 6 DO|  nUsed := nUsed + WORD_TO_INT(SHR(wUsed, i - 1) AND 1);|END_FOR|{d0} := nUsed < 6;',act:'bGrip := NOT bPlaced;|{d1} := bPlaced;',idle:'bGrip := FALSE;|{d1} := FALSE;',post:'// 受け台が空き、棚に物があれば AGV を出す|bCall := bCastReady AND nUsed > 0;'},
+ FB_CastReceive:{i:'bPresent~受け台に鋳物がある',o:'bGrip~つり具でつかむ',act:'// 番号を控え、受け台にあることを確かめる|{r0} := stCast.sId;|{d0} := bPresent;|bGrip := FALSE;',idle:'bGrip := FALSE;|{d0} := FALSE;',st:{JOIN:'// 鋼の床が固定されてから、合わせ位置へ送る|bGrip := bClamped;|{d0} := FALSE;'},post:'// 受け台が空なら AGV に荷降ろしを許す|bCastReady := NOT bPresent;'},
+ FB_RivetJoin:{i:'rForce:ARRAY[1..2] OF REAL~打込みの荷重 kN・変位 mm|bRivetEnd~1点の打込みの終わり|nRivetSet:INT := 23~打つ数（仮）|rStrokeSet:REAL := 6.0~変位の基準 mm（仮）',o:'bFire~打込みの指令|nRivet~打った数|bRivetNg~荷重か変位の異常',v:'rtEnd:R_TRIG~打込みの終わりの立上がり',pre:'rtEnd(CLK := bRivetEnd);',act:'bFire := bClamped AND NOT bRivetNg;|IF rtEnd.Q THEN|  nRivet := nRivet + 1;|  {r0} := rForce[2] - rStrokeSet;|  bRivetNg := rForce[1] < 30.0 OR ABS({r0}) > 0.3;|END_IF|{d0} := nRivet >= nRivetSet;',idle:'bFire := FALSE;|nRivet := 0;|bRivetNg := FALSE;|{d0} := FALSE;',post:'M_Drive();'},
  FB_InverterDrive:{i:'rFreqSet~運転時の周波数 Hz',o:'rFreqRef~周波数指令 Hz',act:'rFreqRef := rFreqSet;',idle:'rFreqRef := 0.0;',post:'M_Drive();'},
  FB_ServoMove:{i:'rTargetPos~目標位置 mm|rActPos~現在位置 mm|rVelSet:REAL := 800.0~速度 mm/秒（仮）',o:'rPosRef~位置指令 mm|rVel~速度指令 mm/秒',act:'// 目標位置へ動かし、位置決め幅に入ったら完了|rPosRef := rTargetPos;|rVel := rVelSet;|{d0} := ABS(rTargetPos - rActPos) < 0.5;',idle:'rVel := 0.0;|{d0} := FALSE;',post:'M_Drive();'},
  FB_Uncoiler:{i:'rDia~コイル残径 mm|rLoop~板のたるみ mm',o:'rFreqRef~周波数指令 Hz',act:'// たるみが一定になるよう、ほどく速さを直す|rFreqRef := 30.0 + (250.0 - rLoop) * 0.05;',idle:'rFreqRef := 0.0;',post:'{d0} := rDia < 620.0;|M_Drive();'},
@@ -2750,7 +2977,7 @@ const FDEF={
  FB_SealDispense:{i:e=>'rFlow~塗布量 g/秒|rBead~塗布した幅・量の実測|bPathEnd~塗布経路の終わり'+(e.id==='sealer'?'|rPress~シーラーの圧力 MPa':''),o:'bValve~塗布弁|rPumpRef~ポンプの指令 %',act:e=>(e.id==='sealer'?'// 位置の補正が済んでから塗り始める|bValve := bVisionDone AND rPress > 5.0;':'// 治具が締まってから塗り始める|bValve := bClamped;')+'|rPumpRef := SEL(bValve, 0.0, 60.0);|{r0} := rBead;|{d0} := bValve AND bPathEnd;',idle:'bValve := FALSE;|rPumpRef := 0.0;|{d0} := FALSE;',post:'M_Drive();'},
  FB_RollerHem:{i:'rForce~ローラーの荷重 N|rHeight~縁の高さ mm|rForceSet:REAL := 900.0~荷重の設定 N（仮）',o:'nPass~周回の数',act:'// 荷重を保ちながら、角度を変えて2周する|rSet := rForceSet;|rPv := rForce;|M_Regulate();|nPass := SEL(bRobotDone, 1, 2);|{r0} := rHeight - 2.6;|{d0} := bRobotDone AND ABS({r0}) < 0.5;',idle:'rSet := 0.0;|nPass := 0;|{d0} := FALSE;'},
  FB_GapCheck:{i:'rGap~すき間 mm|rLimit:REAL := 1.0~段差の許容 mm（仮）',o:'bAdjust~調整が要る',act:'M_Evaluate();|{r0} := rValue;|bAdjust := ABS({r0}) > rLimit OR ABS(rGap - 4.0) > 1.0;|{d0} := NOT bAdjust AND bWorkDone;',idle:'{d0} := FALSE;'},
- FB_DimCheck:{i:'nPoint~測り終えた点の番号|nPointSet:INT := 40~測る点の数（仮）',v:'nLast~前回の点の番号',act:'IF nPoint <> nLast THEN|  M_Evaluate();|  {r0} := MAX({r0}, ABS(rValue));|  nLast := nPoint;|END_IF|{d0} := nPoint >= nPointSet AND bRobotDone;',idle:'nLast := 0;|{d0} := FALSE;',st:{IDLE:'nLast := 0;|{r0} := 0.0;|{d0} := FALSE;'}},
+ FB_DimCheck:{i:'nPoint~測り終えた点の番号|nPointSet:INT := 40~測る点の数（仮）',v:'nLast~前回の点の番号',act:e=>'IF nPoint <> nLast THEN|  M_Evaluate();|  {r0} := MAX({r0}, ABS(rValue));|  nLast := nPoint;|END_IF|{d0} := nPoint >= nPointSet'+(e.id==='binsp'?' AND bRobotDone;':';'),idle:'nLast := 0;|{d0} := FALSE;',st:{IDLE:'nLast := 0;|{r0} := 0.0;|{d0} := FALSE;'}},
  FB_BodyJudge:{i:'rNugMin~溶接記録の最小ナゲット径 mm|rNugLim:REAL := 4.5~ナゲット径の下限 mm（仮）|rDevLim:REAL := 1.5~寸法の限界 mm（仮）',o:'bNgOut~手直し場へ出す',act:'bNgOut := rDevMax > rDevLim OR rNugMin < rNugLim;|{d0} := stUnit.tInState >= T#1S;',st:{OUT:'// 搬出が終わるまで行き先を保つ|{d0} := FALSE;'},idle:'bNgOut := FALSE;|{d0} := FALSE;'},
  FB_DipHoist:{i:'bUnder~全没の検出（前・後とも）|rTravel~走行の位置 mm|rHoist~昇降の位置 mm',o:'rTravelRef~走行の指令 mm|rHoistRef~昇降の指令 mm|rTilt~前後の傾き °',act:e=>e.id==='ed'?'// 傾けて入れ、袋状の所の空気を逃がす|rTravelRef := 0.0;|rTilt := SEL(bUnder, 7.0, 0.0);|rHoistRef := 0.0;|{d0} := bUnder;':'// 槽の真上に着いてから沈める|rTravelRef := SEL(stUnit.eState = E_Pretreat.CONV, 0.0, 10800.0);|rHoistRef := SEL(ABS(rTravelRef - rTravel) < 5.0,|  2400.0, 0.0);|rTilt := SEL(bUnder, 7.0, 0.0);|{d0} := bUnder;',idle:'rTilt := 0.0;|{d0} := FALSE;',st:{LIFT:'// 逆に傾けて、たまった液を抜く|rHoistRef := 2400.0;|rTilt := -7.0;|{d0} := FALSE;',RINSE:'rHoistRef := 2400.0;|{d0} := FALSE;',WASH:'rHoistRef := 2400.0;|{d0} := FALSE;'}},
  FB_DipTimer:{i:'tDip:TIME := T#1S200MS~浸漬時間（圧縮）',v:'tonDip:TON~浸漬の時間',act:'// 沈みきって、液温も範囲内の間だけ数える|tonDip(IN := bUnderOk AND bTempOk, PT := tDip);|{r0} := TIME_TO_REAL(tonDip.ET) / 1000.0;|{d0} := tonDip.Q;',idle:'tonDip(IN := FALSE);|{d0} := FALSE;'},
@@ -2765,7 +2992,7 @@ const FDEF={
  FB_BellAtomizer:{i:'rFlow~塗料の吐出量 mL/分|rHv~静電の電圧 kV|rFlowSet:REAL := 250.0~吐出量の設定 mL/分（仮）|bPathEnd~塗布経路の終わり',o:'rFlowRef~吐出量の指令 mL/分|rBellRef~ベルの回転 rpm|rHvRef~静電の指令 kV|bFlowNg~吐出量の異常',act:e=>`// 風が正常なときだけ、高圧と塗料を出す|rBellRef := 25000.0;|rHvRef := SEL(bAirOk, 0.0, 60.0);|rFlowRef := SEL(bAirOk AND rHv > 40.0, 0.0, rFlowSet);|bFlowNg := rFlowRef > 0.0|  AND ABS(rFlow - rFlowRef) > rFlowSet * 0.2;|{r0} := ${({primer:'25.0',base:'15.0',clear:'35.0'})[e.id]} * rFlow / rFlowSet;|{d0} := bPathEnd;`,idle:'rFlowRef := 0.0;|rHvRef := 0.0;|rBellRef := 10000.0;|{d0} := FALSE;',post:'M_Drive();'},
  FB_FilmCheck:{i:'rFilmLow:REAL := 15.0~電着膜厚の下限 µm（仮）|nPoint~測り終えた点の数',o:'bThin~膜厚の不足',act:'M_Evaluate();|{r0} := rValue;|bThin := {r0} < rFilmLow;|{d0} := nPoint >= 20;',idle:'{d0} := FALSE;'},
  FB_GlossCheck:{i:'rLow:REAL := 85.0~つやの下限（仮）',act:'M_Evaluate();|{r0} := rValue;|{d0} := {r0} >= rLow;',idle:';'},
- FB_RobotJob:{i:e=>'nJobSet~動作番号|bRobotReady~ロボット側の準備完了|bJobEnd~ロボット側の動作完了'+(e.id==='hang'?'|rVacuum~吸着圧力 kPa':''),o:'nJob~ロボットへ送る動作番号|bStart~起動信号',act:'// 番号を先に送り、準備完了を待って起動する|nJob := nJobSet;|bStart := bRobotReady AND nJob > 0;|{d0} := bStart AND bJobEnd;',idle:'nJob := 0;|bStart := FALSE;|{d0} := FALSE;',post:e=>e.id==='hang'?'// 吸着が弱いときは起動させない|bStart := bStart AND rVacuum < -60.0;':e.id==='under'||e.id==='respot'?'// 治具が締まり、扉が閉じているときだけ動かす|bStart := bStart AND bClamped AND NOT bZoneOpen;':['side','frame','hem'].includes(e.id)?'// 治具が締まっているときだけ動かす|bStart := bStart AND bClamped;':['primer','base','clear'].includes(e.id)?'// 吹付けが終わったら起動信号を戻す|bStart := bStart AND NOT bSprayDone;':''},
+ FB_RobotJob:{i:e=>'nJobSet~動作番号|bRobotReady~ロボット側の準備完了|bJobEnd~ロボット側の動作完了'+(e.id==='hang'?'|rVacuum~吸着圧力 kPa':''),o:'nJob~ロボットへ送る動作番号|bStart~起動信号',act:'// 番号を先に送り、準備完了を待って起動する|nJob := nJobSet;|bStart := bRobotReady AND nJob > 0;|{d0} := bStart AND bJobEnd;',idle:'nJob := 0;|bStart := FALSE;|{d0} := FALSE;',post:e=>e.id==='hang'?'// 吸着が弱いときは起動させない|bStart := bStart AND rVacuum < -60.0;':e.id==='under'||e.id==='respot'?'// 治具が締まり、扉が閉じているときだけ動かす|bStart := bStart AND bClamped AND NOT bZoneOpen;':e.id==='gcast'?'// 型が開ききるまで、型の間へ入れない|bStart := bStart AND bDieOpen;':['side','frame','hem','gtrim'].includes(e.id)?'// 治具が締まっているときだけ動かす|bStart := bStart AND bClamped;':['primer','base','clear'].includes(e.id)?'// 吹付けが終わったら起動信号を戻す|bStart := bStart AND NOT bSprayDone;':''},
  FB_VisionCheck:{i:e=>'bTrig~撮影完了|rLimit:REAL := '+({insp:'0.5~しわの上限 mm（仮）',final:'3.0~ゴミブツの上限 個（仮）',sealer:'2.0~位置ずれの許容 mm（仮）'})[e.id]+(e.id!=='sealer'?'|bNg~カメラの傷・割れの判定':''),o:'bOk~範囲内',v:'rtTrig:R_TRIG~撮影完了の立上がり',pre:'rtTrig(CLK := bTrig);',act:e=>'IF rtTrig.Q THEN|  M_Evaluate();|  {r0} := rValue;|  bOk := ABS({r0}) <= rLimit'+(e.id!=='sealer'?' AND NOT bNg':'')+';|  {d0} := TRUE;|END_IF',idle:'{d0} := FALSE;'},
  FB_StockGate:{i:'bPresent~受け台に部品がある|sModel~使う部品の種類',o:'bMatch~種類が合っている',act:e=>'// 部品の番号と種類を確かめて受け取る|{r0} := '+JOIN[e.id][1]+'.sId;|bMatch := '+JOIN[e.id][1]+'.sModel = sModel;|{d0} := bPresent AND bMatch;',idle:'{d0} := FALSE;',post:'// 受け台が空なら AGV に荷降ろしを許す|bAgvReady := NOT bPresent;'},
  FB_ScrewCheck:{i:e=>(e.id==='hang'?'rTorque~締付けトルク N·m|':'')+'bOk~1本の締付けが合格|nSet~締める本数',o:'nCount~合格した本数|bNgStop~ラインを止める',v:'rtOk:R_TRIG~合格の立上がり',pre:'rtOk(CLK := bOk);',act:e=>'IF rtOk.Q THEN|  nCount := nCount + 1;|END_IF'+(e.id==='hang'?'|{r0} := rTorque;|// 強さが外れたら止めて、締め直しを求める|bNgStop := rTorque > 28.0;':'')+'|{d0} := nCount >= nSet AND NOT bNgStop;',idle:'nCount := 0;|{d0} := FALSE;'},
@@ -2784,7 +3011,7 @@ function fbDef(e,f){const d=FDEF[f.t],s={},val=x=>typeof x==='function'?x(e):x;
 function traceDef(e){const id=e.id,B=BODY(id),p=portsOf(e,'T'),up=UPOF[id],inn=pName(e,'T',B,false),out=p.o.includes(B)?pName(e,'T',B,true):null,own=!p.i.includes(B)&&out,tgt=out||'stWork',k=Object.keys(smOf(e)),s={},d=SDEF[id];
   const first=d.I?d.I[0]:k.find(q=>!NORUN.includes(q)),last=d.O?d.O[d.O.length-1]:k.includes('OUT')?'OUT':k.filter(q=>!NORUN.includes(q)).pop(),recs=p.i.filter(n=>!/^st[A-Z]/.test(n)&&!/^b/.test(n)),flags=p.i.filter(n=>/^b/.test(n));
   for(const q of k){const c=[];if(q==='IDLE'||q==='HOLD')c.push(...(out?[`${out}.bPresent := FALSE;`]:[]),'bNumbered := FALSE;');
-    if(q===first){if(own||!up)c.push('// 新しい番号をつける','IF NOT bNumbered THEN','  nSerial := nSerial + 1;',`  sId := CONCAT('${{stPanel:'PN',stSide:'SD',stDoor:'DR',stBody:'BD'}[B]}-', DINT_TO_STRING(nSerial));`,`  ${tgt}.sId := sId;`,`  ${tgt}.sModel := stOrder.sModel;`,'  bNumbered := TRUE;','END_IF');else c.push('// 受け取った番号と実績を引き継ぐ',`sId := ${inn}.sId;`,`${tgt} := ${inn};`)}
+    if(q===first){if(own||!up)c.push('// 新しい番号をつける','IF NOT bNumbered THEN','  nSerial := nSerial + 1;',`  sId := CONCAT('${{stPanel:'PN',stSide:'SD',stDoor:'DR',stBody:'BD',stCast:'GC'}[B]}-', DINT_TO_STRING(nSerial));`,`  ${tgt}.sId := sId;`,`  ${tgt}.sModel := stOrder.sModel;`,'  bNumbered := TRUE;','END_IF');else c.push('// 受け取った番号と実績を引き継ぐ',`sId := ${inn}.sId;`,`${tgt} := ${inn};`)}
     if(q===last){recs.forEach(n=>c.push(`${tgt}.${n} := ${n};`));flags.forEach(n=>c.push(`${tgt}.${n} := ${n};`));if(p.o.includes('stResult'))c.push('stResult.sId := sId;',`stResult.stData := ${tgt};`);if(out)c.push(`${out}.bPresent := TRUE;`);c.push('M_Record();')}
     s[q]=c.length?c:['// 番号をそのまま保つ',';']}
   const pre=p.o.includes('bPartIn')?[`bPartIn := ${inn}.bPresent;`]:p.o.includes('bOrder')?['bOrder := stOrder.nRemain > 0;']:p.o.includes('bSheetOk')?['bSheetOk := stOrder.nRemain > 0;']:[];
@@ -2931,11 +3158,11 @@ const need=(k,t,i)=>`<section${i?` id="${i}"`:''}><h3>${t}</h3><button class="bt
 const eqBtns=a=>`<div class="eqs">${a.map(id=>`<button data-go="eq:${id}">${EQM[id].name}</button>`).join('')}</div>`;
 const SN={PE:'光電／近接',TMP:'温度',LC:'荷重・トルク',LVL:'圧力・流量・変位'};
 const wiring=e=>`<table class="kv"><tr><th>動力系（三相200V）</th><th style="text-align:right">駆動／容量</th></tr>${e.motors.map(m=>`<tr><td><i class="sw" style="background:${hex(COL.power)}"></i>${m[0]}</td><td>${DR[m[4]][2]}　${m[1]} kW</td></tr>`).join('')}<tr><th>信号系</th><th style="text-align:right">種別</th></tr>${e.sensors.map(s=>`<tr><td><i class="sw" style="background:${hex(COL[s[0]])}"></i>${s[1]}</td><td>${SN[s[0]]}</td></tr>`).join('')}</table>`;
-const NOTE=`<h4>実工程との対応</h4><ul class="nt"><li>国内メーカー各社の工場紹介と設備・塗料メーカーの資料を調べ、プレス、車体溶接、塗装の順序を実際に合わせました。</li><li>プレスは、絞り、縁切り、曲げ・穴あけ、仕上げの4台に分けました。塗装は、電着の後に乾燥炉とシーラーを置きました。中塗り、ベース、クリアは続けて塗り、最後に1回で焼きます。</li><li>側面とドア類は別の設備で組み立て、本線の車体に合流させます。</li><li>大型鋳造（ギガプレス）は本線に入れていません。入れ方の案は report.md に書きました。</li></ul>
-<h4>省略・統合した工程</h4><ul class="nt"><li>省略：金型の製作と整備、熱間プレス、小物部品の溶接、アーク溶接・レーザー溶接・構造用接着剤、ボルトとナットの溶接、制振材、電着後の研ぎ、ワックス注入、2色塗り、不合格品の手直しと再投入、塗料の調合・循環と排水処理、バンパーなどの樹脂部品。</li><li>統合：1台で数百点あるパネルを、床・側面・ドア類の3種で代表させました。骨格などの小物部品は、溶接の設備で最初から付いた形で現れます。屋根はボディ組付けで一緒に載せます。前処理は2槽と水洗、電着後の水洗は電着設備の中にまとめました。ボンネットと後ろのドアは、ドアと1組で扱います。</li></ul>
-<h4>資料の裏付けがない仮定</h4><ul class="nt"><li>パネルと部品の AGV 搬送、ロボットの台数、設備の並び、炉に入る台数、金型を替える枚数、車体検査で不合格の車体を塗装へ送らないこと。</li></ul>
-<h4>数値と時間</h4><ul class="nt"><li>数値はすべて仮置きのプロトタイプ値です。電流、荷重、温度、膜厚、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x で、電着の乾燥は20〜30分→30秒、上塗りの乾燥は約20分→32秒、前処理は数十分→約11秒、電着は数分→約6秒、金型交換は2秒です。</li><li>溶接は1台で約4,000点ありますが、画面では約190点に減らしました。コイル1巻は30枚分にしました。</li><li>プレスは、次の設備が空くまで待つことが多くなります。車体1台に3枚だけを流すためです。</li></ul>
-<h4>異常と制御</h4><ul class="nt"><li>異常系は、しわ押さえ力、溶接電流、側面の位置ずれ、安全柵の扉、電着電圧、乾燥炉の温度、上塗りブースの7種を仮の条件で再現しています。状態遷移図と ST に出るのは、割れ検知と安全柵の停止です。ほかの異常の処理は入れていません。</li><li>安全柵の扉は、安全リレーがロボットの動力を直接切る構成を示すものです。安全の設計や評価には使えません。復帰は約8秒後に自動で行います。</li><li>異常に由来しない不良（塗り傷）は乱数で発生します。</li><li>制御盤の中身は、現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱、短絡電流、防爆の検討はしていません。ロボット、溶接電源、電着の整流器は専用の装置とし、盤からは電源と信号だけをつなぎます。</li><li>FB、受渡し信号、ST コードは、設備の役割から作った説明用の仮の構成です。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
+const NOTE=`<h4>実工程との対応</h4><ul class="nt"><li>国内メーカー各社の工場紹介と設備・塗料メーカーの資料を調べ、プレス、車体溶接、塗装の順序を実際に合わせました。</li><li>プレスは、絞り、縁切り、曲げ・穴あけ、仕上げの4台に分けました。塗装は、電着の後に乾燥炉とシーラーを置きました。中塗り、ベース、クリアは続けて塗り、最後に1回で焼きます。</li><li>側面とドア類は別の設備で組み立て、本線の車体に合流させます。</li><li>床は、前・中央を鋼板のプレスと溶接、後ろをアルミの大型鋳造（ギガキャスト）で作る構成にしました。鋳造の並びは、溶解・脱ガス、鋳造、冷却、湯口の切断、矯正、X線・寸法検査、機械加工の順です。鋳物は AGV でアンダーボディ溶接へ運び、鋼の床と接着剤とリベットでつなぎます。</li></ul>
+<h4>省略・統合した工程</h4><ul class="nt"><li>大型鋳造の省略：金型の交換（通常は約24時間。約20分に短縮する技術の発表もあります）、捨て打ち、溶湯の成分調整、時効などの熱処理、鋳物の補修、鋼だけの床との比較や切替。鋳造部の損傷は部分的に直しにくいことも、画面では扱っていません。</li><li>省略：金型の製作と整備、熱間プレス、小物部品の溶接、アーク溶接・レーザー溶接、接着剤を塗る動作、ボルトとナットの溶接、制振材、電着後の研ぎ、ワックス注入、2色塗り、不合格品の手直しと再投入、塗料の調合・循環と排水処理、バンパーなどの樹脂部品。</li><li>統合：1台で数百点あるパネルを、床・側面・ドア類の3種で代表させました。骨格などの小物部品は、溶接の設備で最初から付いた形で現れます。屋根はボディ組付けで一緒に載せます。前処理は2槽と水洗、電着後の水洗は電着設備の中にまとめました。ボンネットと後ろのドアは、ドアと1組で扱います。</li></ul>
+<h4>資料の裏付けがない仮定</h4><ul class="nt"><li>鋳造の設備の並びと大きさ、鋳物の棚と AGV、リベットの位置と数、鋳物を冷やす方法（水に沈める）、不合格の鋳物をすべて溶かして戻すこと。</li><li>パネルと部品の AGV 搬送、ロボットの台数、設備の並び、炉に入る台数、金型を替える枚数、車体検査で不合格の車体を塗装へ送らないこと。</li></ul>
+<h4>数値と時間</h4><ul class="nt"><li>数値はすべて仮置きのプロトタイプ値です。電流、荷重、温度、膜厚、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x で、電着の乾燥は20〜30分→30秒、上塗りの乾燥は約20分→32秒、前処理は数十分→約11秒、電着は数分→約6秒、金型交換は2秒です。大型鋳造は、溶湯が型の中で冷えて固まるまでの十数秒を約4秒にしました。鋳造のほかの工程の時間は、裏付けのない仮の値です。棚が満杯になると、鋳造の設備は手前から順に待ちます。</li><li>溶接は1台で約4,000点ありますが、画面では約180点に減らしました。鋼とアルミのリベットは23点を表示しています。コイル1巻は30枚分にしました。</li><li>プレスは、次の設備が空くまで待つことが多くなります。車体1台に3枚だけを流すためです。</li></ul>
+<h4>異常と制御</h4><ul class="nt"><li>異常系は、しわ押さえ力、溶接電流、側面の位置ずれ、安全柵の扉、電着電圧、乾燥炉の温度、上塗りブース、鋳造の真空、金型の温度、鋳物の冷却むらの10種を仮の条件で再現しています。状態遷移図と ST に出るのは、割れ検知と安全柵の停止です。ほかの異常の処理は入れていません。</li><li>安全柵の扉は、安全リレーがロボットの動力を直接切る構成を示すものです。安全の設計や評価には使えません。復帰は約8秒後に自動で行います。</li><li>異常に由来しない不良（塗り傷）は乱数で発生します。</li><li>制御盤の中身は、現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱、短絡電流、防爆の検討はしていません。ロボット、溶接電源、電着の整流器は専用の装置とし、盤からは電源と信号だけをつなぎます。</li><li>FB、受渡し信号、ST コードは、設備の役割から作った説明用の仮の構成です。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
 let itemIdx=new Map();
 const itemB=(u,t)=>{itemIdx.set(u.id,u);return`<button data-item="${u.id}">${t||u.id}</button>`};
 const verdict=(r,t)=>`<span class="judge ${r.ok?'ok':'ng'}">${r.ok?'合格':r.scrap?'廃棄':'不合格'}</span> ${t}`;
@@ -2943,19 +3170,21 @@ const whereOf=u=>{const a=u.at;if(u.res&&u.res.scrap)return'廃棄';return!a?(u.
 const jv=(u,k,n,un)=>()=>u.d[k]!=null?f1(u.d[k],n)+' '+un:'―';
 const hist=(u,ids)=>kv(ids.map(id=>[EQM[id].name,()=>u.rec[id]?clock(u.rec[id]):'―']));
 const LINE1=['coil','draw','trim','bend','rest','insp'],LINE2=['side','hem'],LINE3=['under','frame','respot','hang','binsp'],LINE4=['pre','ed','oven1','sealer','primer','base','clear','oven2','final','ship'];
-const allAnom=u=>[...(u.anom||[]),...[u.pn,u.side,u.door,u.side&&u.side.pn,u.door&&u.door.pn].flatMap(o=>o&&o.anom||[])];
+const LINE5=['melt','gcast','cool','gtrim','strt','xray','mach'];
+const allAnom=u=>[...(u.anom||[]),...[u.cast,u.pn,u.side,u.door,u.side&&u.side.pn,u.door&&u.door.pn].flatMap(o=>o&&o.anom||[])];
 function itemHtml(u,close){const v=(k,n,un)=>jv(u,k,n,un),head=(t,x='')=>`<div class="ttl"><h2>${t}</h2>${close}</div><p>${u.id}${x}　現在地：${B(()=>whereOf(u))}</p>`;
   if(u.kind==='panel')return head(PT[u.k]+'の材料パスポート')+(u.res?`<section><h3>判定</h3>${verdict(u.res,u.res.why.join('、'))}</section>`:'')+anmPass(u,u.res)+`<section><h3>実績</h3>${kv([['鋼板コイル',u.coil],['板の長さ',v('len',1,'mm')],['板厚',v('th',3,'mm')],['しわ押さえ力（'+P.bh+'±'+P.bhTol+'）',v('bh',0,'kN')],['板厚の減少（上限 '+P.thinMax+'）',v('thin',1,'%')],['しわの高さ（上限 '+P.wrMax+'）',v('wr',2,'mm')],['最大荷重',v('load',0,'kN')],['穴位置のずれ',v('hole',2,'mm')],['角度のずれ',v('ang',2,'°')]])}</section><section><h3>通過時刻</h3>${hist(u,LINE1)}</section>`;
+  if(u.kind==='cast')return head('後ろ床の鋳物の材料パスポート')+(u.res?`<section><h3>判定</h3>${verdict(u.res,u.res.why.join('、')+'（溶かして戻す）')}</section>`:u.stg>=5?`<section><h3>判定</h3>${verdict({ok:!(u.why&&u.why.length)},'X線・寸法検査')}</section>`:'')+(u.old?'<p>運転を始める前に作った、棚の在庫です。</p>':'')+anmPass(u,u.res)+`<section><h3>実績</h3>${kv([['溶湯の温度',v('cTm',1,'℃')],['溶湯の水素の量',v('cH2',3,'mL/100g')],['鋳造時の型内の圧力（上限 '+P.vacMax+'）',v('cVac',1,'kPa')],['金型の温度（'+P.tMold+'±'+P.moldTol+'）',v('cMold',1,'℃')],['射出の速度',v('cVel',2,'m/秒')],['湯回り率（下限 '+P.fillMin+'）',v('cFill',1,'%')],['取出し時の温度',v('cOut',0,'℃')],['冷却中の左右の温度差（上限 '+P.dtMax+'）',v('cDt',1,'℃')],['矯正前のゆがみ',v('cWarp',2,'mm')],['矯正後のゆがみ（上限 '+f1(P.warpMax)+'）',v('cRes',2,'mm')],['残ったバリの高さ',v('cBurr',2,'mm')],['鋳巣の最大径（上限 '+f1(P.porMax)+'）',v('cPor',2,'mm')],['寸法のずれ',v('cDev',2,'mm')],['加工した穴の位置のずれ',v('cBore',3,'mm')]])}</section><section><h3>通過時刻</h3>${hist(u,LINE5)}</section>`;
   if(u.kind==='side')return head('側面（左右1組）')+anmPass(u,null)+`<section><h3>実績</h3>${kv([['使ったパネル',itemB(u.pn)],['ナゲット径（下限 '+P.nugMin+'）',v('nug',2,'mm')]])}</section><section><h3>通過時刻</h3>${hist(u,['side'])}</section>`;
   if(u.kind==='door')return head('ドア類（1台分）')+anmPass(u,null)+`<section><h3>実績</h3>${kv([['使ったパネル',itemB(u.pn)],['シーリング剤の幅',v('seal',2,'mm')],['縁の高さのずれ',v('hem',2,'mm')]])}</section><section><h3>通過時刻</h3>${hist(u,['hem'])}</section>`;
   return head('ボディの材料パスポート','　'+u.m.name)+`<section><h3>判定</h3>${u.res?verdict(u.res,u.res.why.join('、'))+kv([['判定した工程',EQM[u.res.from].name],['判定時刻',clock(u.res.t)]]):'検査前です。'}</section>${anmPass(u,u.res)}
-   <section><h3>材料と部品</h3>${kv([['生産指示',u.ord.id],['塗色',u.m.name+'（下地：'+u.m.pn+'）'],['床パネル',itemB(u.pn)],['鋼板コイル',u.pn.coil],['側面',u.side?itemB(u.side):'組付け前'],['ドア類',u.door?itemB(u.door):'取付前']])}</section>
-   <section><h3>車体溶接の実績</h3>${kv([['溶接電流 床（'+P.kA+'±0.8）',v('iU',2,'kA')],['溶接電流 増し打ち（'+P.kA+'±0.8）',v('iR',2,'kA')],['ナゲット径 床（下限 '+P.nugMin+'）',v('nugU',2,'mm')],['ナゲット径 増し打ち（下限 '+P.nugMin+'）',v('nugR',2,'mm')],['側面のずれ 左',v('oL',2,'mm')],['側面のずれ 右',v('oR',2,'mm')],['ドアの段差',v('flush',2,'mm')],['締付けトルク',v('torque',1,'N·m')],['寸法のずれの最大（上限 '+P.dimMax+'）',v('dim',2,'mm')]])}</section>
+   <section><h3>材料と部品</h3>${kv([['生産指示',u.ord.id],['塗色',u.m.name+'（下地：'+u.m.pn+'）'],['前・中央の床パネル（鋼）',itemB(u.pn)],['鋼板コイル',u.pn.coil],['後ろ床の鋳物（アルミ）',u.cast?itemB(u.cast):'接合前'],['側面',u.side?itemB(u.side):'組付け前'],['ドア類',u.door?itemB(u.door):'取付前']])}</section>
+   <section><h3>車体溶接の実績</h3>${kv([['溶接電流 床（'+P.kA+'±0.8）',v('iU',2,'kA')],['溶接電流 増し打ち（'+P.kA+'±0.8）',v('iR',2,'kA')],['鋼とアルミのリベットの高さのずれ',v('riv',2,'mm')],['ナゲット径 床（下限 '+P.nugMin+'）',v('nugU',2,'mm')],['ナゲット径 増し打ち（下限 '+P.nugMin+'）',v('nugR',2,'mm')],['側面のずれ 左',v('oL',2,'mm')],['側面のずれ 右',v('oR',2,'mm')],['ドアの段差',v('flush',2,'mm')],['締付けトルク',v('torque',1,'N·m')],['寸法のずれの最大（上限 '+P.dimMax+'）',v('dim',2,'mm')]])}</section>
    <section><h3>塗装の実績</h3>${kv([['脱脂液の温度',v('degT',1,'℃')],['化成皮膜の量',v('zn',2,'g/m²')],['電着の電圧（'+P.edV+'±30）',v('edV',0,'V')],['電着の膜厚（下限 '+P.edMin+'）',v('ed',1,'µm')],['電着乾燥の平均温度（'+P.t1+'±'+P.tTol+'）',v('T1',1,'℃')],['シーラーの塗布量',v('seam',1,'%')],['床裏の膜厚',v('ubc',0,'µm')],['中塗りの膜厚',v('pri',1,'µm')],['ベースの吐出量（'+P.flow+'±20 %）',v('flow',0,'mL/分')],['ベースの膜厚（下限 '+P.baseMin+'）',v('base',1,'µm')],['クリアの膜厚',v('clr',1,'µm')],['上塗り乾燥の平均温度（'+P.t2+'±'+P.tTol+'）',v('T2',1,'℃')],['ゴミブツの数（上限 '+P.dustMax+'）',v('dust',0,'個')],['塗り傷',()=>u.d.scratch==null?'―':u.d.scratch?'あり':'なし']])}</section>
    <section><h3>通過時刻</h3>${hist(u,[...LINE3,...LINE4])}</section>`}
 function render(){binds=[];plots=[];itemIdx=new Map();let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
-  if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、車体、パネル、側面、ドア類も 3D 画面でクリックできます。</p>
-    <section><h3>プレス</h3>${eqBtns(LINE1)}</section><section><h3>車体の部品</h3>${eqBtns(LINE2)}</section><section><h3>車体の溶接・組立</h3>${eqBtns(LINE3)}</section><section><h3>塗装・検査・払出し</h3>${eqBtns(LINE4)}</section>
+  if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、車体、パネル、鋳物、側面、ドア類も 3D 画面でクリックできます。</p>
+    <section><h3>プレス</h3>${eqBtns(LINE1)}</section><section><h3>後ろ床の鋳造（ギガキャスト）</h3>${eqBtns(LINE5)}</section><section><h3>車体の部品</h3>${eqBtns(LINE2)}</section><section><h3>車体の溶接・組立</h3>${eqBtns(LINE3)}</section><section><h3>塗装・検査・払出し</h3>${eqBtns(LINE4)}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>この試作の前提と簡略化</h3>${NOTE}</section>`}
   else if(sel.type==='eq'&&sel.fb)h=stHtml(EQM[sel.id],sel.fb);
   else if(sel.type==='eq'){const e=EQM[sel.id];
@@ -2970,6 +3199,8 @@ function render(){binds=[];plots=[];itemIdx=new Map();let h='';const close='<but
     if(e.id==='frame')['左','右'].forEach((t,i)=>pl(`${t}の側面のずれ（直近40台、点線：0 mm）`,(q,w,hh)=>lineplot(q,w,hh,JG.hist.map(a=>a[i]),40,0,null,'mm',.8)));
     if(e.id==='ed')pl(`電着の膜厚（直近40台、点線：下限 ${P.edMin} µm）`,(q,w,hh)=>lineplot(q,w,hh,ED.hist,40,P.edMin,null,'µm',2));
     if(e.id==='base')pl(`ベースの膜厚（直近40台、点線：下限 ${P.baseMin} µm）`,(q,w,hh)=>lineplot(q,w,hh,BO.hist,40,P.baseMin,null,'µm',2));
+    if(e.id==='gcast'){pl(`鋳造時の型内の圧力（直近40個、点線：上限 ${P.vacMax} kPa）`,(q,w,hh)=>lineplot(q,w,hh,GC.vh,40,P.vacMax,null,'kPa',3));pl(`金型の温度（直近40個、点線：設定 ${P.tMold} ℃）`,(q,w,hh)=>lineplot(q,w,hh,GC.mh,40,P.tMold,null,'℃',10))}
+    if(e.id==='strt')pl(`矯正後のゆがみ（直近40個、点線：上限 ${f1(P.warpMax)} mm）`,(q,w,hh)=>lineplot(q,w,hh,GC.wh,40,P.warpMax,null,'mm',.3));
     if(MUL[e.id]){const s=e.id==='oven1'?P.t1:P.t2;pl(`炉内温度の推移（点線：設定 ${s} ℃）`,(q,w,hh)=>lineplot(q,w,hh,OV.hist[e.id],180,s,null,'℃',6))}
     h+='</section>'+anmEqHtml(e);
     if(layer.soft)h+=`<section id="sSoft"><h3>状態機械</h3>${smHtml(e)}<div class="log">${B(()=>(logs[e.id]||[]).join('\n'))}</div></section><section><h3>FB 構成と入出力の現在値</h3>${fbs(e).map(f=>`<div class="fb"><div><code>${f.t}</code>　${f.i}<small>${f.role}</small></div>${kv(f.io)}</div>`).join('')}</section>`;
@@ -2979,7 +3210,7 @@ function render(){binds=[];plots=[];itemIdx=new Map();let h='';const close='<but
   else if(sel.type==='item')h=itemHtml(sel.item,close);
   else if(sel.type==='alarm')h=anmHtml(sel.rec,close);
   else if(sel.type==='mes'){const a=SIM.orders.slice(-4).reverse();h=`<div class="ttl"><h2>上位システム（MES）</h2>${close}</div><p>塗色と台数の生産指示を各設備へ出し、加工と検査の実績を1台ごとに集めます。</p>${a.map(o=>`<section><h3>${o.id}　${o.r.name}</h3>${kv([['計画',o.plan+' 台'],['合格',()=>o.ok+' 台'],['不合格',()=>o.ng+' 台'],['車体の投入',()=>o.rel+' / '+o.plan+' 台'],['進み',()=>o.ok+o.ng>=o.plan?'検査まで完了':o.rel<o.plan?'投入中':'加工中']])}</section>`).join('')}
-    <section><h3>検査実績の集計</h3>${kv([['合格',()=>SIM.ok+' 台'],['不合格',()=>SIM.ng+' 台'],['合格率',()=>f1(SIM.ok/Math.max(1,SIM.ok+SIM.ng)*100)+' %'],['廃棄したパネル',()=>SIM.scrap+' 枚'],['払い出した台数',()=>SIM.shipped+' 台']])}</section>${layer.info?'':need('info','情報の流れ')}`}
+    <section><h3>検査実績の集計</h3>${kv([['合格',()=>SIM.ok+' 台'],['不合格',()=>SIM.ng+' 台'],['合格率',()=>f1(SIM.ok/Math.max(1,SIM.ok+SIM.ng)*100)+' %'],['廃棄したパネル',()=>SIM.scrap+' 枚'],['溶解へ戻した鋳物',()=>SIM.scrapC+' 個'],['払い出した台数',()=>SIM.shipped+' 台']])}</section>${layer.info?'':need('info','情報の流れ')}`}
   panel.innerHTML=h;panel.scrollTop=0;bindSm();tickSm(performance.now());clearCab();const co=!!sel&&sel.type==='cab'&&layer.cab;orbit.minDistance=co?.9:4;if(co)showCab();refresh()}
 function select(s,fly,stay){sel=s;if(s)setDrawer(true);EQ.forEach(e=>e.pad.material=s&&s.type==='eq'&&s.id===e.id?M.padSel:M.pad);if(s&&s.type==='cab'&&layer.cab){if(!stay)flyCab(s.id)}else if(fly&&s&&s.type==='eq')flyEq(s.id);render()}
 function setLayer(k,on){layer[k]=on;applyLayers();const y=panel.scrollTop;if(sel&&sel.type==='cab'&&k==='cab'&&on)flyCab(sel.id);render();panel.scrollTop=y}
@@ -2994,11 +3225,11 @@ function fly(p,t){tw={p0:camera.position.clone(),t0:orbit.target.clone(),p1:new 
 // 左上のレイヤー欄に隠れない範囲へ盤を収める
 const flyCab=id=>{const e=EQM[id],[a,b]=cover(),L=VW>900?250:0,w=VW-a-L,h=VH-b,d=Math.max(3.9/.689*VH/h,(cabs[id].CW+.5)/.689*VH/w),x=e.cx-L/2/VH*.689*d;fly([x+.35,2.15,e.cz+d],[x,1.85,e.cz])};
 const flyEq=id=>{const e=EQM[id],d=Math.max(e.size[0],9)*(e.size[0]>12?.95:1.3)*Math.max(1,1.3/asp());const X=e.x+(e.cx-e.x)*.45;fly([X+d*.35,d*.75+2,e.z+d*1.15+3],[X,PRS.includes(id)?3.6:2.4,e.z+1])};
-const VIEWS={'全体':[[-20,104,104],[-20,0,2]],'プレス':[[-24,17,-14],[-26,2,-46]],'車体溶接':[[22,16,16],[23,2,-13]],'建付け・検査':[[-22,14,14],[-23,2,-13]],'前処理・電着':[[-20,19,42],[-20,2.5,14]],'乾燥・シーラー':[[36,20,64],[33,2,26]],'塗装ブース':[[8,13,66],[7,3,40]],'検査・払出し':[[-66,18,70],[-70,2,37]],'真上':[[-20,166,4.1],[-20,0,4]]};
+const VIEWS={'全体':[[-18,121,99],[-18,0,-11]],'後ろ床の鋳造':[[-10,58,-2],[-10,0,-64]],'大型鋳造':[[-29,13,-43],[-36,3.2,-69]],'プレス':[[-24,17,-14],[-26,2,-46]],'車体溶接':[[24,16,17],[25,2,-13]],'建付け・検査':[[-22,14,14],[-23,2,-13]],'前処理・電着':[[-20,19,42],[-20,2.5,14]],'乾燥・シーラー':[[36,20,64],[33,2,26]],'塗装ブース':[[8,13,66],[7,3,40]],'検査・払出し':[[-66,18,70],[-70,2,37]],'真上':[[-18,212,-10.9],[-18,0,-11]]};
 function flyView(k){const [p,t]=VIEWS[k],m=Math.max(1,1.5/asp());fly(p.map((v,i)=>t[i]+(v-t[i])*m),t)}
 for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b.onclick=()=>flyView(k);document.getElementById('views').append(b)}
 const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
-const LY=[['mono','モノの流れ',`<div class="sub"><button data-sub="solid">車体・板</button><button data-sub="poly">塗料・薬液</button><button data-sub="ref">空気・熱風</button></div>`+sw(COL.chem,'脱脂液・化成液')+sw(COL.edp,'電着塗料')+sw(COL.paint,'中塗り・クリア塗料')+sw(COL.seal,'シーラー')+sw(COL.air,'ブースの空気')+sw(COL.hot,'炉の熱風')],['cab','制御盤の中身','制御盤をクリックすると扉が開きます。配線の色は「電気的なもの」と同じで、次の3色を足しています。<br>'+sw(COL.DC,'DC24V・弁')+sw(COL.COM,'通信')+sw(COL.SAFE,'安全回路')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.PE,'光電／近接')+sw(COL.TMP,'温度')+sw(COL.LC,'荷重・トルク')+sw(COL.LVL,'圧力・流量・電流')],['soft','ソフトの内容','設備のラベルに状態、詳細に FB の入出力値と遷移履歴を表示'],['info','情報の流れ',sw(COL.pass,'番号・色（製品と一緒）')+sw(COL.order,'生産指示')+sw(COL.result,'加工・検査の実績')]];
+const LY=[['mono','モノの流れ',`<div class="sub"><button data-sub="solid">車体・板</button><button data-sub="poly">塗料・薬液</button><button data-sub="ref">空気・熱風</button></div>`+sw(COL.melt,'溶けたアルミ')+sw(COL.water,'冷却水')+sw(COL.vac,'真空引き')+sw(COL.chem,'脱脂液・化成液')+sw(COL.edp,'電着塗料')+sw(COL.paint,'中塗り・クリア塗料')+sw(COL.seal,'シーラー')+sw(COL.air,'ブースの空気')+sw(COL.hot,'炉の熱風')],['cab','制御盤の中身','制御盤をクリックすると扉が開きます。配線の色は「電気的なもの」と同じで、次の3色を足しています。<br>'+sw(COL.DC,'DC24V・弁')+sw(COL.COM,'通信')+sw(COL.SAFE,'安全回路')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.PE,'光電／近接')+sw(COL.TMP,'温度')+sw(COL.LC,'荷重・トルク')+sw(COL.LVL,'圧力・流量・電流')],['soft','ソフトの内容','設備のラベルに状態、詳細に FB の入出力値と遷移履歴を表示'],['info','情報の流れ',sw(COL.pass,'番号・色（製品と一緒）')+sw(COL.order,'生産指示')+sw(COL.result,'加工・検査の実績')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub[b.dataset.sub]=!sub[b.dataset.sub];applyLayers()});
 document.getElementById('prem').onclick=()=>{select(null);setDrawer(true);document.getElementById('premise').scrollIntoView()};
@@ -3019,10 +3250,10 @@ cv0.addEventListener('pointerup',e=>{if(!dn||e.button!==0||Math.hypot(e.clientX-
   else select({type:h.type,id:h.id})});
 let hv=0;cv0.addEventListener('pointermove',e=>{if(e.buttons||performance.now()-hv<60)return;hv=performance.now();cv0.style.cursor=hit(e)?'pointer':'grab'});
 const kpi=document.getElementById('kpi'),res=document.getElementById('res');let lastRes=null;
-kpi.innerHTML=['工場時刻','合格ボディ','不合格ボディ','廃棄パネル','払出し','炉の温度 電着/上塗り'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
-const sigOf=s=>s.type==='item'?[s.item.stg,!!s.item.res,!!s.item.side,!!s.item.door,(s.item.anom||[]).filter(m=>m.al.id).map(m=>m.sec.ids.length)].join():s.type==='mes'?SIM.orders.length:0;
-function hud(){[clock(SIM.t),SIM.ok+' 台',SIM.ng+' 台',SIM.scrap+' 枚',SIM.shipped+' 台',f1(OV.T.oven1,0)+' / '+f1(OV.T.oven2,0)+' ℃'].forEach((v,i)=>{if(kb[i].textContent!==v)kb[i].textContent=v});
-  if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、できあがったボディがここに並びます。';SIM.finished.slice(0,8).forEach(u=>{const b=document.createElement('button');b.className=u.res.ok?'':'n';b.textContent=u.id.slice(3)+(u.res.ok?` 合格 ${u.no}台目`:u.res.scrap?` 廃棄 ${u.no}枚目`:` 不合格 ${u.no}台目`);b.title=(u.m?u.m.name:PT[u.k])+(u.res.ok?'':'　'+u.res.why.join('、'));b.onclick=()=>select({type:'item',item:u});res.append(b)})}
+kpi.innerHTML=['工場時刻','合格ボディ','不合格ボディ','廃棄 パネル/鋳物','払出し','炉の温度 電着/上塗り'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
+const sigOf=s=>s.type==='item'?[s.item.stg,!!s.item.res,!!s.item.side,!!s.item.door,!!s.item.cast,(s.item.anom||[]).filter(m=>m.al.id).map(m=>m.sec.ids.length)].join():s.type==='mes'?SIM.orders.length:0;
+function hud(){[clock(SIM.t),SIM.ok+' 台',SIM.ng+' 台',SIM.scrap+' 枚 / '+SIM.scrapC+' 個',SIM.shipped+' 台',f1(OV.T.oven1,0)+' / '+f1(OV.T.oven2,0)+' ℃'].forEach((v,i)=>{if(kb[i].textContent!==v)kb[i].textContent=v});
+  if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、できあがったボディがここに並びます。';SIM.finished.slice(0,8).forEach(u=>{const b=document.createElement('button');b.className=u.res.ok?'':'n';b.textContent=u.id.slice(3)+(u.res.ok?` 合格 ${u.no}台目`:u.res.scrap?` 廃棄 ${u.no}${u.kind==='cast'?'個':'枚'}目`:` 不合格 ${u.no}台目`);b.title=(u.m?u.m.name:u.kind==='cast'?'後ろ床の鋳物':PT[u.k])+(u.res.ok?'':'　'+u.res.why.join('、'));b.onclick=()=>select({type:'item',item:u});res.append(b)})}
   if(sel){const g=sigOf(sel),f=sel.sig!=null&&sel.sig!==g;sel.sig=g;if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}
 function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();[ox,oy]=cover();applyShift()}
 new ResizeObserver(resize).observe(view);resize();
@@ -3103,7 +3334,7 @@ function anmFrame(now){const on=new Set(anmActive().map(r=>r.eq)),p=calm?1:.5+.5
     if(a)e.pad.material=anmPad;else if(e.pad.material===anmPad)e.pad.material=sel&&sel.type==='eq'&&sel.id===e.id?M.padSel:M.pad}}
 const anmApi={ANM,SCN,inject,anmRandom,anmTrace,anmActive,anmStop,anmCage,anmPad,anmOpen,secText};
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
-window.BDY={...anmApi,durOf,SIM,P,EQ,EQM,ST,MC,AGV,LK,OV,DP,WD,GT,RACK,INS,MUL,cabs,layer,sub,camera,orbit,views,proj,flyView,flyEq,openFb,select,setLayer,step,setDrawer,SDEF,SMD,NET,TR,SX,SIG,smOf,stLines,stModel,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,flows,renderer,scene,agvG,GB,camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get acc(){return acc},DT,peekAhead,get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
+window.BDY={...anmApi,GC,WP,durOf,SIM,P,EQ,EQM,ST,MC,AGV,LK,OV,DP,WD,GT,RACK,INS,MUL,cabs,layer,sub,camera,orbit,views,proj,flyView,flyEq,openFb,select,setLayer,step,setDrawer,SDEF,SMD,NET,TR,SX,SIG,smOf,stLines,stModel,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,flows,renderer,scene,agvG,GB,camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get acc(){return acc},DT,peekAhead,get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
 </script>
 </body>
 </html>
