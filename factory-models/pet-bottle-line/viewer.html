@@ -36,8 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
 header{grid-area:h;z-index:6;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
 h1{font-size:16px;margin:0;font-weight:700}
-.note{background:#FFF3CF;color:#523C00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:4px}
-.simp{font-size:13px}
+.note{border:1px solid rgba(255,255,255,.6);border-radius:2px;font-size:12.5px;padding:2px 9px}
 .chip{position:absolute;left:0;top:0;font-size:12px;font-weight:700;background:#FFF3CF;color:#523C00;border:1px solid #F2A900;border-radius:4px;padding:1px 7px;white-space:nowrap}
 #panel ul.pl{margin:4px 0;padding-left:18px;line-height:1.7;color:var(--sub);font-size:13px}
 #view{grid-area:v;position:relative;overflow:hidden;min-height:0}
@@ -173,10 +172,30 @@ footer{grid-area:b;z-index:6;background:#fff;border-top:1px solid var(--line);di
 #anmP:not([hidden])+#anmA{display:none}
 #anm.side{left:12px;width:236px;justify-content:flex-start}#anm.side #anmP{max-height:100%;padding:9px 10px}#anm.side .anm-f select{flex-basis:100%;width:100%}#anm.side #anmGo,#anm.side #anmR{flex:1 1 100%}#anm.side .anm-r{flex-wrap:wrap}#anm.side .anm-r>button:first-child{flex-basis:100%}#anm.side .anm-r .btn{margin-left:auto;padding:3px 10px;font-size:12px}
 #anm.side #anmA{display:grid;position:absolute;left:250px;bottom:0;width:max-content}
+/* 操作卓：ポテトチップス工場と同じ見た目。footer の中だけに効かせる */
+footer{--ok:#146346;--ng:#A1243D;--wn:#825000;--steel:#D8DBDA;--edge:#8B9294;--key:#F1F2F0;--line:#C3C9CC;--sub:#4C565E;--ink:#1C2328;background:var(--steel);border-top:3px solid var(--ind);padding:7px 14px;gap:14px;color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;font-size:13.5px}
+footer button:focus-visible{outline:3px solid var(--wn);outline-offset:1px}
+.pbs{display:flex;gap:9px;align-items:center;background:#C6CACA;border:1px solid var(--edge);padding:5px 9px}
+.pb{width:74px;height:37px;border-radius:3px;border:1px solid;border-bottom-width:4px;color:#fff;font-size:14px;letter-spacing:.12em;padding:0 0 0 .12em}
+#play{width:74px;background:var(--ok);border-color:#0C4430;border-radius:3px;border-style:solid;border-width:1px 1px 4px;font-weight:400;font-size:14px;padding:0 0 0 .12em}#stop{background:var(--ng);border-color:#6E1428}
+.pb:active,.pb[aria-pressed=true]{border-bottom-width:1px!important;height:34px;margin-top:3px;box-shadow:inset 0 3px 0 rgba(0,0,0,.22)}
+.lamp{display:flex;align-items:center;gap:6px;font-size:12.5px;min-width:68px}.lamp::before{content:"";width:15px;height:15px;border-radius:50%;background:#8A9192;border:2px solid #5E6567;flex:none}
+.lamp.on{color:var(--ok);font-weight:700}.lamp.on::before{background:var(--ok);border-color:#0C4430;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4)}
+#spd{gap:0;font-size:12px;color:var(--sub);align-items:flex-end}#spd>span{align-self:center;margin-right:9px}
+#spd button{position:relative;border:0;border-top:1px solid var(--ink);border-radius:0;background:none;padding:9px 0 2px;width:41px;font-size:12px;color:var(--sub)}
+#spd button::before{content:"";position:absolute;left:50%;top:0;width:1px;height:7px;background:var(--ink)}
+#spd button::after{content:"";position:absolute;left:0;top:0;width:1px;height:4px;background:var(--edge)}
+#spd button[aria-pressed=true]{color:var(--ink);font-weight:700}#spd button[aria-pressed=true]::before{width:13px;height:14px;top:-8px;margin-left:-6px;background:var(--ind);border:1px solid var(--ind-d);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+#spd button:hover{color:var(--ind)}
+#anmB,#anmB.on{border:1px solid var(--wn);border-bottom:3px solid var(--wn);border-left:6px solid var(--wn);border-radius:2px;background:var(--key);color:var(--ink);font-weight:400;padding:7px 11px 6px;font-size:13px}#anmB.on{border-color:var(--ng);background:#fff;color:var(--ng);font-weight:700}
+#anmB:active{border-bottom-width:1px;padding-bottom:5px;transform:translateY(1px)}#anmN:not(:empty){background:var(--ng);color:#fff;border-radius:0}
+#kpi{gap:7px}#kpi div{font-size:11px;color:var(--sub)}#kpi b{background:#FAFAF7;border:1px solid var(--edge);border-top-width:2px;padding:2px 7px 1px;font:700 14.5px/1.3 "BIZ UDGothic",Consolas,monospace;margin-top:2px;color:var(--ink)}
+#res{height:25px;align-content:flex-start;row-gap:9px}#res button{border:1px solid var(--edge);border-left:5px solid var(--ok);border-radius:2px;background:#FAFAF7;font-size:12px;padding:2px 6px}#res button.n{border-left-color:var(--ng)}
+@media(max-width:900px){#spd button{white-space:nowrap;font-size:11px;width:33px}#kpi b{font-size:13px}.lamp,#spd>span{display:none}.pb,#play{width:62px}}
 </style>
 </head>
 <body>
-<header><h1>ペットボトル飲料工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きの設計検討用プロトタイプ</span><span class="simp">簡略化：時間圧縮、異常系は3種の簡易シナリオのみ、設備と配線は模式図（詳細は設備一覧の下）</span></header>
+<header><h1>ペットボトル飲料工場</h1><span class="note">設計検討用モデル</span></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
@@ -184,7 +203,7 @@ footer{grid-area:b;z-index:6;background:#fff;border-top:1px solid var(--line);di
 <button id="dtab" aria-controls="drawer" aria-expanded="false">設備一覧・詳細</button>
 <div id="err">このブラウザでは WebGL を使えないため、3D 表示ができません。</div></main>
 <aside id="drawer" aria-label="詳細"><div id="dbar"><span>詳細</span><button id="dclose" class="btn">閉じる ×</button></div><div id="panel"></div></aside>
-<footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div><button id="anmB" aria-controls="anmP" aria-expanded="false">⚠ 異常シナリオ<span id="anmN"></span></button>
+<footer><div class="pbs"><button id="play" class="pb" aria-pressed="false">起動</button><button id="stop" class="pb" aria-pressed="true">停止</button><span id="runL" class="lamp" role="status">停止中</span></div><div class="spd" id="spd"><span>運転速度</span></div><button id="anmB" aria-controls="anmP" aria-expanded="false">異常シナリオ<span id="anmN"></span></button>
 <div class="kpi" id="kpi"></div><div class="res" id="res"></div></footer>
 <script>/**
  * @license
@@ -2664,7 +2683,7 @@ function smSvg(e){const d=(SMD[e.id]||SMD.sync)(e),[ix,iy]=d.pos[d.init],mk=(id,
   return `<div class="dg"><svg class="std" data-smd="${e.id}" viewBox="0 0 570 ${d.h}" role="img" aria-label="${e.name}の状態遷移図"><defs>${mk('mTr','a0')}${mk('mTrOn','a1')}</defs><circle cx="${ix+20}" cy="${iy-26}" r="5"/><path class="ini" d="M${ix+20},${iy-21}V${iy}"/>
   ${d.ed.map(([a,b,p,t,x,y,an])=>`<g class="tr" data-tr="${a}>${b}"><polyline points="${p.map(q=>q.join(',')).join(' ')}"/><text x="${x}" y="${y}" text-anchor="${an}">${t.map((l,i)=>`<tspan x="${x}" dy="${i?15:0}">${l}</tspan>`).join('')}</text></g>`).join('')}
   ${Object.entries(d.pos).map(([k,[x,y]])=>`<g class="st" data-st="${k}"><rect x="${x}" y="${y}" width="${SW}" height="${SH}" rx="10"/><text x="${x+SW/2}" y="${y+19}">${SMS[e.id][k][0]}</text><text class="cd" x="${x+SW/2}" y="${y+35}">${k}</text></g>`).join('')}</svg></div>`}
-const stateHtml=e=>`<section><h3>状態遷移図</h3>${smSvg(e)}<p class="now">現在：<b>${B(()=>eqState(e).jp+'（'+eqState(e).key+'）')}</b>　経過 ${B(()=>f1(SIM.t-(ST[e.id].at||0))+' 秒')}${RANGE[e.id]?'　ライン：'+B(()=>LJ[SIM.line]):''}</p><p class="cap">青い箱が現在の状態、橙の矢印が直前の遷移です。${RANGE[e.id]?'この設備はラインに同期するため、通常の再生では運転状態が続きます。':e.id==='util'?'この試作では常に供給中です。':''}</p></section>`;
+const stateHtml=e=>`<section><h3>状態遷移図</h3>${smSvg(e)}<p class="now">現在：<b>${B(()=>eqState(e).jp+'（'+eqState(e).key+'）')}</b>　経過 ${B(()=>f1(SIM.t-(ST[e.id].at||0))+' 秒')}${RANGE[e.id]?'　ライン：'+B(()=>LJ[SIM.line]):''}</p><p class="cap">青い箱が現在の状態、橙の矢印が直前の遷移です。${RANGE[e.id]?'この設備はラインに同期するため、通常の運転では運転状態が続きます。':e.id==='util'?'この試作では常に供給中です。':''}</p></section>`;
 // 現在状態の反映。速い再生でも取りこぼさないよう毎フレーム呼び、変化した時だけ書き換える
 function syncSmd(){const v=panel.querySelector('[data-smd]');if(!v)return;const o=ST[v.dataset.smd],k=(o.from||'')+'>'+o.s;if(v.dataset.cur===k)return;v.dataset.cur=k;
   v.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.st===o.s));v.querySelectorAll('.tr').forEach(g=>g.classList.toggle('on',g.dataset.tr===k));panel.querySelectorAll('[data-arm]').forEach(g=>g.classList.toggle('on',g.dataset.arm===o.s));refresh()}
@@ -2908,7 +2927,7 @@ function render(){binds=[];plots=[];let h='';const close='<button class="btn" da
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、ボトル、ケースも 3D 画面でクリックできます。</p>
     <section><h3>液・ユーティリティ</h3>${eqBtns('U')}</section><section><h3>ボトル成形</h3>${eqBtns('M')}</section><section><h3>洗浄・充填</h3>${eqBtns('F')}</section><section><h3>仕上げ・梱包</h3>${eqBtns('P')}</section>
     <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績収集</button></div></section>
-    <section><h3>この試作の前提と簡略化</h3><ul class="pl"><li>速度、温度、容量、不良率、判定基準はすべて仮置きです。</li><li>時間圧縮：タンクを小さくし、調合や加熱を実際より短い時間で見せています。再生開始時は稼働途中の状態です。</li><li>異常系：充填量異常・液面異常・加熱ゾーン温度逸脱の3種だけを、仮の条件で再現しています。非常停止、実際の復帰手順、品種切替は扱いません。状態遷移図と ST コードには、成形不良の判定のほかに異常系の処理を入れていません。</li><li>制御盤の機器構成は、設備の制御内容から仮の係数で計算した例です。型式も仮で、実際の盤の設計図ではありません。</li><li>設備形状、配管、配線、制御盤の配置は模式図です。縮尺も実物と異なります。</li><li>FB 名と入出力は例です。実際の PLC とはつながっていません。</li></ul></section>`}
+    <section id="premise"><h3>前提と簡略化</h3><ul class="pl"><li>速度、温度、容量、不良率、判定基準はすべて仮置きです。</li><li>時間圧縮：タンクを小さくし、調合や加熱を実際より短い時間で見せています。起動時は稼働途中の状態です。</li><li>異常系：充填量異常・液面異常・加熱ゾーン温度逸脱の3種だけを、仮の条件で再現しています。非常停止、実際の復帰手順、品種切替は扱いません。状態遷移図と ST コードには、成形不良の判定のほかに異常系の処理を入れていません。</li><li>制御盤の機器構成は、設備の制御内容から仮の係数で計算した例です。型式も仮で、実際の盤の設計図ではありません。</li><li>設備形状、配管、配線、制御盤の配置は模式図です。縮尺も実物と異なります。</li><li>FB 名と入出力は例です。実際の PLC とはつながっていません。</li></ul></section>`}
   else if(sel.type==='eq'&&sel.fb)h=stView(EQM[sel.id]);
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
@@ -2961,8 +2980,8 @@ for(const k in VIEWS){const b=document.createElement('button');b.textContent=k;b
 const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
 const LY=[['mono','モノの流れ',sw(COL.bev,'飲料')+sw(COL.water,'給水')+sw(COL.air,'エア')+sw(COL.steam,'蒸気／温水')],['cab','制御盤の中身','制御盤をクリックすると扉が開き、機器と配線が見えます<br>'+sw(COL.power,'動力系')+sw(COL.LV,'信号系（色は電気レイヤーと同じ）')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.LV,'レベル')+sw(COL.PH,'光電')+sw(COL.ENC,'エンコーダ')+sw(COL.TMP,'温度')+sw(COL.OTH,'圧力・流量・秤量など')],['soft','ソフトの内容','設備をクリックすると FB 構成と状態を表示'],['info','情報の流れ',sw(COL.pass,'製品と流れるデータ')+sw(COL.order,'生産指示・レシピ')+sw(COL.result,'実績収集')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
-const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.textContent=playing?'❚❚ 停止':'▶ 再生'};playB.onclick=toggle;
-[.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'x';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
+const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.setAttribute('aria-pressed',playing);stopB.setAttribute('aria-pressed',!playing);runL.textContent=playing?'運転中':'停止中';runL.classList.toggle('on',playing)},stopB=document.getElementById('stop'),runL=document.getElementById('runL');playB.onclick=()=>{if(!playing)toggle()};stopB.onclick=()=>{if(playing)toggle()};
+[.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'倍';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
 function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);
@@ -2979,7 +2998,7 @@ const kpi=document.getElementById('kpi'),res=document.getElementById('res');let 
 kpi.innerHTML=['工場時刻','ライン速度','良品','不良','良品率','合格ケース','不合格ケース','パレット'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
 const sigOf=()=>sel.type==='bottle'?[sel.b.hist.length,!!sel.b.res,!!sel.b.box,(sel.b.anom||[]).filter(m=>m.al.id).map(m=>m.sec.ids.length)].join():sel.type==='case'?sel.c.hist.length+(sel.c.res?.5:0)+sel.c.bottles.length*100:0;
 function hud(){const n=SIM.good+SIM.bad;[clock(SIM.t),lineBpm(),SIM.good+' 本',SIM.bad+' 本',n?f1(SIM.good/n*100)+'%':'―',`${SIM.caseOK}（${SIM.okB}本）`,SIM.caseNG,SIM.pallets].forEach((v,i)=>{v=String(v);if(kb[i].textContent!==v)kb[i].textContent=v});
-  if(lastRes!==(SIM.done[0]||0)){lastRes=SIM.done[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、完成したケースがここに並びます。';SIM.done.slice(0,8).forEach(c=>{const b=document.createElement('button');b.className=c.res.ok?'':'n';b.textContent=c.id+(c.res.ok?' 合格 ':' 不合格 ')+c.res.n+'本';b.onclick=()=>select({type:'case',c});res.append(b)})}
+  if(lastRes!==(SIM.done[0]||0)){lastRes=SIM.done[0]||0;res.innerHTML='';if(!lastRes)res.textContent='起動すると、完成したケースがここに並びます。';SIM.done.slice(0,8).forEach(c=>{const b=document.createElement('button');b.className=c.res.ok?'':'n';b.textContent=c.id+(c.res.ok?' 合格 ':' 不合格 ')+c.res.n+'本';b.onclick=()=>select({type:'case',c});res.append(b)})}
   if(sel&&(sel.type==='bottle'||sel.type==='case')){const s=sigOf();if(sel.sig!==s){const f=sel.sig!=null;sel.sig=s;if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}}
 function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();applyCover()}
 new ResizeObserver(resize).observe(view);resize();

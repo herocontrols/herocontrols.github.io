@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
 header{grid-area:h;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
 h1{font-size:16px;margin:0;font-weight:700}
-.note{background:#FFF3CF;color:#523C00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:4px}
+.note{border:1px solid rgba(255,255,255,.6);border-radius:2px;font-size:12.5px;padding:2px 9px}
 #view{grid-area:v;position:relative;overflow:hidden;min-height:0}
 #view canvas{display:block;position:absolute;inset:0;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -105,14 +105,11 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:16px;padding:30px;text-align:center}
 @media(max-width:900px){#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
 #views button{padding:4px 7px;font-size:12px}header,footer{padding:6px 10px;gap:8px}h1{font-size:14px}.note{font-size:12px}.res{display:none}.kpi{gap:10px;flex-wrap:wrap}}
-.smp{font-size:13px}
-#prem{border:1px solid #fff;background:transparent;color:#fff;border-radius:5px;padding:3px 10px;font-size:13px;font-weight:700}
 .lb.ut{font-weight:600;color:var(--sub);background:rgba(255,255,255,.82)}
 .nu{background:#55637A}.tag.sm1{font-size:12px;padding:0 5px}
 .sub{display:flex;gap:4px;margin:2px 0 4px}.sub button{flex:1;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 2px;font-size:12px;color:var(--sub)}
 .sub button[aria-pressed=true]{border-color:var(--ind);background:var(--ind-l);color:var(--ind);font-weight:700}
 .nt{margin:0;padding-left:18px;line-height:1.7;font-size:13px;color:var(--sub)}
-@media(max-width:900px){.smp{display:none}}
 /* 詳細ドロワー：3D の上に重ねる。閉じると 3D が全幅に戻る */
 #drawer{grid-area:v;justify-self:end;position:relative;z-index:5;width:min(480px,100%);min-height:0;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(27,38,56,.16);transition:transform .22s ease,visibility 0s;transform:none}
 #drawer.shut{transform:translateX(102%);visibility:hidden;box-shadow:none;transition:transform .22s ease,visibility 0s .22s}
@@ -187,9 +184,6 @@ font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sa
 button:focus-visible,select:focus-visible{outline:3px solid var(--wn);outline-offset:1px}
 header{padding:7px 14px;gap:14px;border-bottom:3px solid var(--ind-d)}
 h1{font-size:15.5px;letter-spacing:.02em}
-.note{background:#fff;color:var(--wn);border-left:5px solid var(--wn);border-radius:0;font-size:12.5px;padding:3px 9px}
-.smp{font-size:12.5px}
-#prem{border-radius:2px;border-color:rgba(255,255,255,.75);font-size:12.5px;font-weight:400}#prem:hover{background:var(--ind-d)}
 /* 押しボタン：縁と厚みのある角形。押すと沈む */
 .btn,#views button,.spd button,.sub button,#anmB,#anmR,#anmGo,.eqs button,.res button,.chips button,.now button,.jump button,.lk,.ly{border-radius:2px}
 .btn,#views button,#anmR{border:1px solid var(--edge);border-bottom:3px solid var(--edge);background:var(--key);color:var(--ink);font-weight:400;font-size:12.5px;padding:4px 10px 3px}
@@ -255,7 +249,7 @@ footer{background:var(--steel);border-top:3px solid var(--ind);padding:7px 14px;
 </style>
 </head>
 <body>
-<header><h1>ポテトチップス工場 生産ライン 3Dビューア</h1><span class="note">数値は仮置きの設計検討用プロトタイプ</span><span class="smp">時間圧縮あり・異常系は3種の簡易シナリオ・通常の不良は乱数</span><button id="prem">前提と簡略化</button></header>
+<header><h1>ポテトチップス工場</h1><span class="note">設計検討用モデル</span></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
@@ -3016,7 +3010,7 @@ const need=(k,t,i)=>`<section${i?` id="${i}"`:''}><h3>${t}</h3><button class="bt
 const eqBtns=a=>`<div class="eqs">${a.map(id=>`<button data-go="eq:${id}">${EQM[id].name}</button>`).join('')}</div>`;
 const SN={PE:'光電／近接',TMP:'温度',LC:'ロードセル',LVL:'レベル・流量・圧力'};
 const wiring=e=>`<table class="kv"><tr><th>動力系（三相200V）</th><th style="text-align:right">駆動／容量</th></tr>${e.motors.map(m=>`<tr><td><i class="sw" style="background:${hex(COL.power)}"></i>${m[0]}</td><td>${DR[m[4]][2]}　${m[1]} kW</td></tr>`).join('')}<tr><th>信号系</th><th style="text-align:right">種別</th></tr>${e.sensors.map(s=>`<tr><td><i class="sw" style="background:${hex(COL[s[0]])}"></i>${s[1]}</td><td>${SN[s[0]]}</td></tr>`).join('')}</table>`;
-const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系は、油温逸脱・計量異常・シール不良の3種だけを仮の条件で再現しています。非常停止、詰まり、実際の復帰手順は入れていません。状態遷移図と ST コードには異常系の処理を入れていません。</li><li>異常に由来しない不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>制御盤の中身は、設備の現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱や短絡電流などの検討はしていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li><li>ST コードも同じデータから作った仮置きのプロトタイプ用コードです。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
+const NOTE=`<ul class="nt"><li>数値はすべて仮置きです。寸法、能力、温度、歩留まり、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。運転速度1倍では包装以降がほぼ実時間、洗浄・ブランチング・フライなどの滞留時間は約1/10です。油温の変化も速めています。</li><li>異常系は、油温逸脱・計量異常・シール不良の3種だけを仮の条件で再現しています。非常停止、詰まり、実際の復帰手順は入れていません。状態遷移図と ST コードには異常系の処理を入れていません。</li><li>異常に由来しない不良は乱数で発生します（金属検出、充填時のこぼれ、箱詰めの欠品）。</li><li>画面の芋やチップスの個数は、実際の枚数より大幅に少なくしています。</li><li>FB、配線、制御盤は説明用の模式図で、実際の PLC とはつながっていません。</li><li>制御盤の中身は、設備の現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱や短絡電流などの検討はしていません。</li><li>クラス図の基底 FB・装置 FB・受渡し信号は、役割から補った仮の構成です。状態遷移図は、この画面のシミュレーションで起きる遷移を示します。</li><li>ST コードも同じデータから作った仮置きのプロトタイプ用コードです。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
 const bagBtn=b=>`<button data-bag="${b.id}">${b.id.slice(3)}　${f1(b.m||b.g)} g</button>`;
 let bagIdx=new Map(),slugIdx=new Map();
 const slugBtns=a=>`<div class="eqs">${a.map(s=>{slugIdx.set(s.id,s);return`<button data-slug="${s.id}">${s.id}</button>`}).join('')}</div>`;
@@ -3024,7 +3018,7 @@ const verdict=(r,t)=>`<span class="judge ${r.ok?'ok':'ng'}">${r.ok?'合格':'不
 function render(){binds=[];plots=[];bagIdx=new Map();slugIdx=new Map();let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、袋、ケースも 3D 画面でクリックできます。</p>
     <section><h3>前処理</h3>${eqBtns(['hop','wash','peel','sort','slice','rinse','blanch','dew'])}</section><section><h3>フライ・味付け</h3>${eqBtns(['fry','deoil','season'])}</section><section><h3>計量・包装・検査</h3>${eqBtns(['weigh','pack','insp'])}</section><section><h3>箱詰め・出荷</h3>${eqBtns(['case','pal'])}</section>
-    <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>この試作の前提と簡略化</h3>${NOTE}</section>`}
+    <section><h3>上位システム</h3><div class="eqs"><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>前提と簡略化</h3>${NOTE}</section>`}
   else if(sel.type==='eq'&&sel.fb)h=stHtml(EQM[sel.id],sel.fb);
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
@@ -3071,7 +3065,6 @@ const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
 const LY=[['mono','モノの流れ',`<div class="sub"><button data-sub="solid">固体</button><button data-sub="liq">液体</button><button data-sub="pow">粉体・窒素</button></div>`+sw(COL.water,'給水')+sw(COL.drain,'排水・再利用')+sw(COL.oil,'油の循環')+sw(COL.makeup,'油の補給')+sw(COL.salt,'塩')+sw(COL.powder,'フレーバー')+sw(COL.n2,'窒素')],['cab','制御盤の中身','制御盤をクリックすると扉が開きます。配線の色は「電気的なもの」と同じで、次の3色を足しています。<br>'+sw(COL.DC,'DC24V・弁')+sw(COL.COM,'通信')+sw(COL.SAFE,'安全回路')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.PE,'光電／近接')+sw(COL.TMP,'温度')+sw(COL.LC,'ロードセル')+sw(COL.LVL,'レベル・流量・圧力')],['soft','ソフトの内容','設備のラベルに状態、詳細に FB の入出力値と遷移履歴を表示'],['info','情報の流れ',sw(COL.pass,'ロット・レシピ（製品と一緒）')+sw(COL.order,'生産指示')+sw(COL.result,'計量・検査の実績')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub[b.dataset.sub]=!sub[b.dataset.sub];applyLayers()});
-document.getElementById('prem').onclick=()=>{select(null);setDrawer(true);document.getElementById('premise').scrollIntoView()};
 const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.setAttribute('aria-pressed',playing);stopB.setAttribute('aria-pressed',!playing);runL.textContent=playing?'運転中':'停止中';runL.classList.toggle('on',playing)},stopB=document.getElementById('stop'),runL=document.getElementById('runL');playB.onclick=()=>{if(!playing)toggle()};stopB.onclick=()=>{if(playing)toggle()};
 [.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'倍';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});

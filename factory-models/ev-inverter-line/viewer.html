@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
 header{grid-area:h;background:var(--ind);color:#fff;display:flex;align-items:center;gap:16px;padding:9px 16px;flex-wrap:wrap}
 h1{font-size:16px;margin:0;font-weight:700}
-.note{background:#FFF3CF;color:#523C00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:4px}
+.note{border:1px solid rgba(255,255,255,.6);border-radius:2px;font-size:12.5px;padding:2px 9px}
 #view{grid-area:v;position:relative;overflow:hidden;min-height:0}
 #view canvas{display:block;position:absolute;inset:0;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -107,14 +107,11 @@ footer{grid-area:b;background:#fff;border-top:1px solid var(--line);display:flex
 #err{position:absolute;inset:0;display:none;place-items:center;font-size:16px;padding:30px;text-align:center}
 @media(max-width:900px){#layers{width:158px;padding:6px;left:6px;top:6px}#layers h2,.lg,#help{display:none!important}.ly{padding:4px 7px}.ly b{font-size:12px}#views{max-width:calc(100% - 178px);right:6px;top:6px}
 #views button{padding:4px 7px;font-size:12px}header,footer{padding:6px 10px;gap:8px}h1{font-size:14px}.note{font-size:12px}.res{display:none}.kpi{gap:10px;flex-wrap:wrap}}
-.smp{font-size:13px}
-#prem{border:1px solid #fff;background:transparent;color:#fff;border-radius:5px;padding:3px 10px;font-size:13px;font-weight:700}
 .lb.ut{font-weight:600;color:var(--sub);background:rgba(255,255,255,.82)}
 .nu{background:#55637A}.tag.sm1{font-size:12px;padding:0 5px}
 .sub{display:flex;gap:4px;margin:2px 0 4px}.sub button{flex:1;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 2px;font-size:12px;color:var(--sub)}
 .sub button[aria-pressed=true]{border-color:var(--ind);background:var(--ind-l);color:var(--ind);font-weight:700}
 .nt{margin:0;padding-left:18px;line-height:1.7;font-size:13px;color:var(--sub)}
-@media(max-width:900px){.smp{display:none}}
 /* 詳細ドロワー：3D の上に重ねる。閉じると 3D が全幅に戻る */
 #drawer{grid-area:v;justify-self:end;position:relative;z-index:5;width:min(480px,100%);min-height:0;height:100%;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(27,38,56,.16);transition:transform .22s ease,visibility 0s;transform:none}
 #drawer.shut{transform:translateX(102%);visibility:hidden;box-shadow:none;transition:transform .22s ease,visibility 0s .22s}
@@ -184,10 +181,30 @@ details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:70
 #anm.side{left:12px;width:236px;justify-content:flex-start}#anm.side #anmP{max-height:100%;padding:9px 10px}#anm.side .anm-f select{flex-basis:100%;width:100%}#anm.side #anmGo,#anm.side #anmR{flex:1 1 100%}#anm.side .anm-r{flex-wrap:wrap}#anm.side .anm-r>button:first-child{flex-basis:100%}#anm.side .anm-r .btn{margin-left:auto;padding:3px 10px;font-size:12px}
 #anm.side #anmA{display:grid;position:absolute;left:250px;bottom:0;width:max-content}
 #panel h4{color:var(--ind)}#panel section .nt+h4{margin-top:14px}
+/* 操作卓：ポテトチップス工場と同じ見た目。footer の中だけに効かせる */
+footer{--ok:#146346;--ng:#A1243D;--wn:#825000;--steel:#D8DBDA;--edge:#8B9294;--key:#F1F2F0;--line:#C3C9CC;--sub:#4C565E;--ink:#1C2328;background:var(--steel);border-top:3px solid var(--ind);padding:7px 14px;gap:14px;color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;font-size:13.5px}
+footer button:focus-visible{outline:3px solid var(--wn);outline-offset:1px}
+.pbs{display:flex;gap:9px;align-items:center;background:#C6CACA;border:1px solid var(--edge);padding:5px 9px}
+.pb{width:74px;height:37px;border-radius:3px;border:1px solid;border-bottom-width:4px;color:#fff;font-size:14px;letter-spacing:.12em;padding:0 0 0 .12em}
+#play{width:74px;background:var(--ok);border-color:#0C4430;border-radius:3px;border-style:solid;border-width:1px 1px 4px;font-weight:400;font-size:14px;padding:0 0 0 .12em}#stop{background:var(--ng);border-color:#6E1428}
+.pb:active,.pb[aria-pressed=true]{border-bottom-width:1px!important;height:34px;margin-top:3px;box-shadow:inset 0 3px 0 rgba(0,0,0,.22)}
+.lamp{display:flex;align-items:center;gap:6px;font-size:12.5px;min-width:68px}.lamp::before{content:"";width:15px;height:15px;border-radius:50%;background:#8A9192;border:2px solid #5E6567;flex:none}
+.lamp.on{color:var(--ok);font-weight:700}.lamp.on::before{background:var(--ok);border-color:#0C4430;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4)}
+#spd{gap:0;font-size:12px;color:var(--sub);align-items:flex-end}#spd>span{align-self:center;margin-right:9px}
+#spd button{position:relative;border:0;border-top:1px solid var(--ink);border-radius:0;background:none;padding:9px 0 2px;width:41px;font-size:12px;color:var(--sub)}
+#spd button::before{content:"";position:absolute;left:50%;top:0;width:1px;height:7px;background:var(--ink)}
+#spd button::after{content:"";position:absolute;left:0;top:0;width:1px;height:4px;background:var(--edge)}
+#spd button[aria-pressed=true]{color:var(--ink);font-weight:700}#spd button[aria-pressed=true]::before{width:13px;height:14px;top:-8px;margin-left:-6px;background:var(--ind);border:1px solid var(--ind-d);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+#spd button:hover{color:var(--ind)}
+#anmB,#anmB.on{border:1px solid var(--wn);border-bottom:3px solid var(--wn);border-left:6px solid var(--wn);border-radius:2px;background:var(--key);color:var(--ink);font-weight:400;padding:7px 11px 6px;font-size:13px}#anmB.on{border-color:var(--ng);background:#fff;color:var(--ng);font-weight:700}
+#anmB:active{border-bottom-width:1px;padding-bottom:5px;transform:translateY(1px)}#anmN:not(:empty){background:var(--ng);color:#fff;border-radius:0}
+#kpi{gap:7px}#kpi div{font-size:11px;color:var(--sub)}#kpi b{background:#FAFAF7;border:1px solid var(--edge);border-top-width:2px;padding:2px 7px 1px;font:700 14.5px/1.3 "BIZ UDGothic",Consolas,monospace;margin-top:2px;color:var(--ink)}
+#res{height:25px;align-content:flex-start;row-gap:9px}#res button{border:1px solid var(--edge);border-left:5px solid var(--ok);border-radius:2px;background:#FAFAF7;font-size:12px;padding:2px 6px}#res button.n{border-left-color:var(--ng)}
+@media(max-width:900px){#spd button{white-space:nowrap;font-size:11px;width:33px}#kpi b{font-size:13px}.lamp,#spd>span{display:none}.pb,#play{width:62px}}
 </style>
 </head>
 <body>
-<header><h1>EVインバーター工場 3Dビューア</h1><span class="note">数値は仮置きプロトタイプ値</span><span class="smp">時間を圧縮・一部の工程を省略／統合・異常系は5種の簡易シナリオ</span><button id="prem">前提と簡略化</button></header>
+<header><h1>EVインバーター工場</h1><span class="note">設計検討用モデル</span></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
 <div id="views"></div>
@@ -195,7 +212,7 @@ details.sg summary{cursor:pointer;font-size:13px;color:var(--ind);font-weight:70
 <button id="openD" aria-controls="drawer" aria-expanded="false">◀ 詳細・設備一覧</button>
 <div id="err">このブラウザでは WebGL を使えないため、3D 表示ができません。</div></main>
 <div id="drawer" class="shut" inert><div class="dh"><span>詳細</span><button class="btn" id="closeD">閉じる ✕</button></div><aside id="panel" aria-label="詳細"></aside></div>
-<footer><button id="play">▶ 再生</button><div class="spd" id="spd">倍率</div><button id="anmB" aria-controls="anmP" aria-expanded="false">⚠ 異常シナリオ<span id="anmN"></span></button>
+<footer><div class="pbs"><button id="play" class="pb" aria-pressed="false">起動</button><button id="stop" class="pb" aria-pressed="true">停止</button><span id="runL" class="lamp" role="status">停止中</span></div><div class="spd" id="spd"><span>運転速度</span></div><button id="anmB" aria-controls="anmP" aria-expanded="false">異常シナリオ<span id="anmN"></span></button>
 <div class="kpi" id="kpi"></div><div class="res" id="res"></div></footer>
 <script>/**
  * @license
@@ -1602,7 +1619,7 @@ const sgn=(v,n=1)=>(v>0?'+':'')+v.toFixed(n).replace('-','−');
 const late={off(f,dt){f.w=(f.w||0)+dt},done:f=>!f.rec.sec.length||f.rec.tDet!=null&&SIM.t-f.rec.tDet>8||f.w>420};
 const SCN={
   SINT:{name:'焼結の加圧不足',where:'加圧焼結',tg:[['low','加圧力の低下'],['miss','加圧力の低下＋探傷器のずれ']],eq:()=>'sinter',part:t=>t==='low'?'加圧サーボプレス':'加圧サーボプレス・超音波探傷器',item:'接合部の欠陥率',unit:'%',lim:P.voidMax+' % 以下',fmt:v=>v.toFixed(1)+' %',hold:1e9,dur:60,
-    ready:()=>['IDLE','OUT','HEAT'].includes(ST.sinter.s),wait:'次の基板を待っています',hitU:'個（台）',ngU:'個（台）',cause:'押す力が足りず、銀の粒の間にすき間が残った。見逃しの場合は、これに超音波探傷器の感度ずれが重なる',act:'プレスの荷重計を校正し、基準の試料で探傷器の感度を合わせる。該当モジュールは断面を調べる',effect:'「加圧力の低下」だけなら超音波探傷で外れます。探傷器もずれていると、特性検査の「温度上昇の過大」で初めて見つかります。',hint:'見逃した場合、特性検査の判定まで、画面の時間で約4分半かかります。倍率を上げると早く確認できます。',
+    ready:()=>['IDLE','OUT','HEAT'].includes(ST.sinter.s),wait:'次の基板を待っています',hitU:'個（台）',ngU:'個（台）',cause:'押す力が足りず、銀の粒の間にすき間が残った。見逃しの場合は、これに超音波探傷器の感度ずれが重なる',act:'プレスの荷重計を校正し、基準の試料で探傷器の感度を合わせる。該当モジュールは断面を調べる',effect:'「加圧力の低下」だけなら超音波探傷で外れます。探傷器もずれていると、特性検査の「温度上昇の過大」で初めて見つかります。',hint:'見逃した場合、特性検査の判定まで、画面の時間で約4分半かかります。運転速度を上げると早く確認できます。',
     on(f){FX.sint=f.tg;f.n=f.n||0},end:f=>f.n>=1,off(f,dt){FX.sint=null;late.off(f,dt)},done:late.done,meas(f){f.out=false}},
   WIRE:{name:'ワイヤ接合の不足',where:'ワイヤ接合',tg:[['tool','接合ツールの摩耗'],['us','超音波の出力低下']],eq:()=>'bond',part:t=>t==='tool'?'ボンドツール':'超音波発振器',item:'オン抵抗',unit:'mΩ',lim:P.ronMax+' mΩ 以下',fmt:v=>v.toFixed(2)+' mΩ',hold:1e9,dur:60,
     ready:()=>['IDLE','OUT','VISION'].includes(ST.bond.s),wait:'次の基板を待っています',hitU:'個',ngU:'個',cause:'ツールの先が摩耗した、または超音波の出力が下がり、ワイヤとチップのつながる面積が足りなかった',act:'ツールを交換して試し打ちし、引張りの強さを確かめる。同じツールで打った仕掛品を調べ直す',effect:'その場では分からず、モジュール電気検査で「オン抵抗の過大」になります。',hint:'接合から電気検査まで、画面の時間で約1分半です。',
@@ -2973,7 +2990,7 @@ const NOTE=`<h4>実工程との対応</h4><ul class="nt"><li>半導体メーカ�
 <h4>省略した工程</h4><ul class="nt"><li>チップ・絶縁基板・コンデンサ・プリント基板の製造、洗浄・プラズマ処理、基板のX線検査・両面実装・スルーホール部品。</li><li>端子の超音波接合、電流センサの組込み、エージングと恒温槽での選別。</li><li>モーター・減速機との一体化、不合格品の修理。</li></ul>
 <h4>統合した工程</h4><ul class="nt"><li>ワイヤ接合2回を1回に、放熱板接合とケース取付を1設備に、水路への取付と基板の固定を1設備にまとめました。</li><li>シール塗布・画像検査・カバー締結を1設備に、絶縁・書込み・校正・負荷運転・放電の確認を1つの試験台にまとめました。</li></ul>
 <h4>資料の裏付けがない仮定</h4><ul class="nt"><li>1台にモジュール1個と基板1枚、チップ24個、ワイヤ144本、並列台数、制御基板の AGV 搬送、不合格品の払出し方、前輪用と後輪用の区別。</li><li>合否の基準値。ただし空隙率 5% と、はんだ量 ±30% は資料の値に合わせました。</li><li>放熱板の真空リフロー、空気の圧力低下で測る漏れ検査、特性検査の中の順番、外観・刻印と出荷移載。</li><li>溶接の深さが足りないとき、その場では警報だけを出して流すこと。</li></ul>
-<h4>数値・時間・形</h4><ul class="nt"><li>数値はすべて仮置きのプロトタイプ値です。寸法、温度、圧力、電圧、時間、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。倍率 1x で、加圧焼結は 7 秒（実際は最大5分）、基板の電気検査は 4 秒（実際は30〜60秒）です。ゲル硬化 44 秒と特性検査 48 秒は画面用の値で、実際の時間は確認できていません。</li><li>基板の部品は214点の設定ですが、60点に減らして描いています。ワイヤは144本すべてを描いています。</li><li>チップやワイヤは、見えるように実物より大きく描いています。カバーを閉じた後のインバーターの中は描いていません。</li></ul>
+<h4>数値・時間・形</h4><ul class="nt"><li>数値はすべて仮置きのプロトタイプ値です。寸法、温度、圧力、電圧、時間、合否基準は実機の値ではありません。</li><li>時間を圧縮しています。運転速度1倍で、加圧焼結は 7 秒（実際は最大5分）、基板の電気検査は 4 秒（実際は30〜60秒）です。ゲル硬化 44 秒と特性検査 48 秒は画面用の値で、実際の時間は確認できていません。</li><li>基板の部品は214点の設定ですが、60点に減らして描いています。ワイヤは144本すべてを描いています。</li><li>チップやワイヤは、見えるように実物より大きく描いています。カバーを閉じた後のインバーターの中は描いていません。</li></ul>
 <h4>異常と制御</h4><ul class="nt"><li>異常系は、焼結の加圧不足・ワイヤ接合の不足・はんだ印刷の量不足・端子溶接の溶け込み不足・シールの途切れの5種を、仮の条件で再現しています。非常停止、発火時の対応、実際の復帰手順は入れていません。</li><li>異常に由来しない不良（冷却水路の漏れ、絶縁抵抗の低下）は乱数で発生します。異常を通った製品には、原因が紛れないよう重ねていません。</li><li>制御盤の中身は、現場機器から I/O 点数や電流を計算して決めた仮の設計です。型式・定格は架空で、放熱、短絡電流、高電圧の安全設計の検討はしていません。</li><li>FB、受渡し信号、ST コードは、設備の役割から作った説明用の仮の構成です。画面の動きは ST を実行した結果ではなく、シミュレーションの現在の状態に合わせて該当部分を光らせています。</li></ul>`;
 let itemIdx=new Map();
 const itemB=(u,t)=>{itemIdx.set(u.id,u);return`<button data-item="${u.id}">${t||u.id}</button>`},lotB=id=>`<button data-go="lot:${id}">${id}</button>`;
@@ -3010,7 +3027,7 @@ function invHtml(u,close){const v=(k,n,un)=>jv(u,k,n,un);return`<div class="ttl"
 function render(){binds=[];plots=[];itemIdx=new Map();let h='';const close='<button class="btn" data-go="none">一覧へ</button>';
   if(!sel){h=`<div class="ttl"><h2>設備一覧</h2></div><p>3D 画面か、ここから設備を選ぶと詳細を表示します。制御盤、モジュール、制御基板、インバーターも 3D 画面でクリックできます。</p>
     <section><h3>パワーモジュール</h3>${eqBtns(LINE1)}</section><section><h3>制御基板</h3>${eqBtns(LINE2)}</section><section><h3>インバーター組立・検査・出荷</h3>${eqBtns(LINE3)}</section>
-    <section><h3>材料・上位システム</h3><div class="eqs"><button data-go="src:src">材料の受入れ（ロットの逆引き）</button><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>この試作の前提と簡略化</h3>${NOTE}</section>`}
+    <section><h3>材料・上位システム</h3><div class="eqs"><button data-go="src:src">材料の受入れ（ロットの逆引き）</button><button data-go="mes:mes">生産指示と実績</button></div></section><section id="premise"><h3>前提と簡略化</h3>${NOTE}</section>`}
   else if(sel.type==='eq'&&sel.fb)h=stHtml(EQM[sel.id],sel.fb);
   else if(sel.type==='eq'){const e=EQM[sel.id];
     h=`<div class="ttl"><h2>${e.name}</h2>${close}</div><p>${e.desc}</p><div class="eqs"><button class="btn" data-fly="1">近くで見る</button><button class="btn" data-go="cab:${e.id}">制御盤を見る</button></div>
@@ -3053,9 +3070,8 @@ const sw=(c,t)=>`<span><i style="background:${hex(c)}"></i>${t}</span>`;
 const LY=[['mono','モノの流れ',`<div class="sub"><button data-sub="solid">固体</button><button data-sub="poly">塗布材</button><button data-sub="ref">ガス・水</button></div>`+sw(COL.gel,'封止ゲル')+sw(COL.coatL,'コーティング液')+sw(COL.seal,'液状ガスケット')+sw(COL.n2,'窒素')+sw(COL.air,'圧縮空気')+sw(COL.cool,'冷却水')+sw(COL.fume,'集じん')],['cab','制御盤の中身','制御盤をクリックすると扉が開きます。配線の色は「電気的なもの」と同じで、次の3色を足しています。<br>'+sw(COL.DC,'DC24V・弁')+sw(COL.COM,'通信')+sw(COL.SAFE,'安全回路')],['elec','電気的なもの',sw(COL.power,'動力 三相200V')+sw(COL.PE,'光電／近接')+sw(COL.TMP,'温度')+sw(COL.LC,'荷重・トルク')+sw(COL.LVL,'圧力・流量・電気の計測')+sw(COL.charge,'負荷運転の電力')],['soft','ソフトの内容','設備のラベルに状態、詳細に FB の入出力値と遷移履歴を表示'],['info','情報の流れ',sw(COL.pass,'番号と実績（製品と一緒）')+sw(COL.order,'生産指示')+sw(COL.result,'加工・検査の実績')]];
 LY.forEach(([k,n,g],i)=>{const b=document.createElement('button');b.className='ly';b.dataset.k=k;b.innerHTML=`<b>${i+1}. ${n}<span></span></b>`;b.onclick=()=>setLayer(k,!layer[k]);const d=document.createElement('div');d.className='lg';d.innerHTML=g;document.getElementById('layers').append(b,d)});
 document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub[b.dataset.sub]=!sub[b.dataset.sub];applyLayers()});
-document.getElementById('prem').onclick=()=>{select(null);setDrawer(true);document.getElementById('premise').scrollIntoView()};
-const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.textContent=playing?'❚❚ 停止':'▶ 再生'};playB.onclick=toggle;
-[.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'x';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
+const playB=document.getElementById('play');const toggle=()=>{playing=!playing;playB.setAttribute('aria-pressed',playing);stopB.setAttribute('aria-pressed',!playing);runL.textContent=playing?'運転中':'停止中';runL.classList.toggle('on',playing)},stopB=document.getElementById('stop'),runL=document.getElementById('runL');playB.onclick=()=>{if(!playing)toggle()};stopB.onclick=()=>{if(playing)toggle()};
+[.5,1,2,4,8].forEach(v=>{const b=document.createElement('button');b.textContent=v+'倍';b.setAttribute('aria-pressed',v===1);b.onclick=()=>{speed=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('spd').append(b)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key>='1'&&e.key<='5'){const k=LY[e.key-1][0];setLayer(k,!layer[k])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='Escape'){select(null);setDrawer(false)}});
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();ray.layers.enable(2);
 function hit(ev){const r=renderer.domElement.getBoundingClientRect();mp.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);ray.setFromCamera(mp,camera);
@@ -3074,7 +3090,7 @@ const kpi=document.getElementById('kpi'),res=document.getElementById('res');let 
 kpi.innerHTML=['工場時刻','合格インバーター','不合格インバーター','不合格モジュール','不合格基板','ラックへ'].map(k=>`<div>${k}<b></b></div>`).join('');const kb=[...kpi.querySelectorAll('b')];
 const sigOf=s=>s.type==='item'?[s.item.stg,s.item.res&&s.item.res.from,!!s.item.brd,!!s.item.mod,!!s.item.inv,Object.keys(s.item.lots||{}).length,(s.item.anom||[]).filter(m=>m.al.id).map(m=>m.sec.ids.length)].join():s.type==='mes'?SIM.orders.length:s.type==='src'?SIM.lots.size:s.type==='lot'?(SIM.lots.get(s.id)||{items:[]}).items.length+SIM.nU+SIM.ok+SIM.ng:0;
 function hud(){[clock(SIM.t),SIM.ok+' 台',SIM.ng+' 台',SIM.scM+' 個',SIM.scB+' 枚',SIM.shipped+' 台'].forEach((v,i)=>{if(kb[i].textContent!==v)kb[i].textContent=v});
-  if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='再生すると、できあがったインバーターがここに並びます。';SIM.finished.slice(0,8).forEach(u=>{const b=document.createElement('button'),m=u.kind!=='inv';b.className=u.res.ok?'':'n';b.textContent=(m?u.id:u.id.slice(3))+(u.res.ok?` 合格 ${u.no}台目`:` 不合格 ${u.no}${u.kind==='mod'?'個':u.kind==='brd'?'枚':'台'}目`);b.title=(m?KNM[u.kind]:u.m.name)+(u.res.ok?'':'　'+u.res.why.join('、'));b.onclick=()=>select({type:'item',item:u});res.append(b)})}
+  if(lastRes!==(SIM.finished[0]||0)){lastRes=SIM.finished[0]||0;res.innerHTML='';if(!lastRes)res.textContent='起動すると、できあがったインバーターがここに並びます。';SIM.finished.slice(0,8).forEach(u=>{const b=document.createElement('button'),m=u.kind!=='inv';b.className=u.res.ok?'':'n';b.textContent=(m?u.id:u.id.slice(3))+(u.res.ok?` 合格 ${u.no}台目`:` 不合格 ${u.no}${u.kind==='mod'?'個':u.kind==='brd'?'枚':'台'}目`);b.title=(m?KNM[u.kind]:u.m.name)+(u.res.ok?'':'　'+u.res.why.join('、'));b.onclick=()=>select({type:'item',item:u});res.append(b)})}
   if(sel){const g=sigOf(sel),f=sel.sig!=null&&sel.sig!==g;sel.sig=g;if(f){const y=panel.scrollTop;render();panel.scrollTop=y}}}
 function resize(){VW=view.clientWidth;VH=view.clientHeight;if(!VW||!VH)return;renderer.setSize(VW,VH);camera.aspect=VW/VH;camera.updateProjectionMatrix();[ox,oy]=cover();applyShift();renderer.render(scene,camera)}
 new ResizeObserver(resize).observe(view);resize();

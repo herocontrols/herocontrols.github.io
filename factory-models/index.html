@@ -2320,7 +2320,7 @@
     <div class="town-bar">
       <div class="wrap">
         <div class="bar-info" id="barInfo" aria-live="polite"></div>
-        <button type="button" class="sim-btn" id="simBtn">模擬運転 一時停止</button>
+        <button type="button" class="sim-btn" id="simBtn">模擬運転 停止</button>
       </div>
     </div>
   </div>
@@ -2554,7 +2554,7 @@
     });
   }
 
-  /* ---------- 模擬運転 開始／一時停止 ---------- */
+  /* ---------- 模擬運転 起動／停止 ---------- */
   var btn = $('#simBtn'), still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var running = !still.matches, seen = true, clock = T0, prev = 0, raf = 0;
   function tick(now) {
@@ -2566,7 +2566,7 @@
   function wake() { prev = 0; if (running && seen && !raf) raf = requestAnimationFrame(tick); }
   function setRun(on) {
     running = on;
-    btn.textContent = on ? '模擬運転 一時停止' : '模擬運転 開始';
+    btn.textContent = on ? '模擬運転 停止' : '模擬運転 起動';
     btn.classList.toggle('is-stopped', !on);
     wake();
   }
