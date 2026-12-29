@@ -63,7 +63,7 @@
   .has-sel .route:not(.is-on) .mv { opacity: .3; }
 
   .town-bar { position: sticky; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid var(--control-border); border-bottom: 1px solid #B7C2D1; }
-  .town-bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; min-height: 92px; padding-block: 10px; }
+  .town-bar .wrap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: 92px; padding-block: 10px; }
   .bar-info { font-size: 14px; line-height: 1.65; }
   .bar-info p, .town-list .pr { word-break: keep-all; overflow-wrap: anywhere; }
   .bar-info p { margin: 0; }
@@ -73,9 +73,6 @@
   .bar-io { color: var(--brand-dark); }
   .bar-io span + span { margin-left: 1.6em; }
   .no { display: inline-block; background: var(--brand); color: #fff; text-align: center; width: 22px; line-height: 22px; font-size: 15px; font-family: var(--font-mono); letter-spacing: 0; }
-  .sim-btn { font: 14px/1.4 var(--font-sans); padding: 9px 14px; min-width: 176px; min-height: 44px; border: 1px solid var(--control-border); border-radius: 3px; background: #fff; color: var(--ink); cursor: pointer; }
-  .sim-btn.is-stopped { background: #146346; border-color: #146346; color: #fff; }
-  .sim-btn:active { transform: translateY(1px); }
 
   .town-list { padding: 30px 0 34px; }
   .town-list section { display: grid; grid-template-columns: 130px minmax(0, 1fr); border-top: 1px solid var(--control-border); }
@@ -114,13 +111,12 @@
     .fac.is-sel .m rect { stroke-width: 9px; }
     .fac.is-sel .lot { stroke-width: 7px; }
     .flow .core { stroke-width: 11px; } .flow .edge { stroke-width: 19px; } .flow .head { stroke: #224B8F; stroke-width: 12px; }
-    .town-bar .wrap { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding-block: 8px; }
+    .town-bar .wrap { min-height: 0; padding-block: 8px; }
     .bar-info { font-size: 13px; line-height: 1.55; }
     .bar-head strong { font-size: 16px; }
     .bar-head span { display: none; }
     .bar-io span { display: block; }
     .bar-io span + span { margin-left: 0; }
-    .sim-btn { justify-self: start; min-height: 40px; padding: 6px 12px; font-size: 13px; }
     .town-list { padding: 20px 0; }
     .town-list section { display: block; padding-bottom: 6px; }
     .town-list h3 { margin: 8px 0 2px; }
@@ -2320,7 +2316,6 @@
     <div class="town-bar">
       <div class="wrap">
         <div class="bar-info" id="barInfo" aria-live="polite"></div>
-        <button type="button" class="sim-btn" id="simBtn">模擬運転 停止</button>
       </div>
     </div>
   </div>
@@ -2554,26 +2549,13 @@
     });
   }
 
-  /* ---------- 模擬運転 起動／停止 ---------- */
-  var btn = $('#simBtn'), still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var running = !still.matches, seen = true, clock = T0, prev = 0, raf = 0;
+  var startTime = performance.now();
   function tick(now) {
-    raf = 0;
-    if (!running || !seen) return;
-    if (prev) clock = (clock + Math.min((now - prev) / 1000, 0.1)) % CYCLE;
-    prev = now; draw(clock); raf = requestAnimationFrame(tick);
+    draw((T0 + Math.max(0, now - startTime) / 1000) % CYCLE);
+    requestAnimationFrame(tick);
   }
-  function wake() { prev = 0; if (running && seen && !raf) raf = requestAnimationFrame(tick); }
-  function setRun(on) {
-    running = on;
-    btn.textContent = on ? '模擬運転 停止' : '模擬運転 起動';
-    btn.classList.toggle('is-stopped', !on);
-    wake();
-  }
-  btn.addEventListener('click', function () { setRun(!running); });
-  if (still.addEventListener) still.addEventListener('change', function () { if (still.matches) setRun(false); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; wake(); }).observe(map);
-  draw(clock); setRun(running);
+  draw(T0);
+  requestAnimationFrame(tick);
 })();
 </script>
 <script src="../main.js" defer></script>
