@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>『オブジェクト指向型PLCシーケンス制御』実践編 読者専用ページ — HEROCONTROLS</title>
+<meta name="description" content="Kindle本『オブジェクト指向型PLCシーケンス制御』実践編の読者専用ページ。サンプルプロジェクトの配布、正誤表、更新履歴、専用モニタ。">
+<link rel="canonical" href="https://herocontrols.jp/books/oop-plc-qnfy/">
+<meta property="og:title" content="『オブジェクト指向型PLCシーケンス制御』実践編 読者専用ページ — HEROCONTROLS">
+<meta property="og:description" content="サンプルプロジェクトの配布、正誤表、更新履歴、専用モニタ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/books/oop-plc-qnfy/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  /* 読者専用ページ（書籍の題字・奥付の意匠。装飾は罫と余白だけで作る） */
+  .title-plate { border-top: 3px solid var(--primary); border-bottom: 1px solid var(--border-strong); padding: 40px 0 30px; margin-top: 8px; }
+  .title-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; margin: 0 0 18px; }
+  .series-title { font-size: 34px; line-height: 1.45; font-weight: 700; letter-spacing: .02em; margin: 0; color: var(--primary); }
+  .volume-strip { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--border); margin-top: 22px; padding-top: 16px; }
+  .volume-name { font-size: 21px; font-weight: 700; letter-spacing: .12em; color: var(--primary); }
+  .volume-name::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--accent); margin-right: 12px; }
+  .volume-meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  .title-lead { margin: 20px 0 0; font-size: 15px; line-height: 1.9; max-width: 42em; }
+  .toc { list-style: none; margin: 34px 0 0; padding: 0; border-top: 1px solid var(--border-strong); }
+  .toc li { border-bottom: 1px solid var(--border); }
+  .toc a { display: flex; align-items: baseline; gap: 18px; padding: 11px 2px; color: var(--ink); }
+  .toc a:hover { text-decoration: none; color: var(--accent); }
+  .toc .no { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .08em; }
+  .toc .name { font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+  .toc .desc { margin-left: auto; font-size: 12.5px; color: var(--muted); text-align: right; }
+
+  .plate { border: 1px solid var(--border-strong); border-radius: 2px; background: var(--bg); }
+  .plate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border-strong); padding: 10px 18px; background: var(--surface); }
+  .plate-head .jp { font-size: 13.5px; font-weight: 700; letter-spacing: .1em; color: var(--primary); }
+  .plate-head .en { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .plate table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .plate th, .plate td { padding: 12px 18px; text-align: left; vertical-align: top; line-height: 1.7; }
+  .plate tr + tr th, .plate tr + tr td { border-top: 1px solid var(--border); }
+  .plate th { width: 11.5em; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  .plate .mono { font-family: var(--font-mono); font-size: 13.5px; }
+  .plate-foot { border-top: 1px solid var(--border); padding: 16px 18px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .dl-btn { display: inline-block; background: var(--accent); color: var(--accent-ink); font-size: 14.5px; font-weight: 700; letter-spacing: .06em; padding: 11px 26px; border-radius: 2px; }
+  .dl-btn:hover { background: var(--accent-hover); text-decoration: none; }
+  .dl-pending { font-size: 13.5px; color: var(--muted); letter-spacing: .04em; }
+
+  .zip-list { list-style: none; margin: 18px 0 0; padding: 0; font-size: 14px; }
+  .zip-list li { display: flex; gap: 16px; padding: 7px 2px; border-bottom: 1px solid var(--border); }
+  .zip-list li:first-child { border-top: 1px solid var(--border); }
+  .zip-list .f { font-family: var(--font-mono); font-size: 13px; min-width: 15em; color: var(--primary); }
+  .zip-list .d { color: var(--muted); font-size: 13.5px; }
+
+  .ledger { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .ledger th, .ledger td { padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.7; border-bottom: 1px solid var(--border); }
+  .ledger thead th { font-size: 12.5px; letter-spacing: .08em; color: var(--muted); border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+  .ledger .date { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+  .empty-note { padding: 14px 2px; color: var(--muted); font-size: 14px; }
+
+  .colophon { border-top: 1px solid var(--border-strong); }
+  .colophon table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .colophon th, .colophon td { padding: 9px 12px 9px 2px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); line-height: 1.7; }
+  .colophon th { width: 9em; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .series-title { font-size: 26px; }
+    .volume-strip { flex-direction: column; gap: 4px; }
+    .toc .desc { display: none; }
+    .plate th, .plate td { display: block; width: auto; padding: 6px 18px; }
+    .plate th { padding-top: 12px; }
+    .plate td { padding-bottom: 12px; }
+    .plate tr + tr td { border-top: none; }
+    .zip-list li { flex-direction: column; gap: 0; }
+    .zip-list .f { min-width: 0; }
+    .ledger th, .ledger td { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">読者専用ページ</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="title-plate">
+        <p class="title-eyebrow">HeroControls Books — For Readers</p>
+        <h1 class="series-title">オブジェクト指向型<br>PLCシーケンス制御</h1>
+        <div class="volume-strip">
+          <span class="volume-name">実践編</span>
+          <span class="volume-meta">IEC 61131-3 / TwinCAT 3</span>
+        </div>
+        <p class="title-lead">本書のサンプルプロジェクトと正誤表のページです。サンプルは本の版ごとに固定して配布し、直すときは新しい版として出します。</p>
+      </div>
+
+      <ul class="toc">
+        <li><a href="#samples"><span class="no">01</span><span class="name">サンプルプロジェクト</span><span class="desc">配布ファイルと版の情報</span></a></li>
+        <li><a href="#errata"><span class="no">02</span><span class="name">正誤表</span><span class="desc">本文の訂正</span></a></li>
+        <li><a href="#history"><span class="no">03</span><span class="name">更新履歴</span><span class="desc">サンプルとこのページの変更</span></a></li>
+        <li><a href="#terms"><span class="no">04</span><span class="name">利用条件</span><span class="desc">サンプルのライセンス</span></a></li>
+        <li><a href="#book"><span class="no">05</span><span class="name">書籍情報</span><span class="desc">奥付</span></a></li>
+        <li><a href="#monitor"><span class="no">06</span><span class="name">専用モニタ</span><span class="desc">読者特典（PIN が必要です）</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mono-section" id="samples">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">01 — Samples</div>
+        <h2>サンプルプロジェクト</h2>
+        <p>本書の題材ライン（PETボトルライン）のプロジェクト一式です。本文の手順は、このサンプルを開いた状態から始まります。</p>
+      </div>
+
+      <div class="plate">
+        <div class="plate-head"><span class="jp">配布ファイル</span><span class="en">Sample Project</span></div>
+        <table>
+          <tr><th>ファイル</th><td>梱包中</td></tr>
+          <!-- ZIP 到着時に差し替え：
+          <tr><th>ファイル</th><td><span class="mono">oop-plc-qnfy-samples-v1.0.0.zip</span></td></tr>
+          -->
+          <tr><th>サンプルの版</th><td>―</td></tr>
+          <tr><th>対応する本の版</th><td>―</td></tr>
+          <tr><th>動作確認環境</th><td>―</td></tr>
+          <tr><th>更新日</th><td>―</td></tr>
+        </table>
+        <div class="plate-foot">
+          <span class="dl-pending">ZIP が届き次第、ここからダウンロードできるようにします。</span>
+          <!-- ZIP 到着時に有効化：
+          <a class="dl-btn" href="oop-plc-qnfy-samples-v1.0.0.zip">ダウンロード</a>
+          <span class="dl-pending">ZIP 形式／<span class="mono">00,000,000</span> バイト</span>
+          -->
+        </div>
+      </div>
+
+      <ul class="zip-list" aria-label="ZIP の中身">
+        <li><span class="f">project/</span><span class="d">サンプルプロジェクト本体</span></li>
+        <li><span class="f">README.txt</span><span class="d">開き方と本文との対応</span></li>
+        <li><span class="f">VERSION.txt</span><span class="d">このサンプルの版</span></li>
+        <li><span class="f">CHANGELOG.txt</span><span class="d">版ごとの変更点</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mono-section" id="errata">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">02 — Errata</div>
+        <h2>正誤表</h2>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>箇所</th><th>誤</th><th>正</th><th>掲載日</th></tr></thead>
+        <tbody>
+          <!-- 正誤が出たら下の行を消して行を追加する -->
+          <tr><td colspan="4"><span class="empty-note">現在、掲載中の正誤はありません。</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mono-section" id="history">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">03 — History</div>
+        <h2>更新履歴</h2>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>日付</th><th>対象</th><th>内容</th></tr></thead>
+        <tbody>
+          <!-- 更新のたびに行を追加する -->
+          <tr><td colspan="3"><span class="empty-note">まだ履歴はありません。</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mono-section" id="terms">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">04 — Terms</div>
+        <h2>利用条件</h2>
+      </div>
+      <!-- ライセンス文面が決まったら、この節に要約または全文を載せる -->
+      <p>サンプルプロジェクトの利用条件は、ZIP に同梱するライセンス文によります。利用前に ZIP 内の文書をご確認ください。</p>
+    </div>
+  </section>
+
+  <section class="mono-section" id="monitor">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">06 — Monitor</div>
+        <h2>専用モニタ</h2>
+        <p>読者特典です。本書の題材ライン（PETボトルライン）の状態遷移図とステーションごとのモニタ、ライン全体の動きを、動いている状態で見られます。開くときに PIN が必要です（PIN は本書に記載しています）。</p>
+      </div>
+      <div class="plate">
+        <div class="plate-head"><span class="jp">専用モニタ</span><span class="en">Reader Monitor</span></div>
+        <table>
+          <tr><th>見られるもの</th><td>状態遷移図（現在の状態をライブ表示）／ステーション別モニタ／総合ラインモニタ</td></tr>
+          <tr><th>対象</th><td>実践編の内容分のみ</td></tr>
+        </table>
+        <div class="plate-foot">
+          <a class="dl-btn" href="monitor.html">モニタを開く</a>
+          <span class="dl-pending">開くときに PIN の入力が必要です。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="book">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">05 — Book</div>
+        <h2>書籍情報</h2>
+      </div>
+      <div class="colophon">
+        <table>
+          <tr><th>書名</th><td>オブジェクト指向型PLCシーケンス制御　実践編</td></tr>
+          <tr><th>著者</th><td>herocontrols.jp</td></tr>
+          <tr><th>形式</th><td>Kindle版</td></tr>
+          <!-- 発売時に Amazon のリンク（ASIN）と発行日をここへ追加する -->
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>このページは『オブジェクト指向型PLCシーケンス制御』実践編の読者向けです。サイト内の案内には載せていません。<br>HEROCONTROLS — herocontrols.jp</p>
+  </div>
+</footer>
+
+</body>
+</html>
