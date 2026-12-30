@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLC / OOP 読者モニタ｜基礎編</title>
+<title>『オブジェクト指向型PLCシーケンス制御』基礎編</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#16304a;font:15px/1.55 "Yu Gothic UI",sans-serif}
 header{background:#102c44;color:white;padding:15px 4%;font-weight:bold;letter-spacing:.08em}header b{color:#77e3d1;margin-left:16px}
@@ -16,16 +16,12 @@ article,aside{min-width:0}h1,h2,h3,p{margin:0 0 10px}h1,h2{font-size:21px}h3{fon
 #status,#current{color:#006960;font-weight:bold}#status{margin-left:auto}
 progress{width:100%;accent-color:#008a79}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #e1e9ee;padding:4px;font:14px/1.45 Consolas,monospace}td+td{text-align:right;color:#006960;font-weight:bold}
 svg{width:100%;max-height:345px}rect{fill:#eef4fa;stroke:#91a8bf}.st text{text-anchor:middle;font:bold 13px sans-serif;fill:#18374d}.st.on rect{fill:#10569a}.st.on text{fill:white}.tr text{font:13px sans-serif;fill:#314d63}
-polyline,.ini{fill:none;stroke:#869bad;stroke-width:1.6;marker-end:url(#mTr)}.a0{fill:#869bad}.on polyline{stroke:#cf5800;stroke-width:3;marker-end:url(#mTrOn)}.a1,.tr.on text{fill:#bc5000}#log{white-space:pre-line;font-size:13px}small,p{color:#435f74}
-header,#choices,.summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header{padding:12px 2%}header a{margin-left:auto;color:white;font-size:14px}
+polyline,.ini{fill:none;stroke:#869bad;stroke-width:1.6;marker-end:url(#mTr)}.a0{fill:#869bad}.on polyline{stroke:#cf5800;stroke-width:3;marker-end:url(#mTrOn)}.a1,.tr.on text{fill:#bc5000}small,p{color:#435f74}
+header,#choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:12px 2%}
 a{color:#17577e;text-underline-offset:4px}
 form label{font-size:14px}form .bar{margin:14px 0}#pin{flex:1;min-width:0;width:150px}
-.section,.summary{color:#006960;font-weight:bold}
-.summary{margin-top:12px;background:#eaf6f4;padding:10px;border-radius:6px}
-.summary a{margin-left:auto;font-size:14px}
 #links{margin:14px 0;font-size:13px;gap:6px 14px}
-#values section{scroll-margin:14px;margin-bottom:18px}
 #current{font-size:18px}
 #diagram{overflow:auto}#diagram svg{display:block;max-width:410px;max-height:none}
 #panel{overflow-wrap:anywhere}td{overflow-wrap:anywhere}
@@ -62,16 +58,53 @@ button:disabled{opacity:.55;cursor:default}
 #choices .halted:not([aria-pressed=true]){background:#e5ecf2}
 #choices button[aria-pressed=true] small{color:white}
 #choices .selectedStation[aria-pressed=false]{border-color:#006960;background:#daf4ef}
-#events{white-space:pre-line;font-size:13px}
 @media(max-width:530px){#lineBar{padding:8px}#lineBar button,#lineBar select{font-size:13px;padding:5px}#choices small{font-size:11px}}
 .serial{position:absolute;z-index:3;pointer-events:none;background:#102c44;color:white;border:1px solid white;border-radius:5px;font:bold 13px/20px Consolas,sans-serif;padding:0 5px;white-space:nowrap}
 .serial.chosen{background:#004b62;border:2px solid cyan}.serial.booking{background:#fff2cc;color:#683c00;border:1px dashed #824500}.serial.lost{background:#ad2510}
 #readout{background:#102c44;color:#e3fffb;font-weight:bold;padding:8px 12px;border-radius:6px;font-variant-numeric:tabular-nums}
-#reason{margin:6px 0;color:#004f4a}#measure:not([hidden]){display:block;color:#824500;margin-bottom:5px}
 @media(max-width:650px){.dense .serial{font-size:11px;padding:0 3px}}
-</style>
-<header>PLC / OOP　読者モニタ <b>基礎編</b>
-<a href="../oop-plc-qnfy/monitor.html">実践編へ →</a></header>
+
+html{scrollbar-gutter:stable}
+header b{white-space:nowrap;margin:0}
+#choices button{min-width:0}
+#choices small{height:3.2em;overflow:auto;scrollbar-width:thin}
+#status,#lineStatus,#lineEvent{display:block;flex:0 0 100%;overflow:auto;line-height:1.6;height:1.6em;font-variant-numeric:tabular-nums}
+#lineBar > .bar:first-child{display:grid;grid-template-columns:auto auto minmax(0,1fr)}
+#linePlay,#play{min-width:6em}
+@media(max-width:950px){
+ #lineBar > .bar:first-child{grid-template-columns:auto auto 1fr}
+ #lineStatus{grid-column:1/-1;height:3.2em}
+}
+@media(max-width:650px){
+ #status,#lineEvent{height:3.2em}
+ #lineStatus{font-size:13px}
+}
+@media(max-width:420px){#lineStatus,#lineEvent{height:4.8em}}
+#links a{font-weight:bold}
+#diagram:empty{display:none}
+#diagram svg{margin:0 auto 16px}
+#values{margin:0 0 16px}
+.fb{border:1.5px solid #32526a;background:white;position:relative}
+.fb h3{background:#173d56;color:white;margin:0;text-align:center;padding:7px;font: bold 16px/1.5 Consolas,monospace}
+.fb h4{background:#eef4fa;color:#254e68;border-top:1px solid #7592a8;margin:0;padding:4px 10px;font-size:13px}
+.fb .out{background:#e4f5f1;color:#005d55}
+.fb td{padding:4px 10px}
+.fb td+td{font-variant-numeric:tabular-nums;width:38%}
+.fb tr:last-child td{border:0}
+.fb [data-b][data-on=true]{color:white;background:#006960;border-radius:4px;padding:1px 5px}
+.fb [data-b][data-on=false]{color:#617386}
+.related{position:relative;padding:18px 0 0 24px}
+.related:before{content:'';position:absolute;left:10px;top:0;bottom:0;border-left:1.5px solid #32526a}
+.related:last-child:before{height:37px}
+.related .fb:before{content:'';position:absolute;top:17px;left:-15px;width:15px;border-top:1.5px solid #32526a}
+.related h3{font-size:14px;background:#e6eef4;color:#16304a}
+#trend svg{display:block;margin:0 auto 12px;max-width:410px;font:12px Consolas,monospace;fill:#38526a}
+ #note{font-size:14px;color:#38526a} #links{margin:12px 0}
+ .fb table{table-layout:fixed} .fb td:first-child{width:62%}
+ #choices small{scrollbar-width:none} #readout:empty{display:none}
+ @media(max-width:430px){header{font-size:13px;gap:4px;justify-content:center}}
+ </style>
+<header><span>『オブジェクト指向型PLCシーケンス制御』</span><b>基礎編</b></header>
 <form><h1>基礎編　読者用 PIN</h1>
 <label for="pin">本書に記載の数字6桁を入力してください。</label>
 <div class="bar"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"><button>開く</button></div>
@@ -82,18 +115,17 @@ button:disabled{opacity:.55;cursor:default}
 <div class="grid">
 <article>
 <h2 id="heading"></h2>
-<p>3Dとソフトは同期します。軸の中間位置と搬送距離は模式表示です。</p>
+
 <div id="view"><span id="msg">3Dを準備中…</span></div>
-<div id="readout"></div><div id="reason"></div><small id="measure">ST40の充填量とST70の模擬重量は別の測定例です。#4 は 500 mL → 510 g（重量不足）。</small><small id="guide">弁・ポンプは緑でON、加熱部は橙でON　／　水色の輪は選択中、破線は予約　／　ラベルで設備を選択　／　ドラッグで回転・ホイールで拡大</small>
-<div class="summary"><span id="live"></span><a href="#panel">ソフト表示 ↓</a></div>
+<div id="readout"></div>
 </article>
 <aside id="panel" tabindex="-1">
-<strong class="section">FB モニタ ・ 独立した模擬例</strong>
-<h2 id="title"></h2><p id="intro"></p>
+
+<h2 id="title"></h2>
 <div class="bar"><button id="play">再生</button><button id="step">1コマ</button><button id="reset">初期化</button><span id="options"></span></div>
-<div id="current"></div><progress id="meter"></progress><div id="note"></div>
+<div id="current"></div><progress id="meter"></progress>
 <nav id="links" aria-label="表示項目"></nav>
-<div id="diagram"></div><div id="values"></div>
+<div id="diagram"></div><div id="trend"></div><section id="values" aria-label="クラス図"></section>
 <a href="#all">↑ 設備選択へ</a>
 </aside></div></main>
 <script>/**
@@ -1213,7 +1245,7 @@ const $=id=>document.getElementById(id)
 const panel=$('panel'),binds=[]
 const B=f=>{binds.push(f);return`<span data-b="${binds.length-1}"></span>`};
 const kv=a=>`<table class="kv">${a.map(r=>`<tr><td>${r[0]}</td><td>${typeof r[1]==='function'?B(r[1]):r[1]}</td></tr>`).join('')}</table>`;
-function refresh(){panel.querySelectorAll('[data-b]').forEach(s=>{const t=String(binds[s.dataset.b]());if(s.textContent!==t)s.textContent=t});
+function refresh(){panel.querySelectorAll('[data-b]').forEach(s=>{const t=String(binds[s.dataset.b]());if(s.textContent!==t){s.textContent=t;if(t==="TRUE"||t==="FALSE")s.dataset.on=t.toLowerCase()}});
 }
 
 function createFill(){
@@ -1237,7 +1269,7 @@ function update(data){}
 function sampleFB(title,intro,sample,max,meterLabel){
  let frame
  return {title,intro,max,meterLabel,controls:'',diagram:()=>'',update(){},
-  reset(){frame=0},tick(){frame++},read:()=>sample(frame)}
+  reset(){frame=0},tick(){frame++},sampleFrame:()=>frame,read:()=>sample(frame)}
 }
 function motion(t,reject){
  const phase=t%30,ng=t%60>=30
@@ -1371,8 +1403,8 @@ const along=(i,p)=>{
  return [x+p*(u-x),z+p*(v-z)]
 }
 function projector(){
- let lastWork=false,source,levels=new Map()
- return function snapshot(){
+ let source,levels=new Map()
+ return function snapshot(u=0){
   const multi=model.linked, basic=!$('lineMode')
   if(multi&&source!==line){source=line;levels.clear()}
   const rows=[],works=[],reservations=[]
@@ -1380,20 +1412,19 @@ function projector(){
   function read(i,t,d){
    const {s,groups,status,note}=d
    const io=basic?{...groups.入力,...groups.出力とプロパティ}:Object.values(groups)[0]
-   const age=basic?0:(t?.model||model).position().age
+   const age=basic?(model.sampleFrame?.()??sampleIndex)+u:(t?.model||model).position().age+(t&&!t.run?0:u)
    const axes={}
    function phase(k,h,w,forward){
     if(h===undefined)return
-    axes[k]=h?0:w?1:forward?.38:.62
+    axes[k]=k==="Stop"&&d.from==="Reject"&&s==="WaitPart"&&!h&&!w ? .0001 : axisPosition(k,h,w,forward,s,age,basic)
    }
    for(const k of ['Push','Clamp','Slide','Stop','Lift','Travel','Reject','Out'])
     phase(k,io['bLs'+k+'Home'],io['bLs'+k+'Work'],io['bSol'+k]??io.bSlideFwd)
    if(basic){
     const k=({feed:'Push',clamp:'Clamp',rod:'Slide',lift:'Lift',travel:'Travel',reject:'Reject',exit:'Out'})[active.id]
     if(k)phase(k,io.bLsHome,io.bLsWork,io.bSol??io.bFwd)
-    if(active.id==='sort')phase('Reject',io['iPusher.AtHome'],io['iPusher.AtWork'],io.bBottle&&!lastWork)
+    if(active.id==='sort')phase('Reject',io['iPusher.AtHome'],io['iPusher.AtWork'],age%30<8)
    }
-   lastWork=basic&&active.id==='sort'&&(io['iPusher.AtWork']||lastWork&&!io['iPusher.AtHome'])
    const row={i,s,status,note,groups,axes,io,part:t?.part||0,res:t?.res||0,arrival:!!t?.arrival,
     amount:d.amount,flow:!!(io.bFillValve||io.bRinseValve||basic&&active.id==='fill'&&io.bValve),
     holding:!!groups.真空パッド?.Holding,weight:io.rWeight??io['fbFill.rWeight'],
@@ -1401,33 +1432,52 @@ function projector(){
    if(io.nRawLevel!=null)row.tank={level:+(io.Level??(io.nRawLevel*100/32767).toFixed(2)),pump:io.bTankPump??io.bPump,valve:io.bTankValve??io.bValve}
    rows[i]=row
    if(row.res&&!row.arrival)reservations.push({i,id:row.res,at:sites[i]})
-   if(multi&&i===3&&row.part)levels.set(row.part,d.amount)
+   if(!u&&multi&&i===3&&row.part)levels.set(row.part,d.amount)
    const exists=multi?row.part||row.arrival:basic?io.bBottle:i===0?s==='Push':io.bPart
-   if(!exists)return
+   if(!exists){
+    if(!basic||io.bBottle!==undefined||row.tank)return
+    // Standalone fixtures have no presence sensor. Show the work acted on by this FB.
+    const k=active.id, phase=age%30, at=sites[i].slice()
+    if(k==='bank')at[0]=-39
+    if(k==='feed'||k==='exit'||k==='reject'){
+     const good=k==='reject'&&status.startsWith('良品')
+     if(phase>=(good?24:15))return
+     const travel=phase>=7?1:(axes.Push??axes.Out??axes.Reject)
+     if(good)at[0]-=5*stroke(phase,24)
+     else if(k==='feed')at[0]+=3*travel
+     else at[1]+=(k==='exit'?4.7:4)*travel
+    }
+    works.push({id:null,i,at,place:'',pre:i<=1,lid:i>=5,growth:k==='rod'?(phase>=7?1:axes.Slide):0})
+    return
+   }
    const id=multi?row.part||row.res:null
    let p=0,side=0,place=row.arrival?'入口':'作業位置'
    if(s==='Release'&&!t?.abort||i===0&&s==='Push'){
-    p=Math.min(.8,age/5)
+    p=Math.min(1,age/5)
+    if(multi&&i===3&&s==='Release'){
+     if(age<1&&t.next.fault)p=0
+     if(line.fault&&age>=2)p=Math.min(.8,p)
+    }
     if(p)place='搬送中'
    }
    if(i===6){
     if(s==='Reject'||s==='Judge'&&age>=4&&groups.選別ユニット.NgName==='FILL')side=1
-    else if(basic&&axes.Reject===.62)side=1
+    else if(basic&&!io.Passed&&age%30>=7)side=1
     else if(io.bSolReject||basic&&!io.Passed)side=axes.Reject||0
     if(side)place='不良側'
    }
-   if(i===7&&s==='Push'){p=age/5;place='良品側'}
+   if(i===7&&s==='Push'){p=stroke(age,4);place='良品側'}
    if(i===7&&s==='Push'&&!io.bPart)place='センサ通過・計上待ち'
    if(i===7&&s==='Back'){p=1;place='通過済・計上待ち'}
    const at=along(i,p);at[1]+=side*4
    works.push({id,i,at,place,amount:multi?levels.get(id):i===3?d.amount:undefined,
-    pre:i===0||i===1&&!['Machining','SlideBack','Unclamp','Release'].includes(s),
+    pre:i===0||i===1&&!['SlideBack','Unclamp','Release'].includes(s),growth:s==='Machining'?stroke(age,5):0,
     lid:i>4||i===4&&['LetGo','PlaceUp','MoveBack','Release'].includes(s)})
   }
   if(multi){
    line.stations.forEach((t,i)=>read(i,t,t.model.read()))
    if(line.stranded)works.push({id:line.stranded,i:3,at:along(3,.8),place:'搬送路残留',lid:false,pre:false,amount:levels.get(line.stranded)})
-   for(const id of levels.keys())if(!works.some(w=>w.id===id))levels.delete(id)
+   if(!u)for(const id of levels.keys())if(!works.some(w=>w.id===id))levels.delete(id)
   }else read(index,null,model.read())
   return {rows,works,reservations,index,selected:rows[index],multi:!!multi,basic}
  }
@@ -1436,6 +1486,7 @@ const snapshot=projector()
 let frame3d,applyScene
 function syncScene(){
  frame3d=snapshot()
+ samplePlots(frame3d.selected)
  applyScene?.(frame3d)
 }
 function describe(f){
@@ -1452,41 +1503,178 @@ function describe(f){
  if(x.rTemp!=null)a.push(x.rTemp+' ℃',x.bHotAir?'熱風 ON':'')
  for(const [id,v] of Object.entries(r.axes)){
   const title={Push:'供給',Out:'排出',Stop:'ストッパ',Clamp:'型',Slide:'ロッド',Lift:'上下',Travel:'横行',Reject:'選別軸'}[id]
-  a.push(title+' '+(v===0?'原点':v===1?'動作端':v<.5?'前進中':'後退中'))
+  a.push(title+' '+(v===0?'原点':v===1?'動作端':(x['bSol'+id]??x.bSlideFwd??x.bSol??x.bFwd??(sampleIndex%30<8))?'前進中':'後退中'))
  }
  return a.filter(Boolean).join('　')||r.status
+}
+
+// Fraction of one 200 ms model frame. Only whole ticks enter paint and plots.
+let residual=0, stamp=null, renderFraction
+function cycleFrame(now){
+ requestAnimationFrame(cycleFrame)
+ if(!running){stamp=null;return}
+ const dt=stamp===null?0:Math.max(0,Math.min(100,now-stamp))
+ stamp=now
+ residual+=dt*(model.linked?Number($('speed').value):1)/200
+ const n=Math.floor(residual)
+ residual-=n
+ if(n)advance(n)
+ if(running&&renderFraction)renderFraction(residual)
+}
+function resetClock(){residual=0;stamp=null}
+// A stroke spans the whole interval between limit switches, not each scan.
+function stroke(age,span){
+ const x=Math.min(1,Math.max(0,age/span))
+ return x*x*(3-2*x)
+}
+function axisPosition(key,home,work,forward,s,age,basic){
+ if(home)return 0
+ if(work)return 1
+ let elapsed=age,span=4
+ if(basic){
+  elapsed=age%30-(forward?0:8)
+  span=7
+ }else if(key==='Stop'){
+  if(s==='WaitPart')span=2
+  else if(model.linked){elapsed--;span=3}
+ }else if(key==='Reject'){
+  elapsed-=forward?1:5;span=3
+ }
+ const progress=Math.max(.0001,Math.min(.9999,stroke(elapsed,span)))
+ return forward?progress:1-progress
+}
+// Sample once per execution frame, including intermediate line ticks.
+let plots=[],sampleIndex=0
+function setupPlots(){
+ plots=[]
+ const add=(unit,min,max,keys)=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 354 94')
+  svg.setAttribute('aria-label',keys.join(' / ')+' ('+unit+')')
+  const colors=['#00776e','#b34900','#3159ad','#8f4187']
+  svg.innerHTML='<path d="M40 10H324M40 40H324" stroke="#d9e4ec"/><path d="M40 10V70H324" fill="none" stroke="#8199aa"/>'+
+   '<g text-anchor="end"><text x="35" y="15">'+max+'</text><text x="35" y="45">'+unit+'</text><text x="35" y="74">'+min+'</text></g>'+
+   '<g text-anchor="middle"><text x="40" y="88">−20</text><text x="182" y="88">−10</text><text x="324" y="88">0 s</text></g>'+
+   keys.map((k,i)=>'<g stroke="'+colors[i]+'"><path fill="none" stroke-width="1.8"/><circle r="2.7" fill="'+colors[i]+'"/></g>').join('')
+  $('trend').append(svg)
+  const tracks=Array.from(svg.querySelectorAll('g[stroke]'))
+  keys.forEach((key,i)=>{
+   const node=tracks[i]
+   node.dataset.key=key
+   for(const td of $('values').querySelectorAll('td:first-child'))if(td.textContent===key)td.style.borderLeft='4px solid '+colors[i]
+   plots.push({key,min,max,node,points:[]})
+  })
+ }
+ $('trend').replaceChildren()
+ switch(active.id){
+  case 'bank':case 'process':add('℃',90,102,[1,2,3,4].map(i=>'aTemp['+i+']'));break
+  case 'hot':case 'shrink':add('℃',90,102,['rTemp']);break
+  case 'rinse':case 'drink':add('%',0,100,['Level']);break
+  case 'fill':add('mL',0,500,['Amount']);if($('lineMode'))add('%',0,100,['Level']);break
+  case 'sort':add('g',500,540,[$('lineMode')?'rWeight':'fbFill.rWeight']);break
+ }
+ clearPlots()
+}
+function clearPlots(){
+ sampleIndex=0
+ for(const p of plots)p.points=[]
+}
+function samplePlots(r){
+ const index=model.linked?line.frame:sampleIndex
+ for(const p of plots){
+  const value=+(p.key==='Level'?r.tank.level:p.key==='Amount'?r.amount:r.heat[p.key]??r.io[p.key])
+  const a=p.points
+  if(a.at(-1)?.index===index)a.pop()
+  a.push({index,value})
+  if(a.length>101)a.shift()
+ }
+}
+function drawPlots(){
+ for(const {points,node,min,max} of plots){
+  const last=points.at(-1)
+  const y=v=>70-60*(v-min)/(max-min)
+  node.firstElementChild.setAttribute('d',points.map(({index,value},i)=>(i?'L':'M')+(324+(index-last.index)*2.84).toFixed(2)+' '+y(value).toFixed(4)).join(''))
+  node.lastElementChild.setAttribute('cx',324)
+  node.lastElementChild.setAttribute('cy',y(last.value))
+ }
+}
+function basicDiagram(){
+ const id=active.id
+ const states=id==='drink'||id==='rinse'?['待機','送液中','補給中','補給・送液中']:
+  id==='bank'?['昇温中','使用可']:id==='hot'?['加熱','停止']:
+  id==='fill'||id==='sort'?['Running','Finished']:['Home','MovingToWork','Work','MovingToHome']
+ const tank=states[0]==='待機'
+ const boxes=[[85,31],[269,31],[269,109],[85,109]]
+ const edges=states.length===2?['M159 25H193','M195 37H161']:
+  tank?['M159 25H193','M195 37H161','M80 49V89','M92 91V51','M264 49V89','M276 91V51','M159 103H193','M195 115H161']:
+  ['M159 31H193','M269 49V89','M195 109H161','M85 91V51']
+ return '<svg viewBox="0 0 354 '+(states.length===2?62:140)+'" aria-label="状態遷移図"><defs><marker id="fbArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#59788c"/></marker></defs>'+
+ edges.map(d=>'<path d="'+d+'" stroke="#59788c" stroke-width="1.6" marker-end="url(#fbArrow)"/>').join('')+
+ states.map((name,i)=>{
+  const [x,y]=boxes[i]
+  return '<g class="st" data-st="'+name+'" transform="translate('+x+' '+y+')"><rect x="-74" y="-18" width="148" height="36" rx="7"/><text y="5">'+name+'</text></g>'
+ }).join('')+'</svg>'
+}
+function markBasic(){
+ const g=data.groups,o=g.出力とプロパティ
+ const state=g.内部._eState??(active.id==='hot'?(o.bHeater?'加熱':'停止'):data.status.split(' ・ ')[0])
+ $('diagram').querySelectorAll('.st').forEach(n=>n.classList.toggle('on',n.dataset.st===state))
 }
 
 function paint(){
  data=model.read()
  $('current').textContent=data.status
  $('status').textContent=active.label+'　'+data.status
- $('live').textContent='ソフト ｜ '+(catalog.length>1?active.label:active.code)+'　'+data.status 
- if(data.summary){
-  const extra=document.createElement('span')
-  extra.style.whiteSpace='nowrap'
-  extra.textContent=data.summary
-  $('live').append('　',extra)
- }
  if(model.max)$('meter').value=data.amount
- $('note').textContent=data.note
+
  refresh()
  model.update(data)
+ markBasic()
  if(model.linked)displayLine()
  syncScene()
+ drawPlots()
  const f=frame3d
  $('readout').textContent=describe(f)
- $('reason').textContent=(f.multi&&line.stranded?'#'+line.stranded+' は ST40 → 50 搬送路に残留　':'')+data.note
- $('measure').hidden=!(f.multi&&[3,6].includes(f.index))
+}
+
+function buildClasses(groups){
+ const boxes=new Map()
+ const add=(name,section,g,k)=>{
+  if(!boxes.has(name))boxes.set(name,new Map())
+  const parts=boxes.get(name)
+  if(!parts.has(section))parts.set(section,[])
+  parts.get(section).push([k,()=>{
+   const v=data.groups[g][k]
+   return typeof v==='boolean'?String(v).toUpperCase():v
+  }])
+ }
+ const main=model.title
+ const related={'加熱ゾーン':'FB_HeaterBank','充填ユニット':'FB_FillerVolume','真空パッド':'FB_VacuumPad','選別ユニット':'FB_Sorter','総合ライン':'FB_Line'}
+ for(const [g,rows] of Object.entries(groups))for(const k of Object.keys(rows)){
+  if(g.endsWith('入出力')||g==='充填ユニット'&&k==='nPulse'||g==='加熱ゾーン'&&k.startsWith('a')){
+   const section=k.startsWith('_')?'内部':/^(bSol|bSlide|bFillValve|bRinseValve|bTank|bVacValve|bHeater|bHotAir|aHeater)/.test(k)?'出力':
+    k.includes(' ')||k==='bPart'?'状態':'入力'
+   add(main,section,g,k)
+  }else if(g.startsWith('受渡し'))add('«interface» I_PartReceiver',g,g,k)
+  else if(g.endsWith('との比較'))add('FB_Tank ・ '+k.split('.')[0],g,g,k)
+  else add(related[g]||main,g,g,k)
+ }
+ const order=['入力','出力','出力とプロパティ','状態','内部']
+ $('values').innerHTML=[...boxes].map(([name,parts],i)=>{
+  const sections=[...parts].sort(([a],[b])=>order.indexOf(a)-order.indexOf(b))
+  const box='<div class="fb"><h3>'+name+'</h3>'+sections.map(([label,rows])=>
+   '<h4 class="'+(label.startsWith('出力')?'out':'')+'">'+label+'</h4>'+kv(rows)).join('')+'</div>'
+  return i?'<div class="related">'+box+'</div>':box
+ }).join('')
 }
 function mount(item){
  if(!model?.linked)run(false)
+ if(!model?.linked)resetClock()
  active=item
  const previous=model
  model=item.create()
  const keep=model.shared&&model.shared===previous?.shared
  $('title').textContent=(catalog.length>1?item.label:item.code)+'　'+model.title
- $('intro').textContent=model.intro
  $('options').innerHTML=model.controls
  $('meter').hidden=!model.max
  if(model.max){
@@ -1496,22 +1684,11 @@ function mount(item){
  if(!keep&&!model.linked)model.reset()
  binds.length=0
  const groups=model.read().groups
- $('diagram').innerHTML=model.diagram()
+ $('diagram').innerHTML=basicDiagram()
  $('links').innerHTML=$('diagram').childElementCount?'<a href="#diagram">状態遷移</a>':''
- $('values').replaceChildren()
- Object.entries(groups).forEach(([g,rows],i)=>{
-  const section=document.createElement('section')
-  section.id='group-'+i
-  section.innerHTML='<h3>'+g+'</h3>'+kv(Object.keys(rows).map(k=>[k,()=>{
-   const v=data.groups[g][k]
-   return typeof v==='boolean'?String(v).toUpperCase():v
-  }]))
-  $('values').append(section)
-  const link=document.createElement('a')
-  link.href='#'+section.id
-  link.textContent=g
-  $('links').append(link)
- })
+ $('links').insertAdjacentHTML('beforeend','<a href="#values">クラス図</a>')
+ buildClasses(groups)
+ setupPlots()
  paint()
 }
 // Overview changes only the camera. Re-selecting the same item keeps its clock.
@@ -1524,8 +1701,12 @@ function select(item){
  $('heading').textContent=detail?active.heading:'PET ライン全景'
  focus3d?.()
 }
-function run(b){running=b;if(model?.linked)$('linePlay').textContent=b?'一時停止':'再生';$('play').textContent=b?'一時停止':'再生'}
-function advance(){model.tick();paint()}
+function run(b){if(running!==b)stamp=null;running=b;if(model?.linked)$('linePlay').textContent=b?'一時停止':'再生';$('play').textContent=b?'一時停止':'再生'}
+function advance(n){
+ if(model.linked)model.tick(n)
+ else for(let i=0;i<(n||1);i++){model.tick();sampleIndex++}
+ paint()
+}
 function openPanel(){
  document.querySelector('form').remove()
  document.querySelector('main').hidden=false
@@ -1539,9 +1720,9 @@ function openPanel(){
  $('options').onchange=()=>{model.change?.();paint()}
  $('all').onclick=()=>select(null)
  $('play').onclick=()=>{run(!running);if(model.linked)displayLine()}
- $('step').onclick=()=>{run(false);advance()}
- $('reset').onclick=()=>{run(false);model.reset();paint()}
- setInterval(()=>{if(running)advance()},200)
+ $('step').onclick=()=>{run(false);resetClock();advance()}
+ $('reset').onclick=()=>{run(false);resetClock();model.reset();clearPlots();paint()}
+ requestAnimationFrame(cycleFrame)
  if($('lineMode'))setupLine()
  mount(catalog.find(entry=>entry.id==='fill'))
  select(null)
@@ -1549,9 +1730,8 @@ function openPanel(){
 }
 
 function fallback(){
- focus3d=applyScene=null
+ renderFraction=focus3d=applyScene=null
  $('view').innerHTML='<span id="msg">3Dを表示できません。<br>上の設備選択とソフト表示は操作できます。</span>'
- $('guide').hidden=true
 }
 function init3d(){
 const PI=Math.PI,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -1867,8 +2047,9 @@ function setRig(r,v,i){
   r.head.position.x=x;r.cup.position.y=h
   r.shaft.position.y=(6+h)/2;r.shaft.scale.y=6-h
   r.vac.material=io.bVacValve?lit:M.frame;r.cup.material=io.bVacOk?gold:M.dark
-  r.cap.visible=!!(io.bCapReady||v?.holding||['PickDown','Grip'].includes(v?.s))
-  r.cap.position.set(v?.holding?x:3.2,v?.holding?h-.32:4.41,0)
+  const attached=v?.holding||!!v&&frame3d.basic
+  r.cap.visible=!!(attached||io.bCapReady||v?.holding||['PickDown','Grip'].includes(v?.s))
+  r.cap.position.set(attached?x:3.2,attached?h-.32:4.41,0)
  }
  if(r.air){r.heater.material=io.bHeater?hot:M.frame;r.air.visible=!!io.bHotAir}
  if(r.lens)r.lens.material=v?.groups.選別ユニット?.Passed||io.Passed?lit:(v?.groups.選別ユニット?.NgName||io.NgName)==='FILL'?M.red:M.frame
@@ -1887,7 +2068,8 @@ function populate(f){
   const w=f.works[j];root.visible=!!w;pin.show=false
   if(!w)return
   root.position.set(w.at[0],1.52,w.at[1])
-  body.scale.set(...(w.pre?[.52,.68,.52]:[1,1,1]))
+  const growth=w.pre?w.growth||0:1
+  body.scale.set(.52+.48*growth,.68+.32*growth,.52+.48*growth)
   liquid.visible=w.amount>0;liquid.scale.y=(w.amount||0)*.004;liquid.position.y=.09+liquid.scale.y/2
   lid.visible=!!w.lid;halo.visible=w.i===f.index||w.id===f.selected.res
   const lost=w.place==='搬送路残留'
@@ -1961,12 +2143,17 @@ focus3d=()=>{
  draw()
  orbit.addEventListener('change',draw)
 }
+renderFraction=u=>{
+ if(!applyScene)return
+ populate(snapshot(u))
+ draw()
+}
 let queued=false
 applyScene=f=>{
  populate(f)
- if(!queued){
+ if(!queued&&!running){
   queued=true
-  requestAnimationFrame(()=>{queued=false;if(applyScene)draw()})
+  requestAnimationFrame(()=>{queued=false;if(applyScene&&!running)draw()})
  }
 }
 populate(frame3d)
