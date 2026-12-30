@@ -41,8 +41,8 @@
   .plate th { width: 11.5em; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
   .plate .mono { font-family: var(--font-mono); font-size: 13.5px; }
   .plate-foot { border-top: 1px solid var(--border); padding: 16px 18px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .dl-btn { display: inline-block; background: var(--accent); color: var(--accent-ink); font-size: 14.5px; font-weight: 700; letter-spacing: .06em; padding: 11px 26px; border-radius: 2px; }
-  .dl-btn:hover { background: var(--accent-hover); text-decoration: none; }
+  .dl-btn { display: inline-block; background: #224b8f; color: #ffffff; font-size: 15px; font-weight: 700; letter-spacing: .06em; padding: 13px 34px; border-radius: 2px; }
+  .dl-btn:hover { background: #193970; text-decoration: none; }
   .dl-pending { font-size: 13.5px; color: var(--muted); letter-spacing: .04em; }
 
   .zip-list { list-style: none; margin: 18px 0 0; padding: 0; font-size: 14px; }
@@ -56,6 +56,12 @@
   .ledger thead th { font-size: 12.5px; letter-spacing: .08em; color: var(--muted); border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
   .ledger .date { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
   .empty-note { padding: 14px 2px; color: var(--muted); font-size: 14px; }
+
+  .vol1-lead { font-size: 15px; line-height: 1.9; max-width: 44em; margin: 0 0 22px; }
+  .points { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+  .shot { margin: 22px 0 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
+  .shot figcaption { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); padding-top: 8px; }
 
   .colophon { border-top: 1px solid var(--border-strong); }
   .colophon table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -104,7 +110,7 @@
           <span class="volume-name">実践編</span>
           <span class="volume-meta">IEC 61131-3 / TwinCAT 3</span>
         </div>
-        <p class="title-lead">本書のサンプルプロジェクトと正誤表のページです。サンプルは本の版ごとに固定して配布し、直すときは新しい版として出します。</p>
+        <p class="title-lead">本書の読者専用ページです。サンプルプロジェクト、正誤表、読者特典の専用モニタを提供しています。サンプルプロジェクトは書籍の版ごとに固定し、変更がある場合は新しいバージョンとして公開します。</p>
       </div>
 
       <ul class="toc">
@@ -114,6 +120,7 @@
         <li><a href="#terms"><span class="no">04</span><span class="name">利用条件</span><span class="desc">サンプルのライセンス</span></a></li>
         <li><a href="#book"><span class="no">05</span><span class="name">書籍情報</span><span class="desc">奥付</span></a></li>
         <li><a href="#monitor"><span class="no">06</span><span class="name">専用モニタ</span><span class="desc">読者特典（PIN が必要です）</span></a></li>
+        <li><a href="#vol1"><span class="no">07</span><span class="name">基礎編のご案内</span><span class="desc">第1巻と FB 単位の設計</span></a></li>
       </ul>
     </div>
   </section>
@@ -123,23 +130,23 @@
       <div class="section-header">
         <div class="section-eyebrow">01 — Samples</div>
         <h2>サンプルプロジェクト</h2>
-        <p>本書の題材ライン（PETボトルライン）のプロジェクト一式です。本文の手順は、このサンプルを開いた状態から始まります。</p>
+        <p>本書の題材ライン（PETボトル飲料ライン）のプロジェクト一式です。本文の手順は、このサンプルを開いた状態から始まります。サンプルプロジェクトは、基礎編・実践編で共通のプロジェクトを配布しています。</p>
       </div>
 
       <div class="plate">
         <div class="plate-head"><span class="jp">配布ファイル</span><span class="en">Sample Project</span></div>
         <table>
-          <tr><th>ファイル</th><td>梱包中</td></tr>
+          <tr><th>ファイル</th><td>配布準備中</td></tr>
           <!-- ZIP 到着時に差し替え：
           <tr><th>ファイル</th><td><span class="mono">oop-plc-qnfy-samples-v1.0.0.zip</span></td></tr>
           -->
           <tr><th>サンプルの版</th><td>―</td></tr>
-          <tr><th>対応する本の版</th><td>―</td></tr>
+          <tr><th>対応書籍・版</th><td>―</td></tr>
           <tr><th>動作確認環境</th><td>―</td></tr>
           <tr><th>更新日</th><td>―</td></tr>
         </table>
         <div class="plate-foot">
-          <span class="dl-pending">ZIP が届き次第、ここからダウンロードできるようにします。</span>
+          <span class="dl-pending">配布準備が整い次第、ここからダウンロードできるようにします。</span>
           <!-- ZIP 到着時に有効化：
           <a class="dl-btn" href="oop-plc-qnfy-samples-v1.0.0.zip">ダウンロード</a>
           <span class="dl-pending">ZIP 形式／<span class="mono">00,000,000</span> バイト</span>
@@ -166,7 +173,7 @@
         <thead><tr><th>箇所</th><th>誤</th><th>正</th><th>掲載日</th></tr></thead>
         <tbody>
           <!-- 正誤が出たら下の行を消して行を追加する -->
-          <tr><td colspan="4"><span class="empty-note">現在、掲載中の正誤はありません。</span></td></tr>
+          <tr><td colspan="4"><span class="empty-note">現在、掲載している訂正事項はありません。</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -182,7 +189,8 @@
         <thead><tr><th>日付</th><th>対象</th><th>内容</th></tr></thead>
         <tbody>
           <!-- 更新のたびに行を追加する -->
-          <tr><td colspan="3"><span class="empty-note">まだ履歴はありません。</span></td></tr>
+          <tr><td class="date">2026-12-30</td><td>このページ</td><td>基礎編の案内を追加しました。</td></tr>
+          <tr><td class="date">2026-12-30</td><td>このページ</td><td>表記と構成の校正を反映しました。</td></tr>
         </tbody>
       </table>
     </div>
@@ -199,27 +207,6 @@
     </div>
   </section>
 
-  <section class="mono-section" id="monitor">
-    <div class="wrap">
-      <div class="section-header">
-        <div class="section-eyebrow">06 — Monitor</div>
-        <h2>専用モニタ</h2>
-        <p>読者特典です。本書の題材ライン（PETボトルライン）の状態遷移図とステーションごとのモニタ、ライン全体の動きを、動いている状態で見られます。開くときに PIN が必要です（PIN は本書に記載しています）。</p>
-      </div>
-      <div class="plate">
-        <div class="plate-head"><span class="jp">専用モニタ</span><span class="en">Reader Monitor</span></div>
-        <table>
-          <tr><th>見られるもの</th><td>状態遷移図（現在の状態をライブ表示）／ステーション別モニタ／総合ラインモニタ</td></tr>
-          <tr><th>対象</th><td>実践編の内容分のみ</td></tr>
-        </table>
-        <div class="plate-foot">
-          <a class="dl-btn" href="monitor.html">モニタを開く</a>
-          <span class="dl-pending">開くときに PIN の入力が必要です。</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="mono-section" id="book">
     <div class="wrap">
       <div class="section-header">
@@ -233,6 +220,65 @@
           <tr><th>形式</th><td>Kindle版</td></tr>
           <!-- 発売時に Amazon のリンク（ASIN）と発行日をここへ追加する -->
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="monitor">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">06 — Monitor</div>
+        <h2>専用モニタ</h2>
+        <p>読者特典です。ステーションおよびライン全体の制御の理解に使うモニタです。実践編で解説するライン全体を、動いている状態で見られます。</p>
+      </div>
+      <div class="plate">
+        <div class="plate-head"><span class="jp">専用モニタ</span><span class="en">Reader Monitor</span></div>
+        <table>
+          <tr><th>閲覧内容</th><td>3D ライン全景／総合ラインモニタ／ステーション別モニタ／状態遷移図・クラス図</td></tr>
+          <tr><th>対象範囲</th><td>実践編で解説するステーションとライン全体</td></tr>
+          <tr><th>利用環境</th><td>Web ブラウザ</td></tr>
+          <tr><th>利用条件</th><td>実践編の読者用 6 桁 PIN が必要です（PIN は本書に記載しています）。基礎編とは URL・PIN が異なります。</td></tr>
+        </table>
+        <div class="plate-foot">
+          <a class="dl-btn" href="monitor.html">モニタを開く</a>
+          <span class="dl-pending">開くときに PIN の入力が必要です。</span>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="monitor-line.png" alt="実践編の専用モニタ（総合ライン）">
+        <figcaption>実践編の専用モニタ — 総合ライン</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="monitor-3d.png" alt="実践編の専用モニタ（3D ライン全景）">
+        <figcaption>実践編の専用モニタ — 3D ライン全景</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="monitor-station.png" alt="実践編の専用モニタ（ステーション別モニタ）">
+        <figcaption>実践編の専用モニタ — ステーション別（状態遷移図とクラス図）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mono-section" id="vol1">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">07 — Volume 1</div>
+        <h2>基礎編のご案内</h2>
+      </div>
+      <p class="vol1-lead">ライン全体の前に、部品（FB）単位の設計から。第1巻の基礎編では、FB の作りと機器ごとの動作をひとつずつ扱います。</p>
+      <div class="plate">
+        <div class="plate-head"><span class="jp">基礎編</span><span class="en">Volume 1</span></div>
+        <table>
+          <tr><th>書名</th><td>オブジェクト指向型PLCシーケンス制御　基礎編</td></tr>
+          <tr><th>題材</th><td>PETボトル飲料ラインを構成する機器と FB（部品単位）</td></tr>
+          <tr><th>内容</th><td><ul class="points"><li>FB の役割と設計</li><li>機器ごとの動作と状態遷移</li><li>FB モニタで中身と実行中の状態を確認</li></ul></td></tr>
+          <tr><th>読者特典</th><td>基礎編の専用モニタでは、FB モニタとライン全景モニタで、部品ごとの中身と実行中の状態を追えます。</td></tr>
+        </table>
+        <!-- 発売時に追加するもの：
+          ・表紙画像（マスター cover-final-oop-1.png を Web 用に書き出して、この銘板の先頭に置く）
+          ・Kindle のリンク（ASIN が決まったら、銘板の下に購入リンクを置く）
+          ※ 導線は公開販売ページ（Kindle）のみ。基礎編の読者専用ページへのリンクは載せない
+        -->
       </div>
     </div>
   </section>
