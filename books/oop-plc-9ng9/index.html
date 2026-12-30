@@ -57,6 +57,11 @@
   .ledger .date { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
   .empty-note { padding: 14px 2px; color: var(--muted); font-size: 14px; }
 
+  .vol2-lead { font-size: 15px; line-height: 1.9; max-width: 44em; margin: 0 0 22px; }
+  .shot { margin: 22px 0 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
+  .shot figcaption { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); padding-top: 8px; }
+
   .colophon { border-top: 1px solid var(--border-strong); }
   .colophon table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .colophon th, .colophon td { padding: 9px 12px 9px 2px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); line-height: 1.7; }
@@ -114,6 +119,7 @@
         <li><a href="#terms"><span class="no">04</span><span class="name">利用条件</span><span class="desc">サンプルのライセンス</span></a></li>
         <li><a href="#book"><span class="no">05</span><span class="name">書籍情報</span><span class="desc">奥付</span></a></li>
         <li><a href="#monitor"><span class="no">06</span><span class="name">専用モニタ</span><span class="desc">読者特典（PIN が必要です）</span></a></li>
+        <li><a href="#vol2"><span class="no">07</span><span class="name">実践編のご案内</span><span class="desc">第2巻と総合ラインモニタ</span></a></li>
       </ul>
     </div>
   </section>
@@ -182,7 +188,7 @@
         <thead><tr><th>日付</th><th>対象</th><th>内容</th></tr></thead>
         <tbody>
           <!-- 更新のたびに行を追加する -->
-          <tr><td colspan="3"><span class="empty-note">まだ履歴はありません。</span></td></tr>
+          <tr><td class="date">2026-12-30</td><td>このページ</td><td>実践編の案内を追加しました。</td></tr>
         </tbody>
       </table>
     </div>
@@ -234,6 +240,41 @@
           <!-- 発売時に Amazon のリンク（ASIN）と発行日をここへ追加する -->
         </table>
       </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="vol2">
+    <div class="wrap">
+      <div class="section-header">
+        <div class="section-eyebrow">07 — Volume 2</div>
+        <h2>実践編のご案内</h2>
+      </div>
+      <p class="vol2-lead">基礎編で部品（FB）の作りを学んだら、次はライン全体です。第2巻の実践編では、8つのステーションで構成する PET ボトル飲料ラインを通しで扱います。</p>
+      <div class="plate">
+        <div class="plate-head"><span class="jp">実践編</span><span class="en">Volume 2</span></div>
+        <table>
+          <tr><th>書名</th><td>オブジェクト指向型PLCシーケンス制御　実践編</td></tr>
+          <tr><th>題材</th><td>PET ボトル飲料ライン（ST10 供給 〜 ST80 排出の8ステーション）</td></tr>
+          <tr><th>内容</th><td>ステーション間の受渡しと予約、各ステーションの状態遷移、異常と復帰までを、ライン全体を通して扱います。</td></tr>
+          <tr><th>読者特典</th><td>実践編の専用モニタでは、ライン全体をシミュレータで動かせます。3D のライン全景と総合ラインモニタで、ボトルが工程を進む様子と各ステーションの状態を対応づけて追えます。</td></tr>
+        </table>
+        <!-- 発売時に追加するもの：
+          ・表紙画像（マスター cover-final-oop-2.png を Web 用に書き出して、この銘板の先頭に置く）
+          ・Kindle のリンク（ASIN が決まったら、銘板の下に購入リンクを置く）
+        -->
+      </div>
+      <figure class="shot">
+        <img src="vol2-monitor-line.png" alt="実践編の専用モニタ（総合ライン）">
+        <figcaption>実践編の専用モニタ — 総合ライン</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="vol2-monitor-3d.png" alt="実践編の専用モニタ（3D ライン全景）">
+        <figcaption>実践編の専用モニタ — 3D ライン全景</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="vol2-monitor-st50.png" alt="実践編の専用モニタ（ステーション別モニタ）">
+        <figcaption>実践編の専用モニタ — ステーション別（状態遷移図とクラス図）</figcaption>
+      </figure>
     </div>
   </section>
 </main>
