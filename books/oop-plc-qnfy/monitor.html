@@ -115,7 +115,6 @@ header b{white-space:nowrap;margin:0}
 <div id="lineTools">
 <div class="bar">
 <button id="linePlay">再生</button><button id="lineStep">1コマ</button>
-<label>速度 <select id="speed"><option value="1">1倍</option><option value="5" selected>5倍</option><option value="20">20倍</option></select></label>
 <button id="drain">サイクル停止</button><button id="startLine">起動</button>
 <button id="clearLine">ライン初期化</button>
 <label>ST50異常例 <select id="scenario"><option value="">なし</option><option value="before">受理の直前</option><option value="after">受理の直後</option><option value="open">ストッパ開放後</option></select></label>
@@ -1544,7 +1543,7 @@ function resetLine(){
  line=makeLine()
  model=line.stations[catalog.indexOf(active)].view
 }
-function advanceLine(count=running?Number($('speed').value):1){
+function advanceLine(count=1){
  for(let n=0;n<count&&line.moving();n++){
   line.tick()
   if(n+1<count&&line.moving())syncScene()
@@ -1739,7 +1738,7 @@ function cycleFrame(now){
  if(!running){stamp=null;return}
  const dt=stamp===null?0:Math.max(0,Math.min(100,now-stamp))
  stamp=now
- residual+=dt*(model.linked?Number($('speed').value):1)/200
+ residual+=dt/200
  const n=Math.floor(residual)
  residual-=n
  if(n)advance(n)
