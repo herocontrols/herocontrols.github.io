@@ -59,6 +59,8 @@
 
   .vol2-lead { font-size: 15px; line-height: 1.9; max-width: 44em; margin: 0 0 22px; }
   .points { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+  .cover { margin: 0 0 22px; }
+  .cover img { display: block; width: 240px; max-width: 60%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
   .shot { margin: 22px 0 0; }
   .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
   .shot figcaption { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); padding-top: 8px; }
@@ -191,6 +193,7 @@
           <!-- 更新のたびに行を追加する -->
           <tr><td class="date">2026-12-30</td><td>このページ</td><td>実践編の案内を追加しました。</td></tr>
           <tr><td class="date">2026-12-30</td><td>このページ</td><td>表記と構成の校正を反映しました。</td></tr>
+          <tr><td class="date">2026-12-31</td><td>このページ</td><td>実践編の案内に表紙画像と Kindle リンクを追加し、書籍情報に版・発行日を記載しました。</td></tr>
         </tbody>
       </table>
     </div>
@@ -218,7 +221,8 @@
           <tr><th>書名</th><td>オブジェクト指向型PLCシーケンス制御　基礎編</td></tr>
           <tr><th>著者</th><td>herocontrols.jp</td></tr>
           <tr><th>形式</th><td>Kindle版</td></tr>
-          <!-- 発売時に Amazon のリンク（ASIN）と発行日をここへ追加する -->
+          <tr><th>発行日</th><td>2027年1月1日</td></tr>
+          <tr><th>版</th><td>第1版</td></tr>
         </table>
       </div>
     </div>
@@ -266,6 +270,9 @@
         <h2>実践編のご案内</h2>
       </div>
       <p class="vol2-lead">基礎編で学んだ FB を、1本の製造ラインへ。第2巻の実践編では、8つのステーションで構成する PETボトル飲料ラインを通しで扱います。</p>
+      <figure class="cover">
+        <img src="cover-vol2.jpg" alt="『オブジェクト指向型PLCシーケンス制御　実践編』の表紙">
+      </figure>
       <div class="plate">
         <div class="plate-head"><span class="jp">実践編</span><span class="en">Volume 2</span></div>
         <table>
@@ -274,10 +281,9 @@
           <tr><th>内容</th><td><ul class="points"><li>ステーション間の受渡しと予約</li><li>状態遷移による動作設計</li><li>ライン全体の停止・異常処理・復帰</li><li>3D 設備モデルと連動した総合ラインモニタ</li></ul></td></tr>
           <tr><th>読者特典</th><td>実践編の専用モニタでは、ライン全体をシミュレータで動かせます。3D のライン全景と総合ラインモニタで、ボトルが工程を進む様子と各ステーションの状態を対応づけて追えます。</td></tr>
         </table>
-        <!-- 発売時に追加するもの：
-          ・表紙画像（マスター cover-final-oop-2.png を Web 用に書き出して、この銘板の先頭に置く）
-          ・Kindle のリンク（ASIN が決まったら、銘板の下に購入リンクを置く）
-        -->
+        <div class="plate-foot">
+          <a class="dl-btn" href="https://www.amazon.co.jp/dp/B0HYDGVSV5">Kindle 版を Amazon で見る</a>
+        </div>
       </div>
       <figure class="shot">
         <img src="vol2-monitor-line.png" alt="実践編の専用モニタ（総合ライン）">

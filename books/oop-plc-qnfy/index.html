@@ -59,6 +59,8 @@
 
   .vol1-lead { font-size: 15px; line-height: 1.9; max-width: 44em; margin: 0 0 22px; }
   .points { margin: 0; padding-left: 1.3em; line-height: 1.8; }
+  .cover { margin: 0 0 22px; }
+  .cover img { display: block; width: 240px; max-width: 60%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
   .shot { margin: 22px 0 0; }
   .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 2px; }
   .shot figcaption { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); padding-top: 8px; }
@@ -191,6 +193,7 @@
           <!-- 更新のたびに行を追加する -->
           <tr><td class="date">2026-12-30</td><td>このページ</td><td>基礎編の案内を追加しました。</td></tr>
           <tr><td class="date">2026-12-30</td><td>このページ</td><td>表記と構成の校正を反映しました。</td></tr>
+          <tr><td class="date">2026-12-31</td><td>このページ</td><td>基礎編の案内に表紙画像と Kindle リンクを追加し、書籍情報に版・発行日を記載しました。</td></tr>
         </tbody>
       </table>
     </div>
@@ -218,7 +221,8 @@
           <tr><th>書名</th><td>オブジェクト指向型PLCシーケンス制御　実践編</td></tr>
           <tr><th>著者</th><td>herocontrols.jp</td></tr>
           <tr><th>形式</th><td>Kindle版</td></tr>
-          <!-- 発売時に Amazon のリンク（ASIN）と発行日をここへ追加する -->
+          <tr><th>発行日</th><td>2027年1月1日</td></tr>
+          <tr><th>版</th><td>第1版</td></tr>
         </table>
       </div>
     </div>
@@ -266,6 +270,9 @@
         <h2>基礎編のご案内</h2>
       </div>
       <p class="vol1-lead">ライン全体の前に、部品（FB）単位の設計から。第1巻の基礎編では、FB の作りと機器ごとの動作をひとつずつ扱います。</p>
+      <figure class="cover">
+        <img src="cover-vol1.jpg" alt="『オブジェクト指向型PLCシーケンス制御　基礎編』の表紙">
+      </figure>
       <div class="plate">
         <div class="plate-head"><span class="jp">基礎編</span><span class="en">Volume 1</span></div>
         <table>
@@ -274,11 +281,9 @@
           <tr><th>内容</th><td><ul class="points"><li>FB の役割と設計</li><li>機器ごとの動作と状態遷移</li><li>FB モニタで中身と実行中の状態を確認</li></ul></td></tr>
           <tr><th>読者特典</th><td>基礎編の専用モニタでは、FB モニタとライン全景モニタで、部品ごとの中身と実行中の状態を追えます。</td></tr>
         </table>
-        <!-- 発売時に追加するもの：
-          ・表紙画像（マスター cover-final-oop-1.png を Web 用に書き出して、この銘板の先頭に置く）
-          ・Kindle のリンク（ASIN が決まったら、銘板の下に購入リンクを置く）
-          ※ 導線は公開販売ページ（Kindle）のみ。基礎編の読者専用ページへのリンクは載せない
-        -->
+        <div class="plate-foot">
+          <a class="dl-btn" href="https://www.amazon.co.jp/dp/B0HYD6LDNS">Kindle 版を Amazon で見る</a>
+        </div>
       </div>
     </div>
   </section>
