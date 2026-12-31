@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var KEY = 'fm_gate_v1';
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem(KEY) === 'ok'; } catch (e) {}
+  if (!unlocked) {
+    var pin = window.prompt('限定公開ページです。暗証番号を入力してください。');
+    if (pin === '456789') {
+      unlocked = true;
+      try { sessionStorage.setItem(KEY, 'ok'); } catch (e) {}
+    }
+  }
+  if (!unlocked) {
+    document.documentElement.style.display = 'none';
+    window.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.style.display = '';
+      document.body.innerHTML = '<p style="font-family:sans-serif;padding:2em;line-height:1.8">暗証番号が違います。<br>このページは URL を知っている方への限定公開です。</p>';
+    });
+  }
+})();
+</script>
+<title>パン工場モデル（食パン製造ライン） — ファクトリーモデル — HEROCONTROLS</title>
+<meta name="description" content="食パン製造ライン（小麦粉の計量〜中種法の混合・発酵〜成形・型詰め〜焼成〜冷却〜スライス〜袋詰め〜検査・出荷）を、モノの流れ・制御盤の中身・電気・ソフト・情報の流れの5レイヤーで切り替えて見られる3D試作モデル。バッチとレシピの管理が主題。">
+<link rel="canonical" href="https://herocontrols.jp/factory-models/bread-line/">
+<meta property="og:title" content="パン工場モデル — ファクトリーモデル — HEROCONTROLS">
+<meta property="og:description" content="食パン製造ラインを5つのレイヤーで切り替えて見られる3D試作モデル。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://herocontrols.jp/factory-models/bread-line/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  .viewer-frame { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+  .viewer-frame iframe { display: block; width: 100%; height: 84vh; min-height: 480px; border: 0; }
+  .wrap-wide { max-width: 1500px; width: 97vw; margin: 0 auto; padding: 0 8px; box-sizing: border-box; }
+  .viewer-actions { margin-top: 12px; font-size: .92rem; }
+  .proto-note { border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface); border-radius: var(--radius); padding: 16px 20px; font-size: .92rem; line-height: 1.8; }
+  .flow-list { line-height: 2; font-size: .98rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand-lockup" href="/" aria-label="HEROCONTROLS トップへ">
+      <span class="wordmark-mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 9H8M16 9H23M8 3V15M16 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          <line class="wordmark-bridge" x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="wordmark-text">HEROCONTROLS</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-product">ファクトリーモデル</span>
+    </a>
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a href="/factory-models/">モデル一覧</a>
+      <a href="/">Ladder2MD</a>
+      <a href="/guide/">ガイド</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-editorial">
+    <div class="wrap">
+      <div class="hero-eyebrow">Bread Line</div>
+      <p class="hero-tagline">パン工場</p>
+      <h1>小麦粉が食パンになるまでを、<br>5つのレイヤーで切り替えて見る。</h1>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap-wide">
+      <div class="viewer-frame">
+        <iframe src="/factory-models/bread-line/viewer.html" title="パン工場 3Dモデルビューア" loading="lazy"></iframe>
+      </div>
+      <p class="viewer-actions">表示が重い・小さい場合は <a href="/factory-models/bread-line/viewer.html">ビューアを全画面で開く</a> こともできます。ビューア内のボタンでレイヤーを切り替えます。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Process</div>
+        <h2>工程の並び</h2>
+      </div>
+      <p class="flow-list">小麦粉サイロ・計量 → 中種ミキサー → 中種発酵室 → 本捏ミキサー → フロアタイム・生地投入 → 分割・丸め → 中間発酵 → 成形・型詰め → 最終発酵室 → ふた載せ → トンネルオーブン → ふた外し・型抜き・検査 → ブレッドクーラー → スライサー → 袋詰め → 金属検出・重量検査 → 番重積み・出荷</p>
+      <p>生地はバッチ（仕込み）単位で進みます。混合は中種法で、中種の混合・発酵と本捏の2段階です。焼型はふたと組で流れ、ふた外し・型抜きのあと、型とふたはラインの先頭側へ戻ります。品種はローテーションで切り替わり（角食・全粒粉・山型）、配合、オーブンの温度、ふたの有無、成形、スライス枚数、袋のアレルゲン表示がレシピで変わります。乳を使う品種のあとは洗浄が終わるまで次が始まらない、洗浄インターロック付きです。モノが流れるラインでありながら、主役はバッチとレシピの管理です。</p>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="mono-header">
+        <div class="mono-eyebrow">Layers</div>
+        <h2>見られるレイヤー</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item">
+          <h3>モノの流れ</h3>
+          <p>小麦粉から生地、焼き上がったパン、袋詰めされた製品へと姿を変える流れと配置。焼型とふたの戻り経路もここで見られます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>制御盤の中身</h3>
+          <p>各工程を担当する盤と、その中身の構成。</p>
+        </div>
+        <div class="feat-item">
+          <h3>電気</h3>
+          <p>盤と装置をつなぐ動力・信号の配線。</p>
+        </div>
+        <div class="feat-item">
+          <h3>ソフト（FB＋状態）</h3>
+          <p>工程ごとのファンクションブロックと状態遷移の考え方。バッチの進み方とレシピ切替もここで見られます。</p>
+        </div>
+        <div class="feat-item">
+          <h3>情報の流れ</h3>
+          <p>バッチ番号から焼型の組、原料ロットへたどれるトレースと、生産情報・検査結果がラインと上位のあいだを流れる経路。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section">
+    <div class="wrap">
+      <div class="proto-note">
+        <strong>このモデルについて</strong><br>
+        このページのモデルは、工場ラインの構成を検討するための試作（プロトタイプ）です。寸法・能力・台数などの数値は仮置きであり、実在する設備の仕様ではありません。
+      </div>
+      <p style="margin-top:20px"><a href="/factory-models/">← モデル一覧へ戻る</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">HeroControls</div>
+    <a href="mailto:support@herocontrols.jp">support@herocontrols.jp</a>
+  </div>
+</footer>
+
+<script src="../../main.js" defer></script>
+</body>
+</html>
