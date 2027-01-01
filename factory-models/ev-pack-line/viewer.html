@@ -204,6 +204,70 @@ footer button:focus-visible{outline:3px solid var(--wn);outline-offset:1px}
 </style>
 </head>
 <body>
+<style>
+#fmLoad{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#dce2e8;color:#192e49;font:600 14px/1.5 system-ui,sans-serif}
+#fmLoad>div{width:min(420px,90vw);box-sizing:border-box;border:1px solid #798795;background:#eff2f4;padding:8px;box-shadow:inset 1px 1px white,0 3px #8996a3,0 7px 12px #26395024}
+#fmLoad strong{display:flex;align-items:center;justify-content:space-between;background:#224B8F;color:white;padding:12px;font-size:clamp(16px,4vw,21px);letter-spacing:.04em}
+#fmLoad strong:before,#fmLoad strong:after{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#bbc6d1 43%,#596976 44% 56%,#dee5eb 57%);box-shadow:0 0 0 1px #182f52}
+#fmLoad section{padding:19px 14px 14px;text-align:left}
+#fmLoad output{float:right;font:700 15px/21px Consolas,monospace;color:#224B8F}
+#fmLoad meter{display:block;width:100%;height:16px;margin-top:12px;appearance:none;background:#c6d0dc;border:1px solid #8193a6}
+#fmLoad meter::-webkit-meter-bar{border:0;border-radius:0;background:#c6d0dc}
+#fmLoad meter::-webkit-meter-optimum-value{background:#224B8F}
+#fmLoad meter::-moz-meter-bar{background:#224B8F}
+#fmLoad [hidden]{display:none}
+</style>
+<div id="fmLoad"><div><strong></strong><section role="status"><output></output><span></span>
+<meter min="0" value="0"></meter><button type="button" hidden></button></section></div></div>
+<script>
+const fmBoot=(()=>{
+  const dict={
+    ja:{name:'EVバッテリーパック工場',load:'3Dモデルを読み込み中',count:'制御盤の生成',error:'3Dモデルを表示できませんでした。',retry:'再読み込み'},
+    en:{name:'EV Battery Pack Factory',load:'Loading 3D model',count:'Control cabinets built',error:'Could not display the 3D model.',retry:'Reload'}
+  };
+  const lang=new URLSearchParams(location.search).get('lang')||document.documentElement.lang;
+  const t=/^en(-|$)/i.test(lang)?dict.en:dict.ja;
+  const box=document.getElementById('fmLoad'),get=s=>box.querySelector(s);
+  const msg=get('span'),bar=get('meter'),num=get('output'),retry=get('button');
+  box.lang=t===dict.en?'en':'ja';
+  get('strong').textContent=t.name;
+  msg.textContent=t.load;
+  bar.setAttribute('aria-label',t.count);
+  const events=new AbortController(),opts={signal:events.signal,capture:true};
+  function fail(){
+    events.abort();
+    msg.textContent=t.error;
+    bar.hidden=num.hidden=true;
+    retry.textContent=t.retry;
+    retry.hidden=false;
+    retry.onclick=()=>location.reload();
+  }
+  window.addEventListener('error',e=>{if(e.target===window)fail()},opts);
+  window.addEventListener('unhandledrejection',fail,opts);
+  document.addEventListener('webglcontextlost',fail,opts);
+  window.addEventListener('keydown',e=>e.stopPropagation(),opts);
+  const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  let last=0;
+  return {paint,fail,
+    update(done,total){
+      if(events.signal.aborted)return;
+      msg.textContent=t.count;
+      num.textContent=done+' / '+total;
+      bar.max=total;
+      bar.value=done;
+      if(done===total||performance.now()-last>=32){last=performance.now();return paint()}
+    },
+    ready(renderer){
+      if(renderer.getContext().isContextLost())return fail();
+      requestAnimationFrame(()=>{
+        if(events.signal.aborted)return;
+        events.abort();
+        box.remove();
+      });
+    }
+  };
+})();
+</script>
 <header><h1>EVバッテリーパック工場</h1><span class="note">設計検討用モデル</span></header>
 <main id="view"><div id="labels"></div>
 <div id="layers"><h2>表示レイヤー（キー 1〜5）</h2></div>
@@ -1326,6 +1390,8 @@ footer button:focus-visible{outline:3px solid var(--wn);outline-offset:1px}
 </script>
 <script>
 'use strict';
+(async()=>{
+await fmBoot.paint();
 /* =====================================================================
    1. 仮置きのプロトタイプ値
    ===================================================================== */
@@ -2270,6 +2336,8 @@ function routeWires(d){const{by,C,duct,W}=d,use={},lane=k=>{const i=use[k]=(use[
 function fillet(p,r){const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],L=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]),la=L(a,b),lc=L(b,c),t=Math.min(r,la*.45,lc*.45);if(t<.4){o.push(b);continue}const m=(u,l)=>b.map((v,j)=>v+(u[j]-v)*t/l),s=m(a,la),e=m(c,lc);o.push(s,b.map((v,j)=>v*.5+(s[j]+e[j])*.25),e)}o.push(p[p.length-1]);return o}
 
 const cabs={},bodyM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.08}),hitM=new THREE.MeshBasicMaterial({toneMapped:false,visible:false});
+let fmBuilt=0;
+await fmBoot.update(0,EQ.length);
 for(const e of EQ){const dz=design(e);layoutPanel(dz);routeWires(dz);const CW=dz.W*MM,g=new THREE.Group();g.position.set(e.cx,0,e.cz);scene.add(g);pick(g,'cab',e.id);
   // 筐体：台座、箱、天板のひさし、側面の換気口、吊りボルト、表示灯
   box(g,M.dark,0,.1,0,CW,.2,.78);box(g,M.cab,0,1.75,-.4,CW+.1,CH+.2,.06);for(const s of[-1,1]){box(g,M.cab,s*(CW/2+.03),1.75,0,.06,CH+.2,.8,.015);const q=new THREE.Group();q.rotation.y=s*HP_;q.position.set(s*(CW/2+.06),0,0);g.add(q);vent(q,0,2.85,.01,.42,.36);vent(q,0,.62,.01,.42,.36)}box(g,M.cab,0,3.36,0,CW+.16,.06,.9,.015);box(g,M.cab,0,.2,0,CW+.1,.06,.8);for(const s of[-1,1])for(const z of[-.28,.28])hoop(g,M.steel,s*(CW/2-.12),3.45,z,.055,.018,0,14);
@@ -2292,7 +2360,9 @@ for(const e of EQ){const dz=design(e);layoutPanel(dz);routeWires(dz);const CW=dz
   const two=dz.W>=1400,leaves=[],doors=[];for(const s of two?[-1,1]:[-1]){const w=two?(CW+.1)/2:CW+.1,pv=dynK(new THREE.Group());pv.position.set(s*(CW/2+.05),0,.42);g.add(pv);doors.push(dynK(box(pv,M.door,-s*w/2,1.75,0,w-.012,CH+.2,.05)));for(const y of[.65,1.75,2.85])cyl(pv,M.steel,-s*.02,y,.035,.022,.16,'y');if(!two||s>0){const hx=-s*(w-.16);box(pv,M.dark,hx,1.7,.035,.1,.46,.03);box(pv,M.steel,hx,1.74,.065,.055,.3,.04);cyl(pv,M.steel,hx,1.54,.055,.025,.02);
       const px=-s*w*.5;box(pv,M.dark,px,2.5,.035,.66,.48,.04);add(pv,PL(.54,.36),M.scr,px,2.51,.057);[M.ok,M.red,M.amber].forEach((m,i)=>{const x=px-.24+i*.16;cyl(pv,M.steel,x,2.12,.035,.045,.03);cyl(pv,m,x,2.12,.06,.034,.05)});turn(pv,M.red,px+.26,2.12,.03,[[0,0],[.03,0],[.03,.05],[.06,.06],[.055,.09],[0,.1]],'z',14);cyl(pv,M.line,px+.26,2.12,.03,.075,.012);box(pv,M.pale,px,2.92,.028,.5,.1,.008,0);box(pv,M.dark,px,2.92,.033,.36,.025,.004,0);{const q=turn(pv,M.line,px,1.78,.027,[[0,0],[.085,0],[.085,.004],[0,.004]],'z',3);q.rotation.y=HP_}box(pv,M.dark,px,.7,.03,.36,.36,.012,0);for(let i=0;i<7;i++)box(pv,M.cab,px,.56+i*.047,.04,.34,.014,.02,0)}leaves.push({pv,s})}
   const hi=new THREE.LineSegments(new THREE.EdgesGeometry(unitBox),new THREE.LineBasicMaterial({color:0xF2A900,depthTest:false}));hi.visible=false;hi.renderOrder=6;g.add(hi);
-  cabs[e.id]={g,inn,leaves,doors,lay,hi,a:0,dz,wires,wm,CW,X,Y,Z,e}}
+  cabs[e.id]={g,inn,leaves,doors,lay,hi,a:0,dz,wires,wm,CW,X,Y,Z,e};
+  await fmBoot.update(++fmBuilt,EQ.length);
+}
 // 機器の名札。盤を開いたときに初めて作る
 function mkTags(c){if(c.tags)return;const D=c.lay,cw=128,ch=40,nc=8,nr=Math.ceil(D.length/nc),tw=cw*nc,th=ch*nr;const t=canvasTex(tw,th,q=>{q.fillStyle='#fff';q.fillRect(0,0,tw,th);q.textAlign='center';q.textBaseline='middle';D.forEach((d,i)=>{const s=d.tag;let f=30;q.font='700 '+f+'px Consolas,monospace';const m=q.measureText(s).width;if(m>cw-8){f*=(cw-8)/m;q.font='700 '+f+'px Consolas,monospace'}q.fillStyle='#14203A';q.fillText(s,(i%nc+.5)*cw,(Math.floor(i/nc)+.54)*ch)})});
   const p=[],u=[],x=[];D.forEach((d,i)=>{const w=Math.min(46,Math.max(22,d.w-3)),h=w*ch/cw,cx=d.x+d.w/2,y=d.y+(d.k==='tbp'||d.k==='tbs'||d.k==='pe'?-h-5:d.k==='mccb'?d.h*.34-h/2:d.k==='amp'?d.h*.55-h:d.k==='inv'?d.h*.66-h/2:d.k==='ssr'?d.h*.5-h/2:d.k==='mc'?d.h*.27-h/2:d.k==='nf'?d.h*.45-h/2:d.k==='mcb'?d.h*.7-h/2:d.k==='ps'?46:d.io?8:d.k==='sr'?40:d.k==='oh'?70:d.k==='rr'?d.h*.5-h/2:d.k==='cpu'?32:d.k==='ry'?34:d.k==='hub'?6:40),z=(d.seg||d.k==='pe'?14:d.d+(d.k==='amp'?6:d.k==='mc'?11:3))+d.z0,o=p.length/3,a=i%nc,b=Math.floor(i/nc);
@@ -2962,6 +3032,7 @@ function frame(now){const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;l
   if(playing){ds=dt*speed;step(ds)}
   if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);camera.position.lerpVectors(tw.p0,tw.p1,e);orbit.target.lerpVectors(tw.t0,tw.t1,e);if(tw.k>=1)tw=null}
   shiftView(dt);orbit.update();peekAhead(()=>sync(dt,ds));anmFrame(now);tickSm(now);for(const[g,on]of sides)g.visible=on(camera.position);if(playing)shadowI=30;if(shadowDirty||shadowI>0&&(shadowI--,++shadowN%SHADOW_EVERY===0)){renderer.shadowMap.needsUpdate=true;shadowDirty=false}renderer.render(scene,camera);drawLabels();
+  if(frames===1)fmBoot.ready(renderer);
   if(now-pt>200){pt=now;if(drawerOpen)refresh();hud();anmTick()}requestAnimationFrame(frame)}
 const anmOpen=u=>select({type:'item',item:u});
 /* =====================================================================
@@ -3038,6 +3109,7 @@ const anmApi={ANM,SCN,inject,anmRandom,anmTrace,anmActive,anmStop,anmCage,anmPad
 applyLayers();render();flyView('全体');tw.k=1;renderer.shadowMap.needsUpdate=true;requestAnimationFrame(frame);
 window.EVP={...anmApi,SIM,P,CELLS,EQ,EQM,ST,MC,AGV,NGC,RACK,TQ,WL,TM,SL,CG,MUL,LK,INS,cabs,layer,sub,camera,orbit,views,proj,flyView,flyEq,select,setLayer,step,setDrawer,openFb,SDEF,SMD,NET,TR,SX,SIG,smOf,stLines,stModel,fbs,clParts,design,traceDev,traceField,selDev,selField,flyDev,flyField,flyCab,flows,renderer,robots:()=>EQ.filter(e=>e.rob).map(e=>[e.id,e.rob]),camPos:()=>camera.position.toArray(),marks:()=>marks,get drawerOpen(){return drawerOpen},get acc(){return acc},DT,peekAhead,get speed(){return speed},get playing(){return playing},get sel(){return sel},get frames(){return frames}}; // 検討・デバッグ用
 
+})().catch(error=>{fmBoot.fail();throw error});
 </script>
 </body>
 </html>
